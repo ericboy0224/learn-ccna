@@ -103,7 +103,7 @@ Subnet mask 只會出現這幾種 octet 值（因為 1 一定是從左邊連續�
 ### 5. 特例：/31 與 /32
 
 - `/30`：剛好給點對點連線，4 個地址：網路、兩台路由器、廣播，浪費 0 個。
-- `/31`：套用公式算出 0 個可用，**但** RFC 3021 規定：在**點對點連線**上，/31 的兩個位址都當成主機位址使用（沒有網路位址與廣播位址），所以可以直接給兩台路由器（`203.0.113.0` 與 `203.0.113.1`）。Cisco IOS 從 12.2(2)T 起支援（見文末來源；以你使用的平台文件為準）。/31 只適用點對點連線，不能用在有多台主機的區網。
+- `/31`：套用公式算出 0 個可用，**但** RFC 3021 規定：在**點對點連線**上，/31 的兩個位址都當成主機位址使用（沒有網路位址與廣播位址），所以可以直接給兩台路由器（`203.0.113.0` 與 `203.0.113.1`）。Cisco IOS 長期支援在點對點介面上設定 /31（版本細節見文末來源，以你使用的平台文件為準）。/31 只適用點對點連線，不能用在有多台主機的區網。
 - 考試的傳統答案：題目問「兩台設備的連線要用哪個 prefix」，預設以 `/30`（2 個可用位址）計算；除非題目明確提到 RFC 3021 或 /31，否則用 /30。本章的 VLSM 題一律用 /30。
 - `/32`：整個位址都是網路部分，沒有主機位元，只代表**單一位址**；之後會用在 loopback 與指向單一主機的 host route（ch03 已出現 routing table 的 `L` 路由就是 /32）。不要拿它當一般區網的 prefix。
 
@@ -170,5 +170,5 @@ Mask 的 octet 值：**128、192、224、240、248、252、254、255**，每次�
 
 - RFC 3021《Using 31-Bit Prefixes on IPv4 Point-to-Point Links》（2000）— https://www.rfc-editor.org/rfc/rfc3021 （/31 兩個位址皆為主機位址；directed broadcast 不適用）
 - RFC 4632《CIDR: The Internet Address Assignment and Aggregation Plan》（BCP 122，取代 RFC 1519）— https://www.rfc-editor.org/rfc/rfc4632 ；RFC 1519（1993）— https://www.rfc-editor.org/rfc/rfc1519
-- IOS 自 12.2(2)T 支援 /31：Cisco IOS IPv4 位址設定與社群文件（二手來源，以官方平台文件為準）— https://www.cisco.com/en/US/docs/ios-xml/ios/ipaddr_ipv4/configuration/15-1s/config-ipv4-addr.html
+- IOS 支援 /31：Cisco Community 討論指出「IOS 長期允許點對點介面用 /31」（二手來源；"12.2(2)T" 的版本說法未能在官方文件確認，故正文不寫版本）— https://community.cisco.com/t5/switching/when-and-why-we-use-31-subnet/m-p/1642783
 - Class 範圍、2^N−2、private 位址：見 ch02 lesson 04／05。計算結果以 `python3 -I` + `ipaddress` 驗算。
