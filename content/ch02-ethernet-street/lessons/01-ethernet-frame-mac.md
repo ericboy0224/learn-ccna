@@ -92,3 +92,8 @@ Frame 欄位大小：**7 1 6 6 2 ... 4**（前導碼 7、SFD 1、目的 6、來�
 **A2.** D。FCS 用 CRC 偵測錯誤；Preamble 負責時脈同步；SFD 標示前導碼結束；Type 指出封裝的協定。
 **A3.** 錯。MAC 是 48 **bits**（6 bytes）。若答錯，追問「1 byte 幾 bits？」，並提醒 IPv4 位址是 32 bits。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- IEEE 802.3 Ethernet 標準：https://standards.ieee.org/ieee/802.3/
+- EtherType 與 Type/Length 門檻 1536（0x0600）、payload 46–1500：https://en.wikipedia.org/wiki/EtherType （輔助；以 IEEE 802.3 為準）

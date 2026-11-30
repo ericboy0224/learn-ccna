@@ -44,7 +44,7 @@ xp: 10
  PC2 ──Fa0/2─┘                          └─Fa0/2── PC4
 ```
 
-PC1 → PC3 的第一個 frame 先被 SW1 flood；SW2 也從 Fa0/3 學到「PC1 在 Fa0/3」。注意：**表中的 interface 不代表那台設備直接接在那個埠**，只代表「要走這個埠才到得了它」。所以 SW1 看 PC3 與 PC4，都顯示在 Fa0/3（同一條 trunk 線方向）。
+PC1 → PC3 的第一個 frame 先被 SW1 flood；SW2 也從 Fa0/3 學到「PC1 在 Fa0/3」。注意：**表中的 interface 不代表那台設備直接接在那個埠**，只代表「要走這個埠才到得了它」。所以 SW1 看 PC3 與 PC4，都顯示在 Fa0/3（都要走「連到 SW2 的那條線」才到得了）。
 
 PC3 回信時：SW2 學到 PC3（Fa0/1），目的 PC1 已知 → 直接從 Fa0/3 送出；SW1 學到 PC3（Fa0/3），目的 PC1 已知 → 直接從 Fa0/1 送給 PC1。
 
@@ -87,3 +87,8 @@ PC3 回信時：SW2 學到 PC3（Fa0/1），目的 PC1 已知 → 直接從 Fa0/
 **A2.** B 與 C。D 錯：FCS 錯誤的 frame 會被丟棄，不是 flood。若玩家選 A，說明 known unicast 目的在表中，直接轉送。
 **A3.** 5 分鐘（300 秒）。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- MAC address table 預設老化 300 秒：Cisco IOS XE 17 Configure MAC — https://www.cisco.com/c/en/us/td/docs/switches/lan/c9000/lyr2-fwd/cdp-lldp-mac-udld/cdp-lldp-mac-udld-configuration-guide/c-configure-mac.html
+- 考綱 1.13（MAC learning and aging、frame switching、frame flooding、MAC address table）：https://learningnetwork.cisco.com/s/ccna-exam-topics

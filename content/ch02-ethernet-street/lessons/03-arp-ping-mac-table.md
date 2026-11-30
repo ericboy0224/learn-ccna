@@ -90,7 +90,7 @@ Vlan    Mac Address       Type        Ports
 Total Mac Addresses for this criterion: 1
 ```
 
-> Packet Tracer 的 `clear mac address-table dynamic` 不支援後面的 address／interface 選項，只能整張清掉；真機與 GNS3 則可以。
+> 注意：部分平台（例如 Packet Tracer）的 `clear mac address-table dynamic` 不一定支援 `address`／`interface` 選項，以實際設備為準。
 
 ## 考試會怎麼考
 
@@ -126,5 +126,11 @@ Total Mac Addresses for this criterion: 1
 <!-- AI-ONLY -->
 **A1.** ARP Request，目的 MAC `FFFF.FFFF.FFFF`（broadcast）。
 **A2.** ARP Request → ARP Reply → ICMP Echo Request → ICMP Echo Reply。
-**A3.** `clear mac address-table dynamic interface GigabitEthernet0/1`（可寫 `gi0/1`）。常見錯：少了 `dynamic`、或把 `mac address-table` 的連字號放錯位置（新版是 `mac address-table`，連字號只在 `address-table` 之間）。
+**A3.** `clear mac address-table dynamic interface GigabitEthernet0/1`（可寫 `gi0/1`）。常見錯：少了 `dynamic`；或把 `interface` 後面的介面名寫錯（要寫 `GigabitEthernet0/1` 或縮寫 `gi0/1`）。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- ARP：RFC 826 — https://www.rfc-editor.org/rfc/rfc826
+- ICMP Echo：RFC 792 — https://www.rfc-editor.org/rfc/rfc792
+- 最小 frame 64 B／payload 46 B：IEEE 802.3

@@ -32,10 +32,12 @@ xp: 10
 
 | 項目 | 規則 |
 |---|---|
-| Speed | 嘗試偵測對端速度；偵測不到就用該介面支援的最低速度 |
-| Duplex | 速度為 10 或 100 → **half**；速度 ≥ 1000 → **full** |
+| Speed | 本機可以偵測（sense）對端使用的速度 |
+| Duplex | 無法偵測；速度為 10 或 100 → 預設 **half**；速度 ≥ 1000 → **full** |
 
-所以「對端手動 100/full、本機 auto」會變成本機 100/**half**，造成 **duplex mismatch**（雙工不一致）：full 的一端不等人就傳，half 的一端被撞 → collision、效能變差。**最佳做法：兩端都 auto，或兩端手動且設成一樣。**
+所以「對端手動 100/full、本機 auto」會變成本機 100/**half**，造成 **duplex mismatch**（雙工不一致）：full 的一端不等人就傳，half 的一端因此偵測到碰撞（常見是 late collision）；兩端都會出現錯誤與重送，效能變差。
+
+> 補充：1000BASE-T（銅線 Gigabit）依標準必須使用 autonegotiation，所以「對端手動、本機 auto」的 duplex 猜測問題實務上只出現在 10／100 Mbps 介面。**最佳做法：兩端都 auto，或兩端手動且設成一樣。**
 
 **Hub、Collision domain 與 CSMA/CD**
 
@@ -62,7 +64,7 @@ xp: 10
 | 計數器 | 意思 |
 |---|---|
 | runts | 小於最小 frame 64 bytes 的 frame |
-| giants | 大於最大 frame 1518 bytes 的 frame |
+| giants | 超過最大 frame 大小（標準 Ethernet 為 1518 bytes）的 frame；實際門檻依介面 MTU／是否有 VLAN tag 而定，考試以「過大的 frame」理解 |
 | CRC | FCS 檢查失敗的 frame（線路品質、duplex mismatch 都可能造成） |
 | frame | 格式不合法的 frame |
 | input errors | 以上等計數的總和 |
@@ -85,7 +87,7 @@ SW1#show interfaces status
 
 Port      Name               Status       Vlan       Duplex  Speed Type
 Fa0/1     ## to R1 ##        connected    1            full    100 10/100BaseTX
-Fa0/2     ## to SW2 ##       connected    trunk      a-full  a-100 10/100BaseTX
+Fa0/2     ## to SW2 ##       connected    1          a-full  a-100 10/100BaseTX
 Fa0/3     ## to PC3 ##       connected    1          a-full  a-100 10/100BaseTX
 Fa0/4     ## to PC4 ##       connected    1          a-full  a-100 10/100BaseTX
 Fa0/5     ## not in use ##   disabled     1            auto   auto 10/100BaseTX
@@ -111,13 +113,11 @@ FastEthernet0/1 is up, line protocol is up (connected)
      0 output errors, 0 collisions, 1 interface resets
 ```
 
-`show interfaces errors` 不是有效指令，錯誤計數器要看 `show interfaces <介面>`。
-
-> Packet Tracer 的限制（Lab 影片提到）：手動設定 speed／duplex 後，`show interfaces status` 仍可能顯示 `a-1000`、`a-full`；若只有一端手動設定，PT 可能讓 protocol 停在 down。真機手動設定後顯示的是 `1000`、`full`（沒有 `a-`），兩端設成一致就會 up/up。
+錯誤計數器看 `show interfaces <介面>`；Catalyst 交換器另有 `show interfaces counters errors` 可一次列出各埠的錯誤。
 
 ## 考試會怎麼考
 
-1. **Duplex mismatch 的結果是 collisions／效能變差**，不會自動修正，也不會變快。
+1. **Duplex mismatch 的結果是 collisions（常為 late collision）、CRC 錯誤與效能變差**，不會自動修正，也不會變快。
 2. **對端關閉 autonegotiation、本機 auto**：速度能偵測、duplex 只能猜——10/100 → half。例：對端 100/full → 本機 100/half（不一致）。
 3. **`administratively down` 與 `down/down` 不一樣**：前者是 shutdown，後者是沒接線。
 4. **看計數器要用 `show interfaces`**，`show ip interface brief`、`show interfaces status` 都沒有錯誤計數器。
@@ -134,11 +134,11 @@ FastEthernet0/1 is up, line protocol is up (connected)
 | Collision domain | 碰撞網域 | A group of devices whose frames can collide with each other. |
 | CSMA/CD | 載波偵測多重存取／碰撞偵測 | The half-duplex mechanism: listen first, and after a collision send a jam signal and wait a random time. |
 | notconnect / connected / disabled | 介面狀態 | Statuses in show interfaces status: no device attached / working / shut down. |
-| Runt / Giant / CRC | 過小／過大／CRC 錯誤 | Frames below 64 bytes, above 1518 bytes, and frames that fail the FCS check. |
+| Runt / Giant / CRC | 過小／過大／CRC 錯誤 | Frames smaller than the 64-byte minimum, frames larger than the maximum size, and frames that fail the FCS check. |
 
 ## 記憶口訣
 
-「**小於 64 是矮子 runt，大於 1518 是巨人 giant，CRC 是封條壞掉**」。
+「**小於 64 是矮子 runt，超過上限是巨人 giant（標準 1518），CRC 是封條壞掉**」。
 「**10、100 沒協商就半，1000 以上就全**」（猜 duplex 的規則）。
 交換器預設**開**、路由器預設**關**——「**路由謹慎、交換隨和**」。
 
@@ -151,7 +151,12 @@ FastEthernet0/1 is up, line protocol is up (connected)
 **Q3.** 想查某介面的 CRC 與 runts，該下哪個指令？
 
 <!-- AI-ONLY -->
-**A1.** 偵測到 100 Mbps → half duplex（因為 10/100 無法偵測 duplex 時用 half）。與對端 full 不一致 → duplex mismatch → collisions、效能差。
+**A1.** 偵測到 100 Mbps → half duplex（因為 10/100 偵測不到 duplex 時預設 half）。與對端 full 不一致 → duplex mismatch → collisions、效能差。
 **A2.** 該介面被管理員 `shutdown`（在 `show ip interface brief` 會顯示 administratively down）。不是沒接線（那是 notconnect）。
 **A3.** `show interfaces <介面>`（例如 `show interfaces fa0/1`）。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- 自動協商與 duplex mismatch：Cisco, Configure and Verify Ethernet 10/100/1000Mb Half/Full Duplex Auto-Negotiation — https://www.cisco.com/c/en/us/support/docs/lan-switching/ethernet/10561-3.html
+- 交換器介面排錯與計數器：Cisco, Troubleshoot Switch Port and Interface Problems — https://www.cisco.com/c/en/us/support/docs/switches/catalyst-6500-series-switches/12027-53.html

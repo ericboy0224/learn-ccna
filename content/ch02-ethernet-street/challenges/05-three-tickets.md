@@ -131,4 +131,4 @@ SW2(config-if)#duplex full
 
 - 只在 SW2 設 `duplex full` 卻沒設 speed：SW2 手動 duplex 但 speed 仍 auto 時，行為依平台，建議速度與雙工一起設（以官方文件為準）。
 - 看 `show ip interface brief` 找 collisions：沒有 counters；counters 要用 `show interfaces <介面>`。
-- 用 `show interfaces errors`：不是有效指令。
+- 用 `show ip interface brief` 找 CRC／collisions：該指令沒有 counters，要看 `show interfaces <介面>`。

@@ -105,3 +105,8 @@ Class 邊界：**127 → 191 → 223 → 239**（A 到 127、B 到 191、C 到 2
 **A2.** Class B（128–191），預設 /16 即 255.255.0.0。
 **A3.** 網路位址 192.168.1.0；廣播 192.168.1.255；可用主機 254（256 − 2）。若玩家答 256，提醒網路位址與廣播位址不能指派。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- Classful 位址與 loopback 127.0.0.0/8：RFC 791 — https://www.rfc-editor.org/rfc/rfc791；RFC 1122 §3.2.1.3 — https://www.rfc-editor.org/rfc/rfc1122
+- Classful 範圍與網路／主機計算以 `python3 -I`（`ipaddress` 模組）驗算。
