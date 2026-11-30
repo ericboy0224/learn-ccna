@@ -12,6 +12,5 @@ node_modules/
 drafts/
 .sources/text/
 .sources/dl-*.log
-# ch02/ch03 unfinished: remove these two lines when they ship
-content/ch02-*/
+# ch03 unfinished: remove this line when it ships
 content/ch03-*/
