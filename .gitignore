@@ -1,0 +1,17 @@
+.player/progress.yaml
+!.player/progress.yaml.template
+.sources/transcripts/
+.sources/dl.log
+.sources/ids.txt
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+node_modules/
+*.log
+drafts/
+.sources/text/
+.sources/dl-*.log
+# ch02/ch03 unfinished: remove these two lines when they ship
+content/ch02-*/
+content/ch03-*/

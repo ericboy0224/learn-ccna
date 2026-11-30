@@ -1,0 +1,121 @@
+H8W9oMNSuwo | 1826 | Free CCNA | Network Devices | Day 1 | CCNA 200-301 Complete Course
+6Atw8oMtVTA | 896 | Free CCNA | Anki Flashcards | Day 1 Extra | CCNA 200-301 Complete Course
+a1Im6GYaSno | 918 | Free CCNA | Packet Tracer Introduction | Day 1 Lab | CCNA 200-301 Complete Course
+ieTH5lVhNaY | 2152 | Free CCNA | Interfaces and Cables | Day 2 | CCNA 200-301 Complete Course
+K6Qt23sY68Y | 333 | Free CCNA | Connecting Devices | Day 2 Lab | CCNA 200-301 Complete Course
+yM-XNq9ADlI | 2562 | How the TCP/IP Model Actually Works | CCNA Day 3
+7nmYoL0t2tU | 485 | Free CCNA | OSI Model | Day 3 Lab | CCNA 200-301 Complete Course
+IYbtai7Nu2g | 1866 | Free CCNA | Intro to the CLI | Day 4 | CCNA 200-301 Complete Course
+SDocmq1c05s | 626 | Free CCNA | Basic Device Security | Day 4 Lab | CCNA 200-301 Complete Course
+u2n762WG0Vo | 2293 | Free CCNA | Ethernet LAN Switching (Part 1) | Day 5 | CCNA 200-301 Complete Course
+5q1pqdmdPjo | 2021 | Free CCNA | Ethernet LAN Switching (Part 2) | Day 6 | CCNA 200-301 Complete Course
+Ig0dSaOQDI8 | 629 | Free CCNA | Analyzing Ethernet Switching | Day 6 Lab | CCNA 200-301 Complete Course
+3ROdsfEUuhs | 2421 | Free CCNA | IPv4 Addressing (Part 1) | Day 7 | CCNA 200-301 Complete Course
+FiAatRd84XI | 1842 | Free CCNA | IPv4 Addressing (Part 2) | Day 8 | CCNA 200-301 Complete Course
+e1jbvyMeS5I | 606 | Free CCNA | Configuring IP Addresses | Day 8 Lab | CCNA 200-301 Complete Course
+cCqluocfQe0 | 1948 | Free CCNA | Switch Interfaces | Day 9 | CCNA 200-301 Complete Course
+rzDb5DoBKRk | 714 | Free CCNA | Configuring Interfaces | Day 9 Lab | CCNA 200-301 Complete Course
+aQB22y4liXA | 1811 | Free CCNA | IPv4 Header | Day 10 | CCNA 200-301 Complete Course
+aHwAm8GYbn8 | 1860 | Free CCNA | Routing Fundamentals | Day 11 (part 1) | CCNA 200-301 Complete Course
+YCv4-_sMvYE | 2264 | Free CCNA | Static Routing | Day 11 (part 2) | CCNA 200-301 Complete Course
+XHxOtIav2k8 | 749 | Free CCNA | Configuring Static Routes | Day 11 Lab 1 | CCNA 200-301 Complete Course
+3z8YGEVFTiA | 585 | Free CCNA | Troubleshooting Static Routes | Day 11 Lab 2 | CCNA 200-301 Complete Course
+4YrYV2io3as | 1213 | Free CCNA | The Life of a Packet | Day 12 | CCNA 200-301 Complete Course
+bfsEqDeHbpI | 936 | Free CCNA | Life of a Packet | Day 12 Lab | CCNA 200-301 Complete Course
+bQ8sdpGQu8c | 1734 | Free CCNA | Subnetting (Part 1) | Day 13 | CCNA 200-301 Complete Course
+IGhd-0di0Qo | 1487 | Free CCNA | Subnetting (Part 2) | Day 14 | CCNA 200-301 Complete Course
+z-JqCedc9EI | 1433 | Free CCNA | Subnetting (Part 3 - VLSM) | Day 15 | CCNA 200-301 Complete Course
+Rn_E1Qv8--I | 899 | Free CCNA | Subnetting (VLSM) | Day 15 Lab | CCNA 200-301 Complete Course
+cjFzOnm6u1g | 1425 | Free CCNA | VLANs (Part 1) | Day 16 | CCNA 200-301 Complete Course
+-tq7f3xtyLQ | 662 | Free CCNA | VLANs (Part 1) | Day 16 Lab | CCNA 200-301 Complete Course
+Jl9OOzNaBDU | 2401 | Free CCNA | VLANs (Part 2) | Day 17 | CCNA 200-301 Complete Course
+iRkFE_lpYgc | 1403 | Free CCNA | VLANs (Part 2) | Day 17 Lab | CCNA 200-301 Complete Course
+OkPB028l2eE | 1952 | Free CCNA | VLANs (Part 3) | Day 18 | CCNA 200-301 Complete Course
+MQcCr3QW1vE | 1519 | Free CCNA | VLANs (Part 3) | Day 18 Lab | CCNA 200-301 Complete Course
+JtQV_0Sjszg | 2254 | Free CCNA | DTP/VTP | Day 19 | CCNA 200-301 Complete Course
+ngTns2vF_44 | 1127 | Free CCNA | DTP/VTP | Day 19 Lab | CCNA 200-301 Complete Course
+j-bK-EFt9cY | 2319 | Free CCNA | Spanning Tree Protocol (Part 1) | Day 20 | CCNA 200-301 Complete Course
+Ev9gy7B5hx0 | 1135 | Free CCNA | Analyzing STP | Day 20 Lab | CCNA 200-301 Complete Course
+nWpldCc8msY | 2538 | Free CCNA | Spanning Tree Protocol (Part 2) | Day 21 | CCNA 200-301 Complete Course
+zqzppl4LOwk | 1054 | PortFast (STP Toolkit) | CCNA 200-301 Day 21 (part 1)
+jfC_AeJnuhY | 1464 | BPDU Guard & BPDU Filter (STP Toolkit) | CCNA 200-301 Day 21 (part 2)
+2XE_PgkvSic | 1184 | Root Guard (STP Toolkit) | CCNA 200-301 Day 21 (part 3)
+uJ5_Klha0ig | 1129 | Loop Guard (STP Toolkit) | CCNA 200-301 Day 21 (part 4)
+5rpaeJNig2o | 1029 | Free CCNA | Configuring STP (PVST+) | Day 21 Lab | CCNA 200-301 Complete Course
+EpazNsLlPps | 2581 | Free CCNA | Rapid Spanning Tree Protocol | Day 22 | CCNA 200-301 Complete Course
+YG7r4XHy2JU | 1190 | Free CCNA | Rapid STP | Day 22 Lab | CCNA 200-301 Complete Course
+xuo69Joy_Nc | 2493 | Free CCNA | EtherChannel | Day 23 | CCNA 200-301 Complete Course
+8gKF2fMMjA8 | 1503 | Free CCNA | Configuring EtherChannel | Day 23 Lab | CCNA 200-301 Complete Course
+xSTgb8JLkvs | 2678 | Free CCNA | Dynamic Routing | Day 24 | CCNA 200-301 Complete Course
+KuKC0G3LZc8 | 1400 | Free CCNA | Floating Static Routes | Day 24 Lab | CCNA 200-301 Complete Course
+N8PiZDld6Zc | 2622 | Free CCNA | RIP & EIGRP | Day 25 | CCNA 200-301 Complete Course
+ffnJ5oBIObY | 1574 | Free CCNA | Configuring EIGRP | Day 25 Lab | CCNA 200-301 Complete Course
+pvuaoJ9YzoI | 2380 | Free CCNA | OSPF Part 1 | Day 26 | CCNA 200-301 Complete Course
+LeLRWjfylcs | 1327 | Free CCNA | Configuring OSPF (1) | Day 26 Lab | CCNA 200-301 Complete Course
+VtzfTA21ht0 | 2215 | Free CCNA | OSPF Part 2 | Day 27 | CCNA 200-301 Complete Course
+UEyQW-EcnY8 | 1330 | Free CCNA | Configuring OSPF (2) | Day 27 Lab | CCNA 200-301 Complete Course
+3ew26ujkiDI | 2873 | Free CCNA | OSPF Part 3 | Day 28 | CCNA 200-301 Complete Course
+Goekjm3bK5o | 1285 | Free CCNA | Configuring OSPF (3) | Day 28 Lab | CCNA 200-301 Complete Course
+43WnpwQMolo | 2425 | Free CCNA | First Hop Redundancy Protocols | Day 29 | CCNA 200-301 Complete Course
+uho5Z2nFhb8 | 1321 | Free CCNA | Configuring HSRP | Day 29 Lab | CCNA 200-301 Complete Course
+LIEACBqlntY | 2039 | Free CCNA | TCP & UDP | Day 30 | CCNA 200-301 Complete Course
+pJKFahkqMU8 | 675 | Free CCNA | Wireshark Demo (TCP/UDP) | Day 30 Lab | CCNA 200-301 Complete Course
+ZNuXyOXae5U | 2366 | Free CCNA | IPv6 Part 1 | Day 31 | CCNA 200-301 Complete Course
+BdsIahtrWIA | 1082 | Free CCNA | Configuring IPv6 (Part 1) | Day 31 Lab | CCNA 200-301 Complete Course
+BrTMMOXFhDU | 2373 | Free CCNA | IPv6 Part 2 | Day 32 | CCNA 200-301 Complete Course
+Zfhpd7dl6QI | 1262 | Free CCNA | Configuring IPv6 (Part 2) | Day 32 Lab | CCNA 200-301 Complete Course
+rwkHfsWQwy8 | 2631 | Free CCNA | IPv6 Part 3 | Day 33 | CCNA 200-301 Complete Course
+WSBEVFANMmc | 1157 | Free CCNA | Configuring IPv6 (Part 3) | Day 33 Lab | CCNA 200-301 Complete Course
+z023_eRUtSo | 2811 | Free CCNA | Standard ACLs | Day 34 | CCNA 200-301 Complete Course
+sJ8PXmiAkvs | 1621 | Free CCNA | Standard ACLs | Day 34 Lab | CCNA 200-301 Complete Course
+dUttKY_CNXE | 2455 | Free CCNA | Extended ACLs | Day 35 | CCNA 200-301 Complete Course
+1cuMzWBrEYs | 1328 | Free CCNA | Extended ACLs | Day 35 Lab | CCNA 200-301 Complete Course
+_hnMZBzXRRk | 2363 | Free CCNA | CDP & LLDP | Day 36 | CCNA 200-301 Complete Course
+4s8qqL7R9W8 | 1477 | Free CCNA | CDP & LLDP | Day 36 Lab | CCNA 200-301 Complete Course
+qGJaJx7OfUo | 2566 | Free CCNA | NTP | Day 37 | CCNA 200-301 Complete Course
+Miys7Ft9wWI | 1148 | Free CCNA | NTP | Day 37 Lab | CCNA 200-301 Complete Course
+4C6eeQes4cs | 1811 | Free CCNA | DNS | Day 38 | CCNA 200-301 Complete Course
+7D_FapNrRUM | 1051 | Free CCNA | DNS | Day 38 Lab | CCNA 200-301 Complete Course
+hzkleGAC2_Y | 2222 | Free CCNA | DHCP | Day 39 | CCNA 200-301 Complete Course
+cgMsoIQB9Wk | 1069 | Free CCNA | DHCP | Day 39 Lab | CCNA 200-301 Complete Course
+HXu0Ifj0oWU | 1761 | Free CCNA | SNMP | Day 40 | CCNA 200-301 Complete Course
+v8WxIytUdS4 | 817 | Free CCNA | SNMP | Day 40 Lab | CCNA 200-301 Complete Course
+RaQPSKQ4J5A | 1678 | Free CCNA | Syslog | Day 41 | CCNA 200-301 Complete Course
+-R_CYM6Wm-Y | 843 | Free CCNA | Syslog | Day 41 Lab | CCNA 200-301 Complete Course
+AvgYqI2qSD4 | 1867 | Free CCNA | SSH | Day 42 | CCNA 200-301 Complete Course
+QnHq7iCOtTc | 950 | Free CCNA | SSH | Day 42 Lab | CCNA 200-301 Complete Course
+50hcfsoBf4Q | 1855 | Free CCNA | FTP & TFTP | Day 43 | CCNA 200-301 Complete Course
+W9PLvA2wZ28 | 936 | Free CCNA | FTP & TFTP | Day 43 Lab | CCNA 200-301 Complete Course
+2TZCfTgopeg | 1930 | Free CCNA | NAT (Part 1) | Day 44 | CCNA 200-301 Complete Course
+vir6n_NVZFw | 852 | Free CCNA | Static NAT | Day 44 Lab | CCNA 200-301 Complete Course
+kILDNs4KjYE | 1780 | Free CCNA | NAT (part 2) | Day 45 | CCNA 200-301 Complete Course
+vNs1xxiwGJs | 901 | Free CCNA | Dynamic NAT | Day 45 Lab | CCNA 200-301 Complete Course
+H6FKJMiiL6E | 1953 | Free CCNA | QoS (Part 1) | Day 46 | CCNA 200-301 Complete Course
+kGX76QNIjsE | 1218 | Free CCNA | Voice VLANs | Day 46 Lab | CCNA 200-301 Complete Course
+4vurfhVjcMM | 2506 | Free CCNA | QoS (Part 2) | Day 47 | CCNA 200-301 Complete Course
+63tD4t8189k | 941 | Free CCNA | QoS | Day 47 Lab | CCNA 200-301 Complete Course
+VvFuieyTTSw | 2320 | Free CCNA | Security Fundamentals | Day 48 | CCNA 200-301 Complete Course
+EBs47-0ZD-A | 625 | Free CCNA | Kali Linux Demo | Day 48 Lab | CCNA 200-301 Complete Course
+sHN3jOJIido | 2068 | Free CCNA | Port Security | Day 49 | CCNA 200-301 Complete Course
+zZwhrxKeGj8 | 1023 | Free CCNA | Port Security | Day 49 Lab | CCNA 200-301 Complete Course
+qYYeg2kz1yE | 1703 | Free CCNA | DHCP Snooping | Day 50 | CCNA 200-301 Complete Course
+YMom_e545H4 | 941 | Free CCNA | DHCP Snooping | Day 50 Lab | CCNA 200-301 Complete Course
+HwbTKaIvL6s | 1970 | Free CCNA | Dynamic ARP Inspection | Day 51 | CCNA 200-301 Complete Course
+oLF2mbmYMAk | 1253 | Free CCNA | Dynamic ARP Inspection | Day 51 Lab | CCNA 200-301 Complete Course
+PvyEcLhmNBk | 1686 | Free CCNA | LAN Architectures | Day 52 | CCNA 200-301 Complete Course
+BgIEhyoETgU | 1151 | Free CCNA | STP & FHRP Synchronization | Day 52 Lab | CCNA 200-301 Complete Course
+BW3fQgdf4-w | 2254 | Free CCNA | WAN Architectures | Day 53 | CCNA 200-301 Complete Course
+_MMuU5viinM | 1324 | Free CCNA | GRE Tunnels | Day 53 Lab | CCNA 200-301 Complete Course
+_S3greGajJA | 2321 | Free CCNA | Virtualization & Cloud | Day 54 (part 1) | CCNA 200-301 Complete Course
+K731pAS22Aw | 813 | Free CCNA | Containers | Day 54 (part 2) | CCNA 200-301 Complete Course
+Ge4644KUvh4 | 1083 | Free CCNA | VRF | Day 54 (part 3) | CCNA 200-301 Complete Course
+swqADfQk2jM | 523 | Free CCNA | Oracle VirtualBox | Day 54 Lab | CCNA 200-301 Complete Course
+zuYiktLqNYQ | 2157 | Free CCNA | Wireless Fundamentals | Day 55 | CCNA 200-301 Complete Course
+uX1h0F6wpBY | 2301 | Free CCNA | Wireless Architectures | Day 56 | CCNA 200-301 Complete Course
+wHXKo9So5y8 | 2033 | Free CCNA | Wireless Security | Day 57 | CCNA 200-301 Complete Course
+r9o6GFI87go | 2798 | Free CCNA | Wireless Configuration | Day 58 | CCNA 200-301 Complete Course
+Il8ev78fcqw | 1048 | Free CCNA | Wireless LANs | Day 58 Lab | CCNA 200-301 Complete Course
+4tsBgMCPVuc | 2007 | Intro to Network Automation | CCNA 200-301 Day 59 (part 1)
+Fn_kAv35W5A | 2509 | AI & Machine Learning | CCNA 200-301 Day 59 (part 2)
+nohde2-QNJ4 | 1736 | Free CCNA | JSON, XML, & YAML | Day 60 | CCNA 200-301 Complete Course
+Luei0p-2h10 | 1905 | Free CCNA | REST APIs | Day 61 | CCNA 200-301 Complete Course

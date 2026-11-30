@@ -1,0 +1,34 @@
+# CCNA Quest 玩家進度（AI 維護，請勿手動亂改格式）
+player:
+  name: ""
+  started_at: ""
+  language: auto            # IETF tag，例如 zh-Hant-TW
+  background: unknown       # none | some | experienced
+  daily_minutes: 0
+  difficulty: standard      # easy | standard | hard
+
+stats:
+  xp: 0
+  level: "網路小白"
+  streak_days: 0
+  best_combo: 0
+  last_session: ""
+
+current:
+  chapter: ch01-first-contact
+  item: ""                  # 例如 lessons/01-... 或 challenges/02-...
+  mode: teaching            # teaching | challenge
+
+chapters:
+  ch01-first-contact:
+    status: not_started     # not_started | in_progress | boss | completed
+    lessons_done: []
+    challenges_done: []
+    quiz_score: null
+    boss_defeated: false
+    hint_level_used: 0
+  # ch02 … ch14 以相同格式由 AI 在進入該章時新增
+
+weak_topics: []             # - {topic: "subnetting-/27", misses: 2, last: "YYYY-MM-DD"}
+badges: []
+mock_exams: []              # - {date: "", score_pct: 0}

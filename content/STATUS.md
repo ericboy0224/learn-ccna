@@ -1,0 +1,31 @@
+---
+version: 2026.11.30-1
+updated: 2026-11-30
+repo: ericboy0224/learn-ccna
+raw_base: https://raw.githubusercontent.com/ericboy0224/learn-ccna/main
+---
+
+# 內容狀態（STATUS）
+
+AI 遊戲主持人每次開場都會讀取本檔的線上版本（`raw_base/content/STATUS.md`），與本機版本比對。`version` 不同就代表有更新。
+
+目前開放：**ch01 新手村**（原課程 Day 1–4）。ch02、ch03（第一週的後半）最先接著上線，其餘章節製作中，狀態為 `coming-soon`。
+
+| 章 | 狀態 | 對應 Day | 預估學習時間 |
+|---|---|---|---|
+| ch01-first-contact | ready | 1–4 | 約 1 天 |
+| ch02-ethernet-street | coming-soon | 5–10 | 約 1 天 |
+| ch03-routing-crossroads | coming-soon | 11–12 | 約 1 天 |
+| ch04-subnet-dojo | coming-soon | 13–15 | |
+| ch05-vlan-district | coming-soon | 16–19, 36 | |
+| ch06-loop-maze | coming-soon | 20–23 | |
+| ch07-dynamic-routing | coming-soon | 24–28 | |
+| ch08-redundancy-ipv6 | coming-soon | 29–33 | |
+| ch09-acl-checkpoint | coming-soon | 34–35 | |
+| ch10-ip-services | coming-soon | 37–47 | |
+| ch11-hacker-defense | coming-soon | 48–51 | |
+| ch12-wan-cloud-wireless | coming-soon | 52–58 | |
+| ch13-automation-lab | coming-soon | 59–61 | |
+| ch14-final-boss | coming-soon | 全部 | |
+
+狀態值：`ready`（可玩，已審稿）、`coming-soon`（敬請期待，目錄不存在）。
