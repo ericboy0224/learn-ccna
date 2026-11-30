@@ -71,14 +71,15 @@ GigabitEthernet0/2     unassigned      YES unset  administratively down down
 故障 1：
 
 ```
-PC-B> ipconfig
-IPv4 Address......................: 192.168.10.20
-Subnet Mask.......................: 255.255.255.224
-Default Gateway...................: 192.168.10.62
+C:\>ipconfig
+   IPv4 Address. . . . . . . . . . . : 192.168.10.20
+   Subnet Mask . . . . . . . . . . . : 255.255.255.224
+   Default Gateway . . . . . . . . . : 192.168.10.62
 
-PC-B> ping 192.168.10.10
+C:\>ping 192.168.10.10
 Reply from 192.168.10.10: bytes=32 time<1ms TTL=128
-PC-B> ping 192.168.10.70
+
+C:\>ping 192.168.10.70
 Request timed out.
 Request timed out.
 ```
@@ -86,25 +87,27 @@ Request timed out.
 故障 2：
 
 ```
-PC-C> ping 192.168.10.10
+C:\>ping 192.168.10.10
 Request timed out.
-PC-C> ping 192.168.10.62
+C:\>ping 192.168.10.62
 Request timed out.
 ```
 
 故障 3：
 
 ```
-PC-D> ipconfig
-IPv4 Address......................: 192.168.10.140
-Subnet Mask.......................: 255.255.255.192
-Default Gateway...................: 192.168.10.126
+C:\>ipconfig
+   IPv4 Address. . . . . . . . . . . : 192.168.10.140
+   Subnet Mask . . . . . . . . . . . : 255.255.255.192
+   Default Gateway . . . . . . . . . : 192.168.10.126
 
-PC-D> ping 192.168.10.126
+C:\>ping 192.168.10.126
 Request timed out.
 ```
 
-（真實電腦對無法到達的 gateway 可能顯示 `General failure` 或 `Destination host unreachable`，行為依系統而異，主持人可擇一，同一個挑戰內保持一致。）
+（真實電腦對無法到達的目的地可能顯示 `Request timed out.`、`General failure` 或 `Destination host unreachable`，依作業系統與情況而異；主持人可擇一，同一個挑戰內保持一致。TTL 起始值依 OS 而異，Windows 常見 128。）
+
+（本檔為模擬輸出，`C:\>` 代表玩家 PC 的命令提示字元，不是 Cisco IOS。）
 
 ### 修正與驗證
 

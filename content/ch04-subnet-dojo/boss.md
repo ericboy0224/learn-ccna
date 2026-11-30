@@ -76,7 +76,7 @@ D. 65,534
 
 <!-- AI-ONLY -->
 **答案：2-1 B；2-2 B**
-解析：2^9 = 512 < 600，不夠；2^10 = 1024 ≥ 600，借 10 bit，8 + 10 = /18。主機位元 = 32 − 18 = 14，2^14 − 2 = 16,382。A（/17）只能切 512 個子網；C、D 也不是；若選 /19（2^11 = 2048 個子網）雖然也夠用，但主機數會比最大的少，與題目「largest possible number of hosts」不符。（已驗算）
+解析：2^9 = 512 < 600，不夠；2^10 = 1024 ≥ 600，借 10 bit，8 + 10 = /18。主機位元 = 32 − 18 = 14，2^14 − 2 = 16,382。A（/17）只能切 2^9 = 512 個子網，不到 600；C（/19，2048 個子網）與 D（/20，4096 個子網）雖然也夠用，但主機位元較少，主機數不是最大，與題目「largest possible number of hosts」不符。（已驗算）
 中文大意：要至少 600 個子網且每個子網主機數盡可能多，用哪個 prefix？每個有幾台可用主機？
 <!-- /AI-ONLY -->
 
@@ -103,7 +103,7 @@ D. 65,534
 <!-- AI-ONLY -->
 **答案：**
 
-3-1：Sales /25（126 台）、Eng /26（62 台）、Branch-A /27（30 台）、Branch-B /28（14 台）、W1 /30、W2 /30。（Branch-B 12 台用 /29 只有 6 台不夠；兩台主機的子網依影片建議用 /30，不用 /31。）
+3-1：Sales /25（126 台）、Eng /26（62 台）、Branch-A /27（30 台）、Branch-B /28（14 台）、W1 /30、W2 /30。（Branch-B 12 台用 /29 只有 6 台不夠，要 /28；點對點連線用傳統的 /30，不用 /31。）
 
 3-2（已用腳本驗算）：
 
@@ -141,13 +141,13 @@ B. 172.16.80.224 is the network address of the Branch-B subnet.
 C. 172.16.80.224 is the broadcast address of the Branch-B subnet.
 D. Branch-B must use a /30 mask.
 
-**4-2.** Which two commands, entered on R1, provide routes to both branch LANs? (Choose two.)
+**4-2.** Which two commands, entered on R1, correctly provide routes to the two branch LANs, one command per LAN? (Choose two.)
 
 A. `ip route 172.16.80.192 255.255.255.224 172.16.80.242`
 B. `ip route 172.16.80.224 255.255.255.240 172.16.80.242`
 C. `ip route 172.16.80.192 255.255.255.240 172.16.80.242`
 D. `ip route 172.16.80.224 255.255.255.240 172.16.80.241`
-E. `ip route 172.16.80.0 255.255.255.0 172.16.80.242`
+E. `ip route 172.16.80.192 255.255.255.224 172.16.80.226`
 
 **4-3.** Refer to the exhibit. Which statement about R1 is true?
 
@@ -167,9 +167,9 @@ D. Gi0/2 has a cabling problem.
 <!-- AI-ONLY -->
 **答案：4-1 B；4-2 A、B；4-3 B**
 
-4-1 解析：Branch-B 是 172.16.80.224/28（範圍 .224–.239），.224 是網路位址（主機位元全 0），不能設給介面，所以出現 Bad mask。正確是最後一個可用位址 172.16.80.238。A 錯：240 合法；C 錯：廣播位址是 .239；D 錯：12 台需要 /28。（Bad mask 訊息格式依 IOS 版本略異。）
+4-1 解析：Branch-B 是 172.16.80.224/28（範圍 .224–.239），.224 是網路位址（主機位元全 0），不能設給介面，所以出現 Bad mask。正確是最後一個可用位址 172.16.80.238。A 錯：240 合法；C 錯：廣播位址是 .239；D 錯：12 台需要 /28。（`Bad mask` 訊息格式依 IOS 版本略異，以實機為準。）
 
-4-2 解析：靜態路由格式 `ip route <目的網路> <目的網路的 mask> <next hop>`。Branch-A 是 172.16.80.192/27 → 255.255.255.224（A 對）；Branch-B 是 172.16.80.224/28 → 255.255.255.240（B 對）；next hop 是 R2 的 W1 端 172.16.80.242。C 的 mask 與網路不符（192 不是 /28 的邊界）；D 的 next hop 是 R1 自己的位址；E 是 /24 整段，與 R1 的直連網路重疊，不是這題要的兩條路由。
+4-2 解析：靜態路由格式 `ip route <目的網路> <目的網路的 mask> <next hop>`。Branch-A 是 172.16.80.192/27 → 255.255.255.224（A 對）；Branch-B 是 172.16.80.224/28 → 255.255.255.240（B 對）；next hop 是 R2 的 W1 端 172.16.80.242。C 的 mask 是 /28，只涵蓋 172.16.80.192–.207，漏掉 Branch-A 的 .208–.223（Branch-A 實際是 /27）；D 的 next hop 172.16.80.241 是 R1 自己的 W1 位址，不是對面 R2，封包到不了 R2；E 的 next hop 172.16.80.226 不在 R1 的直連網段（W1 是 172.16.80.240/30），這條 static route 因 next hop 不可達而不會進 routing table（ch03）。
 
 4-3 解析：Status 是 `administratively down`，代表介面被手動 shutdown（缺少 `no shutdown`）；IP 位址 172.16.80.241 正確（W1 的第一個可用位址）；Gi0/0 與 Gi0/1 分屬 172.16.80.0/25 與 172.16.80.128/26，不在同一個子網；線路問題通常顯示 `down/down`，不是 `administratively down`。
 中文大意：4-1 為何出現 Bad mask；4-2 選出到兩個分支 LAN 的正確靜態路由；4-3 判讀 show ip interface brief。
@@ -182,10 +182,10 @@ D. Gi0/2 has a cabling problem.
 Hex 在 Branch-B 動了手腳：員工回報 PC 連不到 gateway。
 
 ```
-PC-B1> ipconfig
-IPv4 Address......................: 172.16.80.239
-Subnet Mask.......................: 255.255.255.240
-Default Gateway...................: 172.16.80.238
+C:\>ipconfig
+   IPv4 Address. . . . . . . . . . . : 172.16.80.239
+   Subnet Mask . . . . . . . . . . . : 255.255.255.240
+   Default Gateway . . . . . . . . . : 172.16.80.238
 ```
 
 **5-1.** Why can PC-B1 not communicate on the network?

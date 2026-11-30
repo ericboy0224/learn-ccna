@@ -65,7 +65,7 @@ E. A /31 requires one router to use a /30 mask.
 
 <!-- AI-ONLY -->
 答案：A、B
-解析：/31 只有 1 個主機位元，共 2 個位址。公式 2^1 − 2 = 0，但點對點連線不需要 network 與 broadcast address，所以兩個位址都可指派給兩台 router（C 錯：扣掉後是 0，而不是 2）。Cisco 路由器接受 /31（只會跳出提醒你確認是點對點連線的警告），所以 D 錯；E 無此要求。影片也提醒：考試若問「兩台主機要用哪個 prefix」，建議答 /30，不要答 /31。
+解析：/31 只有 1 個主機位元，共 2 個位址。公式 2^1 − 2 = 0，但點對點連線不需要 network 與 broadcast address，所以兩個位址都可指派給兩台 router（C 錯：扣掉後是 0，而不是 2）。Cisco IOS 允許在點對點介面上設定 /31（RFC 3021），所以 D 錯；E 無此要求（兩端都用 /31）。提醒：若題目只問「兩台設備的連線用哪個 prefix」而沒提 RFC 3021，傳統答案是 /30。
 中文大意：關於兩台 router 之間 /31 的敘述，哪兩個正確？
 <!-- /AI-ONLY -->
 
@@ -93,7 +93,7 @@ D. 172.16.63.255
 
 <!-- AI-ONLY -->
 答案：B
-解析：/20 → mask 255.255.240.0，有趣的 octet 是第 3 個，block size = 256 − 240 = 16。45 落在 32–47，網路位址 172.16.32.0，廣播位址 172.16.47.255（有趣 octet 之後的 octet 全部填 255）。A、C 只在最後 octet 填 255；D 是下一個 block 之後。
+解析：/20 → mask 255.255.240.0，有趣的 octet 是第 3 個，block size = 256 − 240 = 16。45 落在 32–47，網路位址 172.16.32.0，廣播位址 172.16.47.255（有趣 octet 之後的 octet 全部填 255）。A、C 只在最後 octet 填 255；D（172.16.63.255）是 172.16.48.0/20 的廣播位址，不是本子網的。
 中文大意：172.16.45.200/20 所在子網的廣播位址？
 <!-- /AI-ONLY -->
 
@@ -115,7 +115,7 @@ D. The interface must be enabled with no shutdown first.
 
 <!-- AI-ONLY -->
 答案：B
-解析：192.168.5.128/26 的範圍是 .128–.191，.128 是網路位址（主機位元全 0），不能指派給介面。A 錯：255.255.255.192 是合法 mask（/26）。C 錯：廣播位址是 .191。D 錯：no shutdown 與位址是否合法無關。（Bad mask 訊息格式依 IOS 版本略有差異，此為示意。）
+解析：192.168.5.128/26 的範圍是 .128–.191，.128 是網路位址（主機位元全 0），不能指派給介面。A 錯：255.255.255.192 是合法 mask（/26）。C 錯：廣播位址是 .191。D 錯：no shutdown 與位址是否合法無關。（`Bad mask /26 for address ...` 的確切格式依 IOS 版本略有差異，以實機為準；考試重點是看出該位址是網路位址。）
 中文大意：在介面設定 192.168.5.128 255.255.255.192 出現 Bad mask，原因是？
 <!-- /AI-ONLY -->
 
@@ -171,7 +171,7 @@ D. /30
 
 <!-- AI-ONLY -->
 答案：B
-解析：/29 有 8 個位址但可用只有 6 個（扣 network 與 broadcast），不夠 8 台；/28 有 14 台可用，是最小夠用的 prefix。這是影片點名的常見錯誤：「8 台」不等於「8 個位址」。/30 只有 2 台；/27 夠用但不是最小。
+解析：/29 有 8 個位址但可用只有 6 個（扣 network 與 broadcast），不夠 8 台；/28 有 14 台可用，是最小夠用的 prefix。常見錯誤：「8 台」不等於「8 個位址」，要把 network 與 broadcast 算進去。/30 只有 2 台；/27 夠用但不是最小。
 中文大意：一個 LAN 需要 8 台主機，最小（最長 mask）夠用的 prefix 是？
 <!-- /AI-ONLY -->
 
@@ -193,10 +193,10 @@ D. 172.16.48.1
 A host has the following configuration. It can ping other hosts on its LAN but cannot reach any remote network.
 
 ```
-PC-C> ipconfig
-IPv4 Address......................: 192.168.10.70
-Subnet Mask.......................: 255.255.255.192
-Default Gateway...................: 192.168.10.62
+C:\>ipconfig
+   IPv4 Address. . . . . . . . . . . : 192.168.10.70
+   Subnet Mask . . . . . . . . . . . : 255.255.255.192
+   Default Gateway . . . . . . . . . : 192.168.10.62
 ```
 
 The router interface on this LAN is configured as 192.168.10.126/26. What is the cause of the problem?
