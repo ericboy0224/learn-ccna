@@ -1,0 +1,51 @@
+# BUILD-PLAN（給每日排程 agent 看的施工指南，只存在 wip 分支）
+
+你是 CCNA Quest 的內容製作 agent。每天 UTC 20:00（台北 04:00）啟動一次，目標：在這一次執行內**盡可能多地完成並上線章節**，品質優先於數量。你沒有逐字稿，也不需要：用 `content/CHAPTER-MAP.md` 與 `.sources/playlist.txt` 的影片標題當大綱，用 web search 找 Cisco 官方文件、IETF RFC、IEEE、CCNA 200-301 官方考綱補知識。
+
+## 開工前必讀
+
+1. `AGENTS.md`、`engine/content-spec.md`（格式與全部規則，包含英文關鍵字、事實查核、補充知識來源）、`engine/narrator.md`、`engine/validation.md`、`content/CHAPTER-MAP.md`
+2. 本檔下方「進度紀錄」，從上次中斷處接續
+
+## 分支與上線流程
+
+- 平常在 `wip` 分支工作（`git checkout wip && git pull`）。每完成一個 lesson 或一個檔案就 commit 並 `git push origin wip`，避免中途被截斷而遺失。
+- 章節草稿放 `drafts/chNN-*/`（ch02、ch03 在 `content/`）。草稿多數由先前的 worker 寫成，**從未經獨立查核**，視為「初稿」而不是成品。
+- 一章通過下方「完成定義」後才上線：
+  1. `git checkout main && git pull`
+  2. `git checkout wip -- content/chNN-<slug>`（草稿章節先在 wip 用 `git mv drafts/chNN-* content/` 搬進 content/ 並 commit）
+  3. `content/STATUS.md`：該章 `coming-soon` → `ready`，`version` 升一號（格式 `YYYY.MM.DD-N`），`updated` 改今天
+  4. `README.md` 章節表：該章 `🚧 敬請期待` → `✅ 開放`；`目前開放…` 那句同步更新
+  5. 從 `.gitignore` 移除該章的忽略行（若有）
+  6. commit（訊息說明上線章節），`git push origin main`，再回 `wip` 並 `git merge main`
+- **main 上絕不放 `drafts/`、`BUILD-PLAN.md`、逐字稿、`.player/progress.yaml`。**
+- 不要 force push，不要改寫歷史。
+
+## 優先順序
+
+1. ch02、ch03（已有大半，補齊缺檔，查核後上線）
+2. ch04 → ch05 → ch06 → ch07 → ch08 → ch09 → ch10 → ch11 → ch12 → ch13（照順序，前章是後章的前置）
+3. ch14（最終 Boss 與模擬考）：ch01–ch13 都上線後才做。依考綱比例出題：Fundamentals 20%、Network Access 20%、IP Connectivity 25%、IP Services 10%、Security 15%、Automation 10%；至少 100 題，題庫分 2 份可抽考，格式同 quiz.md（英文題目、繁中解析）。
+
+一次執行做不完沒關係：做完幾章就上線幾章，其餘留在 wip，並更新「進度紀錄」。不要為了趕進度降低品質。
+
+## 完成定義（一章要上線，全部都要成立）
+
+1. **檔案齊全**：README、lessons、challenges（3–5 個，ch06 目前 0 個要補）、quiz（12–15 題）、boss、cheatsheet，格式依 `engine/content-spec.md`。
+2. **語言**：敘述繁體中文；考點關鍵字英文；每個 lesson 有 `## Exam Keywords`；quiz、boss 題目選項與 CLI 輸出英文，解析繁中並附「中文大意」。
+3. **獨立事實查核**（最重要）：不要信任草稿。對每個 lesson 列出所有可驗證宣稱（port、AD、cost、timer、預設值、指令語法與輸出、協定行為、標準編號），逐條用 web search 對照 Cisco 官方文件 / RFC / IEEE / 考綱驗證，錯的直接改，不確定的刪掉或標明「以官方文件為準」。比喻必須合理且註明限制；抓出捏造的行為（例如 AirDrop 不能向他人索取檔案）。查核紀錄寫在該章 README 底部「事實查核紀錄」，補上的事實在檔尾 `## 來源` 附 URL。
+4. **驗算**：所有計算題、IP／subnet 範例用 `python3 -I` 腳本驗算（`ipaddress` 模組）；所有 CLI 輸出必須是真實 IOS 會顯示的格式。
+5. **可玩性**：用「玩家視角」通讀一遍：每個 lesson 一次只教一個概念、有故事鉤子、有 check-in；挑戰的提示是 L1/L2/L3；`AI-ONLY` 區塊有完整答案。
+6. **一致性**：術語與前面章節一致；不假設玩家看過後面章節；與已上線章節的 quiz 難度相當。
+7. 沒有個人路徑、email、金鑰（上線前 `grep -rIn "/Users/\|@gmail\|@.*\.com"` 檢查）。
+
+任何一項沒過，就不要上線；留在 wip 並在進度紀錄寫下卡在哪裡。
+
+## 每次執行結束前
+
+- 更新下方「進度紀錄」（日期、完成與上線的章節、卡住的點、下次從哪裡接）並 push wip。
+- 最後輸出一段簡短摘要：今天上線了哪些章節、查核修正了多少處事實錯誤、剩餘待辦。
+
+## 進度紀錄
+
+- 2026-11-30：ch01 已上線（main）。ch02、ch03 在 `content/`，缺 README、boss、cheatsheet，未經獨立查核。ch04–ch13 在 `drafts/`：ch04 有 boss+quiz；ch05 有 quiz；ch06 無 challenges 無 quiz；ch07 challenges 只有 2 個；ch08–ch09、ch10–ch11 缺 quiz、boss、cheatsheet；ch12 缺 boss、cheatsheet；ch13 檔案齊全但需查核。全部草稿未經獨立事實查核。

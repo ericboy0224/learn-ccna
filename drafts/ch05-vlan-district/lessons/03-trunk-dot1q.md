@@ -1,0 +1,120 @@
+---
+id: ch05-l03
+title: Trunk 與 802.1Q：一條線載多個 VLAN
+days: [17]
+videos: [Jl9OOzNaBDU]
+exam: [2.1, 2.2]
+xp: 10
+---
+
+## 故事鉤子
+
+住宅區擴建了：工程部的人分散在 2 樓與 5 樓，兩樓各有一台交換器。Rooty 看了看機房：「兩台交換器之間，你要拉幾條線？」你算了算：VLAN 10 一條、VLAN 30 一條、以後 VLAN 40、50……叮！Switchy 倒抽一口氣：「埠會被用光啦！有沒有『一條線包辦所有 VLAN』的方法？」
+
+## 比喻
+
+**trunk 就像多線道的高速公路，VLAN tag 就是車牌顏色。** 每輛車（frame）上高速公路前，貼一張貼紙寫著「我是 10 號社區的」。下交流道的交換器看貼紙，就知道這輛車要進哪個社區。只有一種車不貼貼紙：**native VLAN** 的車——收費站規定「沒貼貼紙的車，一律當 native VLAN 的車」。
+
+## 正式說明
+
+**Access port vs Trunk port**
+
+| | access port | trunk port |
+|---|---|---|
+| 載運的 VLAN | 只有 1 個 | 多個 |
+| 常接什麼 | PC、印表機 | 交換器、路由器（router-on-a-stick） |
+| frame 有沒有 tag | 不加 tag（untagged） | 加 tag（tagged），native VLAN 例外 |
+| 別名 | untagged port | tagged port |
+
+**兩種 trunk 封裝協定**
+
+- **ISL（Inter-Switch Link）**：Cisco 私有、古老，現代設備幾乎都不支援。CCNA 只要知道它存在。
+- **IEEE 802.1Q（簡稱 dot1q）**：業界標準，CCNA 的重點。
+
+**802.1Q tag 的結構**
+
+tag 長 **4 bytes（32 bits）**，插入 Ethernet header 的 **Source MAC 與 Type/Length 欄位之間**：
+
+```
+原本 frame： | Dest MAC | Src MAC | Type/Len | Payload | FCS |
+
+加了 tag：   | Dest MAC | Src MAC | [ 802.1Q tag 4 bytes ] | Type/Len | Payload | FCS |
+
+802.1Q tag (32 bits)
+┌──────────────────┬──────────────────────────────────┐
+│ TPID  16 bits    │ TCI  16 bits                     │
+│ 固定 0x8100      │ PCP 3 │ DEI 1 │ VID 12 bits      │
+└──────────────────┴──────────────────────────────────┘
+```
+
+- **TPID（Tag Protocol Identifier）**：固定為 `0x8100`，告訴接收端「這是 802.1Q frame」。
+- **TCI（Tag Control Information）** 由三個子欄位組成：
+  - **PCP（Priority Code Point）**：3 bits，用於 **CoS（Class of Service）**，讓重要流量優先。
+  - **DEI（Drop Eligible Indicator）**：1 bit，標記壅塞時可以被丟棄的 frame。
+  - **VID（VLAN ID）**：**12 bits**，真正標示 frame 屬於哪個 VLAN。
+
+**VLAN 範圍**：12 bits 有 2^12 = 4096 個值，但 0 與 4095 保留，實際可用 **1–4094**。
+
+- **normal range**：1–1005（其中 1002–1005 是預設保留給 FDDI/Token Ring）
+- **extended range**：1006–4094（極舊的設備可能不支援）
+
+**Native VLAN**（dot1q 專有，ISL 沒有）
+
+- 每個 trunk 埠預設 native VLAN = **VLAN 1**，可以**逐埠**修改（不是全域設定）。
+- **屬於 native VLAN 的 frame，從 trunk 送出時不加 tag。**
+- 交換器從 trunk 收到**沒 tag** 的 frame 時，一律當作屬於**自己這端設定的 native VLAN**。
+- 所以兩端 native VLAN **必須一致**。不一致時，交換器仍會轉發，但 frame 會跑到錯的 VLAN，造成怪問題。
+
+```
+  SW2 的 trunk native=10         SW1 的 trunk native=30
+  VLAN10 的 PC ─▶ SW2 ──(不加 tag)──▶ SW1：「沒 tag → 一定是 VLAN30」
+                                      目的地在 VLAN10 → 不轉發，封包消失
+```
+
+安全建議：把 native VLAN 改成**沒人在用的 VLAN**（例如 1001），並且兩端一致。
+
+## 考試會怎麼考
+
+1. 802.1Q tag：**4 bytes**、插在 **Source MAC 與 Type/Length 之間**、TPID = `0x8100`、VID = **12 bits**。哪個欄位標示 VLAN？VID（不是 TPID，不是 TCI 整個）。
+2. 可用 VLAN ID：**1–4094**；normal 1–1005，extended 1006–4094。
+3. **陷阱**：native VLAN 的 frame 在 trunk 上是 **untagged**，不是「tag 為 1」。
+4. **陷阱**：native VLAN 不一致 → 交換器不會把 trunk 打斷，但流量可能進錯 VLAN；這是常見的排錯題。
+5. ISL 是 Cisco 私有；802.1Q 是 IEEE 標準；只有 dot1q 有 native VLAN。
+
+## Exam Keywords
+
+| English term | 中文 | 一句英文定義 |
+|---|---|---|
+| trunk port | 主幹埠 | A switchport that carries traffic for multiple VLANs. |
+| 802.1Q (dot1q) | IEEE 標準 VLAN 標記 | The IEEE standard that inserts a 4-byte VLAN tag into the Ethernet header. |
+| ISL (Inter-Switch Link) | 交換器間連結 | An old Cisco-proprietary trunking protocol. |
+| TPID (Tag Protocol Identifier) | 標籤協定識別碼 | A 16-bit field that is always 0x8100 in an 802.1Q tag. |
+| VID (VLAN ID) | VLAN 編號欄位 | The 12-bit field that identifies the VLAN of the frame. |
+| native VLAN | 原生 VLAN | The VLAN whose frames are sent untagged over a dot1q trunk. |
+| normal / extended range | 一般／延伸範圍 | VLANs 1-1005 are normal range; VLANs 1006-4094 are extended range. |
+
+## 記憶口訣
+
+**「T-P-I-D 是 8100；V-I-D 十二位元；一共四個 byte。」** 以及 **「沒貼貼紙 = 本地人（native）」**。
+
+## Check-in
+
+**Q1.** 802.1Q tag 中哪個欄位真正存放 VLAN 編號？它有幾 bits？
+
+**Q2.** SW1 的 Gi0/1 native VLAN 是 1，SW2 的 Gi0/1 native VLAN 是 99，兩端用 trunk 相連。SW2 從 VLAN 99 的 access 埠收到一個 frame 要送給 SW1 上 VLAN 99 的主機，會發生什麼事？
+
+**Q3.（選兩個）** 下列敘述哪兩項正確？
+A. native VLAN 的 frame 在 dot1q trunk 上不帶 tag　B. TPID 的值固定為 0x8100　C. 802.1Q tag 長度為 2 bytes　D. extended VLAN 的範圍是 1–1005
+
+<!-- AI-ONLY -->
+**Q1 答案**：VID（VLAN ID），12 bits。（TPID 是 0x8100 辨識用；PCP 管 CoS。）
+**Q2 答案**：SW2 的 native VLAN 是 99，所以 VLAN 99 的 frame 以 untagged 送出。SW1 收到 untagged frame 會認為是自己的 native VLAN（1），frame 被放進 VLAN 1，而不是 VLAN 99，所以 VLAN 99 的主機收不到（流量進錯 VLAN；CDP 通常會報 native VLAN mismatch）。
+**Q3 答案**：A、B。C 錯（4 bytes）；D 錯（extended 是 1006–4094）。
+答錯補救：用「沒貼貼紙的車一律算 native」比喻，讓玩家自己推演 Q2。
+<!-- /AI-ONLY -->
+
+
+## 來源
+
+- 「CDP 會報 native VLAN mismatch」（`%CDP-4-NATIVE_VLAN_MISMATCH`）：Cisco Community 知識庫 — https://community.cisco.com/t5/networking-knowledge-base/cdp-4-native-vlan-mismatch-native-vlan-mismatch/ta-p/3817515 （非官方文件，僅作輔證；CDP 版本 2 可偵測 native VLAN 不一致見逐字稿 _hnMZBzXRRk）。
+- 其餘事實來自逐字稿 Jl9OOzNaBDU。

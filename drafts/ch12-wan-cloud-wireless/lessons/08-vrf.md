@@ -1,0 +1,136 @@
+---
+id: ch12-l08
+title: 一台路由器切成好幾台：VRF
+days: [54]
+videos: [Ge4644KUvh4]
+exam: [1.12]
+xp: 10
+---
+
+# 一台路由器切成好幾台：VRF
+
+## 故事鉤子
+
+叮！封包城的 ISP 路由器同時服務兩家客戶，結果兩家客戶都用 `192.168.1.0/30`。Rooty 看了一眼：「同一台路由器兩個介面同子網？IOS 不會答應的。……除非你會 **VRF**。」
+
+## 比喻
+
+叮！VLAN 是把一台 Switch 切成好幾台「虛擬 Switch」；**VRF（Virtual Routing and Forwarding）是把一台路由器切成好幾台「虛擬路由器」**，每台有自己的路由表。像一棟大樓的不同樓層各自有一本通訊錄：A 公司和 B 公司都有「分機 101」，但互不衝突。
+
+> 比喻在此為止：VRF 隔離的是「路由表」（Layer 3），不是樓層的實體隔間；VRF 之間也可以用 VRF leaking 刻意打通（CCNA 不考）。
+
+## 正式說明
+
+**VRF**：在同一台實體路由器上建立多個**獨立路由表**。
+
+- 預設所有路由器介面都在同一個「路由域」（routing domain），可以互相轉發；VRF 把介面分到不同 **VRF instance**，**不同 VRF 之間的流量預設不能互通**（要互通需 VRF leaking，進階主題，CCNA 不考）。
+- **只作用於 Layer 3 介面**：路由器介面、**SVI（Switch Virtual Interface）**、多層交換器的 routed port。不適用於 Layer 2 port。
+- 這裡講的是 **VRF-lite（VRF light，不搭配 MPLS）**；VRF 也常用來實現 MPLS VPN，但那不是本課範圍。
+- 設定細節不是 CCNA 考試內容（影片明說），只需理解目的。Packet Tracer 不支援 VRF，要實作需 Cisco Modeling Labs（CML）或實體設備。
+- 主要用途：ISP 用一台設備服務多個客戶 → ① 客戶流量彼此隔離 ② **客戶 IP 可以重疊**。
+
+### VLAN vs VRF
+
+| | VLAN | VRF |
+|---|---|---|
+| 切分對象 | Switch（L2） | Router（L3） |
+| 隔離機制 | 不同 broadcast domain | 不同 routing table |
+| IP 可重疊？ | 不涉及 | 可以 |
+
+> 小提醒：VLAN **不會**建立獨立的 MAC address table；VRF **不會**建立 broadcast domain（路由器介面本來就各自是一個 broadcast domain）。
+
+## 指令與輸出
+
+拓樸：SPR1（service provider router）同時連 Customer1（Gi0/0、Gi0/1）與 Customer2（Gi0/2、Gi0/3），兩家客戶都用 192.168.1.0/30。以下 VRF 語法是 Lab 使用的傳統 `ip vrf` 形式；新版 IOS／IOS XE 文件改用 `vrf definition <name>` 搭配介面下的 `vrf forwarding <name>`，兩者概念相同（以官方文件與你的 IOS 版本為準）。
+
+**① 沒有 VRF：第二家客戶的介面設不上去**
+
+```
+SPR1(config)# interface g0/0
+SPR1(config-if)# ip address 192.168.1.1 255.255.255.252
+SPR1(config-if)# interface g0/2
+SPR1(config-if)# ip address 192.168.1.1 255.255.255.252
+% 192.168.1.0 overlaps with GigabitEthernet0/0
+```
+
+即使 g0/2 改用同子網的 192.168.1.2 也一樣會被拒絕：**同一台路由器上，沒有 VRF 時兩個介面不能在同一子網**。
+
+**② 建立 VRF 並把介面指派進去**
+
+```
+SPR1(config)# ip vrf Customer1
+SPR1(config-vrf)# exit
+SPR1(config)# ip vrf Customer2
+SPR1(config-vrf)# exit
+SPR1(config)# interface g0/0
+SPR1(config-if)# ip vrf forwarding Customer1
+% Interface GigabitEthernet0/0 IPv4 disabled and address(es) removed due to enabling VRF Customer1
+SPR1(config-if)# ip address 192.168.1.1 255.255.255.252
+! g0/1 進 Customer1；g0/2、g0/3 進 Customer2，步驟相同；此時 g0/2 即可設 192.168.1.1/30
+```
+
+> 指派進 VRF 會**清掉原有 IP**，要重設。實務上：先指派 VRF，再設 IP。`Customer1` 區分大小寫，之後的指令名稱要一致。
+
+驗證：
+
+```
+SPR1# show ip vrf
+  Name                             Default RD          Interfaces
+  Customer1                        <not set>           Gi0/0
+                                                       Gi0/1
+  Customer2                        <not set>           Gi0/2
+                                                       Gi0/3
+```
+
+**③ 看路由表要指定 VRF**
+
+```
+SPR1# show ip route                     ← 全域（global）路由表，介面都在 VRF 內時是空的
+SPR1# show ip route vrf Customer1       ← Customer1 專屬路由表
+SPR1# ping vrf Customer1 192.168.1.2    ← 在 Customer1 的路由表裡 ping
+```
+
+不加 `vrf`，ping 與 show 都走全域路由表；沒在 VRF 的介面才會出現在全域表。同一個 `192.168.1.2`，指定 `vrf Customer1` 會 ping 到 C1R1，指定 `vrf Customer2` 會 ping 到 C2R1。
+
+## 考試會怎麼考
+
+1. **VRF 的目的？** 一台路由器虛擬成多台，各自獨立路由表；允許重疊 IP。
+2. **為什麼 `show ip route` 沒看到任何路由？** 介面都在 VRF 內，全域路由表是空的，要加 `vrf <name>`。
+3. **為什麼介面 IP 不見了？** 剛執行 `ip vrf forwarding`，會清掉原有 IP。
+4. **VRF 與 VLAN 比較**（選三個的題型）：VRF 切 routing table、VLAN 切 broadcast domain、不同 VRF 的介面可用相同 IP。
+5. **陷阱**：VRF 也可用在多層交換器的 SVI 與 routed port，不只路由器。CCNA 不要求會設定，只要懂目的。VLAN 不會建立獨立的 MAC address table，VRF 不會建立獨立的 broadcast domain。
+
+## Exam Keywords
+
+| English term | 中文 | 一句英文定義（考試措辭） |
+|---|---|---|
+| VRF | 虛擬路由與轉發 | Virtual Routing and Forwarding: divides one physical router into multiple virtual routers, each with its own routing table. |
+| VRF instance | VRF 實例 | A separate virtual router with its own routing table to which Layer 3 interfaces are assigned. |
+| VRF-lite | 不含 MPLS 的 VRF | VRF used without MPLS. |
+| routing table | 路由表 | The table a router uses to decide where to forward a packet; with VRF a router maintains multiple. |
+| global routing table | 全域路由表 | The normal routing table used by interfaces that are not assigned to any VRF. |
+| overlapping IP addresses | 重疊 IP 位址 | Different VRFs (for example different customers) can use the same IP addresses without conflict. |
+| VRF leaking | VRF 路由洩漏 | A configuration that allows traffic to pass between VRFs (advanced; not required for CCNA). |
+
+## 記憶口訣
+
+**「VLAN 切廣播，VRF 切路由表」**。
+
+## Check-in
+
+1. 路由器 Gi0/0 已經有 IP，下了 `ip vrf forwarding RED`，再下 `show ip interface brief` 發現沒有 IP。為什麼？
+2. Gi0/0 與 Gi0/2 能同時設成 192.168.1.1/30 嗎？
+3. 所有介面都在 VRF 時，不指定 VRF 直接 `ping 192.168.1.10` 會怎樣？
+
+<!-- AI-ONLY -->
+1. 指派 VRF 會清除該介面原本的 IP address，須重新設定。
+2. 可以，只要兩個介面在不同 VRF。
+3. 走全域路由表，而全域表是空的，所以根本送不出封包，沒有任何設備會回應。
+<!-- /AI-ONLY -->
+
+## 來源
+
+- Cisco，Configuring VRF-lite（`vrf definition` / `vrf forwarding` 新語法）：https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9500/software/release/17-12/configuration_guide/rtng/b_1712_rtng_9500_cg/configuring_vrf_lite.html
+- Cisco，Configuring VRF-lite（`ip vrf` 傳統語法，Catalyst 9200 17.5）：https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9200/software/release/17-5/configuration_guide/rtng/b_175_rtng_9200_cg/configuring_vrf_lite.pdf
+- 其餘（`ip vrf forwarding` 清除 IP、overlaps 錯誤訊息、`show ip route vrf`、`ping vrf`）依逐字稿 Ge4644KUvh4。
+
