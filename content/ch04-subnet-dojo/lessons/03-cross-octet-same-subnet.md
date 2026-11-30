@@ -27,11 +27,11 @@ xp: 10
 
 - `255`：這個 octet 全是網路部分，網路位址**照抄**。
 - `0`：全是主機部分，網路位址填 **0**，廣播位址填 **255**。
-- **介於 1 到 254 之間的那個 octet**（128、192、224、240、248、252、254）：就是「有趣的 octet」，在這裡用魔術數字。
+- **既不是 255 也不是 0 的那個 octet**（128、192、224、240、248、252、254）：就是「有趣的 octet」，在這裡用魔術數字。
 
 | Prefix 範圍 | 有趣的 octet | 範例 |
 |---|---|---|
-| /1 - /7 | 第 1 個 | /4 |
+| /1 - /7 | 第 1 個（考試少見） | /4 → 240.0.0.0 |
 | /9 - /15 | 第 2 個 | /12 → 255.240.0.0 |
 | /17 - /23 | 第 3 個 | /20 → 255.255.240.0 |
 | /25 - /30 | 第 4 個 | /26 → 255.255.255.192 |
@@ -72,7 +72,7 @@ mask `255.224.0.0`，第 2 個 octet，block = 32。217 落在 192 到 223。
 
 Class A、B、C 的算法完全一樣，只是數字比較大。
 
-（均已 Python 驗算。）
+（均已用 `python3 -I` + `ipaddress` 驗算。）
 
 ### 3. 從需求反推：Class B 的例子
 
@@ -107,7 +107,7 @@ Class A、B、C 的算法完全一樣，只是數字比較大。
 
 | English term | 中文 | One-line definition |
 |---|---|---|
-| interesting octet | 有趣的 octet | The octet where the mask changes from 255 to 0; the magic number is applied there. |
+| interesting octet | 有趣的 octet | The octet whose mask value is neither 0 nor 255; the block size is applied there. |
 | same subnet | 同一個子網 | Two hosts whose addresses give the same network address when the same mask is applied. |
 | default gateway | 預設閘道 | The router address a host uses to reach destinations outside its own subnet. |
 | dotted-decimal mask | 點分十進位遮罩 | The mask format required when configuring an IP address on a Cisco CLI (for example 255.255.254.0). |
@@ -134,3 +134,10 @@ Class A、B、C 的算法完全一樣，只是數字比較大。
 
 **A3.** 2^5 = 32 ≥ 30，借 5 bit，prefix = /21。
 <!-- /AI-ONLY -->
+
+
+## 來源
+
+- 計算皆以 `python3 -I` + `ipaddress` 驗算。
+- 同子網通訊用 ARP、跨子網交給 default gateway：RFC 826（ARP）— https://www.rfc-editor.org/rfc/rfc826 ；ch03 routing 內容。
+- `ip address <ip> <dotted-decimal mask>` 語法：Cisco IOS Configuring IPv4 Addresses — https://www.cisco.com/en/US/docs/ios-xml/ios/ipaddr_ipv4/configuration/15-1s/config-ipv4-addr.html

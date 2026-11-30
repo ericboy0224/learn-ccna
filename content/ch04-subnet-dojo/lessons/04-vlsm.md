@@ -37,7 +37,7 @@ xp: 10
 4. 對下一個（第二大）重複：算 prefix、算範圍，再接下去。
 5. 直到全部分配完。每一個網路位址都必須對齊該子網 block size 的倍數（照順序大到小放，自然就對齊）。
 
-### 3. 實際演練（已用 Python 驗算）
+### 3. 實際演練（已用 `python3 -I` + `ipaddress` 驗算）
 
 | 順序 | 網路 | 需求 | 主機位元 | Prefix | 網路位址 | 廣播位址 | 可用範圍 | 可用數 |
 |---|---|---|---|---|---|---|---|---|
@@ -51,11 +51,11 @@ xp: 10
 
 各格計算：
 - 東京 B 要 8 台：`/29` 只有 6 台可用（2^3 − 2），不夠；要 `/28`（14 台）。**「8 台」不等於「8 個地址」**，要把網路與廣播位址算進去。
-- 點對點：CCNA 考試中，要求兩台主機的子網，**請用 `/30`**；`/31` 雖然在點對點連線上技術上可行，但考題的標準答案通常是 `/30`。（影片也建議考試時避開 `/31`。）
+- 點對點：2 台設備的連線用 `/30`（2 個可用位址）。`/31`（RFC 3021）在點對點連線上技術上可行（見 lesson 01），但傳統算法與本章題目一律用 `/30`；若題目明確提到 RFC 3021 或 /31 才用 /31。
 
 ### 4. 為什麼是「大的先放」？
 
-每個子網的網路位址必須是自己 block size 的倍數。小的先放會讓大的子網被迫跳到下一個對齊點，中間留下縫隙。以這題倒過來放（`/30` 先）：點對點放 `.0`，東京 B 只能從 `.16` 開始，`.4 - .15` 白白空著，最後 `/25` 被擠到 `.128`，雖然剛好塞滿，但已經沒有任何連續的剩餘空間可以成長。大的先放，剩下的空間會集中在尾端（`.244 - .255`）。
+每個子網的網路位址必須是自己 block size 的倍數。小的先放會讓大的子網被迫跳到下一個對齊點，中間留下縫隙。以這題倒過來放（`/30` 先）：點對點放 `.0 - .3`，東京 B（`/28`）只能從 `.16` 開始，`.4 - .15` 白白空著；多倫多 A 在 `.32`、多倫多 B 在 `.64`，最後東京 A（`/25`）被擠到 `.128`。這題剛好塞得進 `/24`，但中間 12 個位址成了碎片、無法再用；需求再多一點就會塞不下。大的先放，沒用到的空間集中在尾端（`.244 - .255`），還能再切。（已驗算）
 
 ## 考試會怎麼考
 
@@ -73,7 +73,7 @@ xp: 10
 | FLSM (Fixed-Length Subnet Masks) | 固定長度子網遮罩 | Dividing a network into equal-size subnets with one prefix length. |
 | address space | 位址空間 | The block of addresses assigned to you, from which subnets are carved. |
 | largest-first allocation | 由大到小分配 | Assign the subnet with the most hosts first, at the start of the address space. |
-| /30 for two hosts | 兩台主機用 /30 | The expected exam answer for a subnet that needs two usable addresses. |
+| /30 for a point-to-point link | 點對點用 /30 | The traditional prefix for a link that needs two usable addresses. |
 
 ## 記憶口訣
 
@@ -99,3 +99,9 @@ xp: 10
 
 **A3.** 因為網路位址必須對齊 block size 的倍數；大的先放不會被對齊限制擠出縫隙，剩下的空間集中在尾端可以再切。
 <!-- /AI-ONLY -->
+
+
+## 來源
+
+- VLSM 計算以 `python3 -I` + `ipaddress` 逐列驗算；可變長度 prefix 屬於 CIDR 的應用，RFC 4632 — https://www.rfc-editor.org/rfc/rfc4632
+- /31 點對點：RFC 3021 — https://www.rfc-editor.org/rfc/rfc3021
