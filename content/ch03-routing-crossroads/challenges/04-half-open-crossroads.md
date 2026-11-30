@@ -146,7 +146,7 @@ GigabitEthernet0/0         192.168.12.2    YES manual up                    up
 GigabitEthernet0/1         192.168.13.2    YES manual up                    down
 ```
 
-> 影片 3z8YGEVFTiA 與 XHxOtIav2k8 的 Packet Tracer 畫面中，對端尚未啟用時本端顯示 `up / down`；真實設備對端 shutdown 時，本端通常是 `down / down`。模擬器照 Packet Tracer 顯示 `up / down`，玩家若答 `down / down` 也接受。
+> 真實設備上，對端介面 shutdown 時，本端通常是 `down / down`（上面輸出的 `up / down` 是模擬器常見的顯示）；玩家答 `down / down` 或 `up / down` 都接受，重點是 R2 的 g0/1 沒有 C／L 路由。
 
 ### 參考修正指令
 

@@ -91,9 +91,10 @@ Examine the routing table of R1.
 ```
 R1# show ip route static
 ...
-S     10.0.0.0/8 [1/0] via 192.168.12.2
-S     10.1.0.0/16 [1/0] via 192.168.13.3
-S     10.1.1.0/24 [1/0] via 192.168.14.4
+      10.0.0.0/8 is variably subnetted, 3 subnets, 3 masks
+S        10.0.0.0/8 [1/0] via 192.168.12.2
+S        10.1.0.0/16 [1/0] via 192.168.13.3
+S        10.1.1.0/24 [1/0] via 192.168.14.4
 ```
 
 R1 receives a packet destined for 10.1.1.9. How many routes match the destination, and which route is used?

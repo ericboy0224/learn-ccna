@@ -86,8 +86,6 @@ ip route <目的網路> <子網路遮罩> <next-hop IP 與/或 exit-interface>
 
 另一個省事的寫法：在介面設定模式下，可以加 `do` 直接執行 privileged EXEC 指令，例如 `do show ip route`，不必先 `end`。
 
-> 用 exit-interface 設 static route 時，Packet Tracer 可能跳出一則警告，提到 point-to-point interface；乙太網路的 router-to-router 直連線在實驗裡可忽略它（來源：Lab 影片 XHxOtIav2k8）。
-
 ### 5. Host route（主機路由）
 
 目的是**單一台主機**：遮罩用 255.255.255.255（/32）。
@@ -212,3 +210,8 @@ Q2 答案：回程路由缺失（單向可達）。封包到得了 PC4，但 R4 
 
 Q3 答案：只指定 exit-interface：`ip route 10.5.0.0 255.255.0.0 g0/1`（directly attached static route）。代碼是 S 而不是 C；即使顯示 directly connected 也不是 C 路由。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- `ip route` 語法與 static route AD 預設值 1：Cisco IP Routing Configuration Guide — https://www.cisco.com/c/en/us/td/docs/routers/ios/config/17-x/ip-routing/b-ip-routing/m_iri-ip-prot-indep-0.html
+- 考綱 3.3（Configure and verify IPv4 and IPv6 static routing：default route、network route、host route、floating static）：https://learningnetwork.cisco.com/s/ccna-exam-topics

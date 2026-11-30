@@ -81,7 +81,7 @@ SW1、SW4 **不會**拆封包、不會改 MAC。它們只做 Day 5-6 學過的�
 
 ### 回程封包
 
-PC4 → PC1 如果走同一條路（回程 static 已設好），因為各設備的 ARP table 已經在去程建好，**不會再出現 ARP**，直接逐跳轉送即可。（ARP 項目有逾時時間，過期才需要重問。）
+PC4 → PC1 如果走同一條路（回程 static 已設好），因為各設備的 ARP table 已經在去程建好，**不會再出現 ARP**，直接逐跳轉送即可。（ARP 項目有逾時時間，過期才需要重問；Cisco IOS 路由器的預設 ARP timeout 是 4 小時。）
 
 ### 小總結：L2 vs L3
 
@@ -123,15 +123,15 @@ SW1 只學到 PC1 與 R1 g0/2 的 MAC。**它絕不會學到 PC4 的 MAC**，因
 ### 怎麼查「某個介面的 MAC」？（做 Lab 驗證答案用）
 
 ```
-R1# show interface g0/0
-GigabitEthernet0/0 is up, line protocol is up
-  Hardware is Gigabit Ethernet, address is 0000.01aa.aaaa (bia 00d0.ba12.3401)
+R1# show interfaces g0/2
+GigabitEthernet0/2 is up, line protocol is up
+  Hardware is CN Gigabit Ethernet, address is 0000.0000.aaaa (bia 00d0.ba12.3401)
 ...
 ```
 
 - `address is` 後面是**目前使用**的 MAC；`bia`（burned-in address，出廠燒錄位址）是製造商原本燒在硬體上的 MAC。兩者通常相同，但可以在介面下用 `mac-address <MAC>` 改掉目前使用的那個（Lab 為了好記，把 MAC 改成 aaaa、bbbb 這種樣子）。`Hardware is` 那段文字會因硬體型號而異。
 - Windows PC 用 `ipconfig /all`，找 Physical Address 就是 MAC。
-- Packet Tracer 的 **Simulation mode** 可以逐步看每個 PDU 的 IN layers / OUT layers，直接驗證每一跳的 L2 src/dst。
+- 模擬器（例如 Packet Tracer 的 Simulation mode）可逐步檢視每一跳的 L2／L3 欄位。
 
 ```
 PC1$ ping -c 4 192.168.4.10
@@ -184,3 +184,10 @@ Q2 答案：沒有，source IP 仍是 192.168.1.10。Router 只重寫 L2 header�
 
 Q3 答案：通常不需要（若 ARP 項目未過期）。PC4 收到 R4 的 ARP request 時就已經學到 R4 g0/2 的 MAC（FFFE），回覆時 default gateway 的 MAC 已在 ARP table。若項目過期則需重問 192.168.4.4。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- ARP：RFC 826 — https://www.rfc-editor.org/rfc/rfc826
+- IOS 預設 ARP timeout 14400 秒（4 小時）：Cisco, IP Addressing: ARP Configuration Guide — https://www.cisco.com/c/en/us/td/docs/routers/ios/config/17-x/ip-addressing/b-ip-addressing/m_arp-config-arp-0.html
+- IPv4 TTL 與路由器轉送：RFC 791／RFC 1812 — https://www.rfc-editor.org/rfc/rfc1812
+- TTL 範例（Linux 64、Windows 128、Cisco 255）以 `python3 -I` 驗算相減；初始 TTL 值屬作業系統預設，實務可能不同。

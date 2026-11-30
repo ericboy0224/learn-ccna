@@ -3,7 +3,7 @@ id: ch03-l01
 title: 路由是什麼？路由表、C 與 L 路由、最長前綴比對
 days: [11]
 videos: [aHwAm8GYbn8]
-exam: [3.1, 3.2, 3.3, 3.3.a]
+exam: [3.1, 3.2, 3.2.a]
 xp: 10
 ---
 
@@ -163,3 +163,9 @@ Q2 答案：B、C。啟用介面 + 設 IP 自動產生 Connected 與 Local。S �
 
 Q3 答案：Router 直接 **drop** 封包，不會 flood（switch 才會 flood unknown unicast）。若玩家答「flood」，先問他是不是把 switch 和 router 搞混，再用「指路員查無此地就丟信」的比喻修正。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- Routing table 組成與 Codes 圖例：Cisco IOS IP Routing 設定指南（`show ip route` 說明）— https://www.cisco.com/c/en/us/td/docs/routers/ios/config/17-x/ip-routing/b-ip-routing/m_iri-ip-prot-indep-0.html
+- 考綱 3.1（Interpret the components of a routing table）、3.2（forwarding decision：longest prefix match、AD、metric）：https://learningnetwork.cisco.com/s/ccna-exam-topics
+- 路由選擇三步（最長前綴 → AD → metric）：Cisco, Understand Administrative Distance — https://www.cisco.com/c/en/us/support/docs/ip/border-gateway-protocol-bgp/15986-admin-distance.html

@@ -75,7 +75,7 @@ ip route 192.168.4.0 255.255.255.0 192.168.12.2 200
 
 這條 static 的 AD 是 200，比 OSPF 的 110 大，所以只要 OSPF 學得到同一個網路，這條 static 就不會進 routing table（平常「潛水」）；OSPF 的路由消失時，它才「浮上來」當備援。注意：static 的 AD 必須設得比動態協定高才有這個效果。這招在第 7 章會正式練習，這裡只要知道「指令尾端那個數字是 AD」。
 
-> AD 255 代表「完全不可信」，這種來源的路由不會被裝進 routing table（來源：Day 24 逐字稿 xSTgb8JLkvs）。
+> AD 255 代表「完全不可信」，這種來源的路由不會被裝進 routing table（Cisco 文件：AD 255 表示該來源不可信，路由不會被安裝）。
 
 ## 指令與輸出
 
@@ -165,4 +165,5 @@ Q3 答案：OSPF /25。192.168.4.10 落在 192.168.4.0–127 內，符合 /25，
 ## 來源
 
 - 逐字稿：`YCv4-_sMvYE`（default route、Gateway of last resort、S*）、`xSTgb8JLkvs`（AD 數值表、floating static、AD 255）。
+- AD 值與「255 不安裝」：Cisco, Understand Administrative Distance — https://www.cisco.com/c/en/us/support/docs/ip/border-gateway-protocol-bgp/15986-admin-distance.html
 - 補充查證（AD 預設值表：connected 0、static 1、eBGP 20、EIGRP 90、OSPF 110、IS-IS 115、RIP 120、EIGRP external 170、iBGP 200）：Cisco, *IP Routing Configuration Guide, Cisco IOS XE 17.x – Configuring IP Routing Protocol-Independent Features* https://www.cisco.com/c/en/us/td/docs/routers/ios/config/17-x/ip-routing/b-ip-routing/m_iri-ip-prot-indep-0.html
