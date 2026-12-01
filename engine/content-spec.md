@@ -115,3 +115,24 @@ A. … B. … C. … D. …
 - 逐字稿缺漏、含糊或與你的認知衝突時，用 web search 查**可信來源**再寫：Cisco 官方文件（cisco.com）、IETF RFC、IEEE 標準、CCNA 200-301 官方考綱（Cisco Learning Network）。避免部落格與論壇當唯一依據。
 - 每個靠 web search 補上的事實，在該檔案結尾加 `## 來源` 列出 URL；章節 README 的「事實查核紀錄」註明哪些來自逐字稿、哪些來自外部來源。
 - 逐字稿與官方文件衝突時，以官方文件為準，並在審稿紀錄註明差異。
+
+
+## 英文考試模式（2026-12-01 新增）
+
+- lesson 的 `## Check-in` 題目與選項用**英文**（解析用繁中並附中文大意），讓玩家從第一章就習慣考試措辭。
+- challenges 的 `## 任務` 保留繁中劇情，但**驗收條件與提示的關鍵動詞、指令、術語用英文**，並附一行英文版題目（"Task: Configure ..."）。
+- 玩家隨時可以說「用英文考試模式」：AI 之後出題、問答全用英文，只有解析回到繁中。這條規則寫在 `AGENTS.md` 的玩家指令表。
+
+## Packet Tracer Lab（2026-12-01 新增）
+
+每章（ch01 回補，ch02 起新增）在 `challenges/` 放至少 1 個 `type: pt-lab` 的挑戰，格式：
+
+- frontmatter：`id`、`type: pt-lab`、`xp: 40`、`topics`。
+- `## 目標`：劇情化的一句話。
+- `## 拓樸`：ASCII 圖、設備型號（Packet Tracer 內建的 2911 Router、2960 Switch、PC、Server）、線材種類（直通／交叉／Console）、IP 規劃表（hostname、介面、IP/mask、gateway）。
+- `## 步驟`：分步驟、不給完整指令（只給目標，如「讓 PC1 能 ping 通 PC2」），標明每步完成後要執行哪個 show／ping 指令驗證。
+- `## 驗收條件`：玩家要貼回對話的輸出（例如 `show ip interface brief`、`show running-config | section ospf`、`ping`），以及每個輸出裡必須出現的關鍵行。
+- `## 提示`：L1/L2/L3。
+- `## AI-ONLY`：標準答案的完整設定與預期輸出、常見錯誤輸出（例如 interface 沒 `no shutdown`、網段打錯、cable 接錯）及對應的診斷方向。
+
+所有 IP 規劃用 `python3 -I`（`ipaddress`）驗算；設定必須在 Packet Tracer 實際可行，使用的指令不得超出 Packet Tracer 支援範圍；不確定某指令 PT 是否支援就換方案。不要提供 `.pkt` 檔（專有格式），玩家照拓樸自己建。

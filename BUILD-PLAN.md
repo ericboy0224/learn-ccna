@@ -23,6 +23,8 @@
 
 ## 優先順序
 
+0. **回補 ch01（已在 main 上）**：依 `engine/content-spec.md` 新增的兩節，做兩件事再回到下面的順序：(a) ch01 每個 lesson 的 Check-in 改成英文題目，並新增 1 個 `pt-lab` 挑戰；(b) 在 `AGENTS.md` 玩家指令表加一列「用英文考試模式」。這三項改動要發佈到 main，同時把 `engine/validation.md` 的「Packet Tracer Lab 驗收」一節一併帶到 main（`git checkout wip -- engine/validation.md`），因為玩家端的 AI 需要它。STATUS.md 升版本號。
+
 1. ch02、ch03（已有大半，補齊缺檔，查核後上線）
 2. ch04 → ch05 → ch06 → ch07 → ch08 → ch09 → ch10 → ch11 → ch12 → ch13（照順序，前章是後章的前置）
 3. ch14（最終 Boss 與模擬考）：ch01–ch13 都上線後才做。依考綱比例出題：Fundamentals 20%、Network Access 20%、IP Connectivity 25%、IP Services 10%、Security 15%、Automation 10%；至少 100 題，題庫分 2 份可抽考，格式同 quiz.md（英文題目、繁中解析）。
@@ -37,7 +39,9 @@
 4. **驗算**：所有計算題、IP／subnet 範例用 `python3 -I` 腳本驗算（`ipaddress` 模組）；所有 CLI 輸出必須是真實 IOS 會顯示的格式。
 5. **可玩性**：用「玩家視角」通讀一遍：每個 lesson 一次只教一個概念、有故事鉤子、有 check-in；挑戰的提示是 L1/L2/L3；`AI-ONLY` 區塊有完整答案。
 6. **一致性**：術語與前面章節一致；不假設玩家看過後面章節；與已上線章節的 quiz 難度相當。
-7. 沒有個人路徑、email、金鑰（上線前 `grep -rIn "/Users/\|@gmail\|@.*\.com"` 檢查）。
+7. **英文考試模式**：Check-in 題目與選項是英文、解析繁中附中文大意；challenges 驗收條件的關鍵詞用英文並附一行英文題目。
+8. **Packet Tracer Lab**：至少 1 個 `pt-lab` 挑戰，格式依 `engine/content-spec.md`；IP 規劃已用腳本驗算；使用的指令確認 Packet Tracer 支援。
+9. 沒有個人路徑、email、金鑰（上線前 `grep -rIn "/Users/\|@gmail\|@.*\.com"` 檢查）。
 
 任何一項沒過，就不要上線；留在 wip 並在進度紀錄寫下卡在哪裡。
 
@@ -48,4 +52,5 @@
 
 ## 進度紀錄
 
+- 2026-12-01：新增需求（英文 Check-in、每章 Packet Tracer Lab）。ch01 需回補（見優先順序 0），ch02 起新章要一次做到位。
 - 2026-11-30：ch01 已上線（main）。ch02、ch03 在 `content/`，缺 README、boss、cheatsheet，未經獨立查核。ch04–ch13 在 `drafts/`：ch04 有 boss+quiz；ch05 有 quiz；ch06 無 challenges 無 quiz；ch07 challenges 只有 2 個；ch08–ch09、ch10–ch11 缺 quiz、boss、cheatsheet；ch12 缺 boss、cheatsheet；ch13 檔案齊全但需查核。全部草稿未經獨立事實查核。
