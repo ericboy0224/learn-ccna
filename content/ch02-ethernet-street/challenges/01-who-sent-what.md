@@ -122,9 +122,7 @@ Vlan    Mac Address       Type        Ports
 
 ```
 
-Packet Tracer 的 `clear mac address-table dynamic` 不支援 `address`／`interface` 選項（Lab 影片明講）。
-
-其他：Packet Tracer 的 PC 預設 ping 4 次（像 Windows）；Cisco 路由器／交換器預設 5 次、100 bytes。
+其他：Windows 預設 ping 4 次；Cisco IOS 預設 5 次、100 bytes（Packet Tracer 的 PC 行為以模擬器為準）。
 
 ### 常見錯誤
 

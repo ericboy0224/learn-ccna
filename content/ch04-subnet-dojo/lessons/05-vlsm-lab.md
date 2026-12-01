@@ -23,7 +23,7 @@ xp: 10
 
 ### 1. 題目
 
-把 `192.168.5.0/24` 規劃給下面的拓樸。規則：PC 用該子網的**第一個可用位址**，router 用**最後一個可用位址**。LAN 的主機數照題目給的數字直接套（影片中 LAN3 要 14 台、用 `/28` 剛好 14 個可用位址，影片也提醒：實務上要留成長空間，但考試就照題目指示做）。
+把 `192.168.5.0/24` 規劃給下面的拓樸。規則：PC 用該子網的**第一個可用位址**，router 用**最後一個可用位址**。主機數是指「這個子網需要的位址數」，已含 router 介面；本題照數字直接套（例如 LAN3 要 14 個，`/28` 剛好 14 個可用位址，沒有成長空間；實務上會多留，但考試照題目數字算）。
 
 ```
  LAN1 (45 台)                                    LAN3 (14 台)
@@ -34,7 +34,7 @@ xp: 10
                     點對點 R1-R2
 ```
 
-（影片的原始實驗路由器點對點介面是 `G0/0/0`；這裡為了讓介面名稱一致，兩台都用 `Gi0/0`、`Gi0/1`、`Gi0/2`。）
+（介面名稱依機型而異；本課兩台 router 都用 `Gi0/0`、`Gi0/1`、`Gi0/2`。）
 
 ### 2. 規劃（大到小，已驗算）
 
@@ -82,7 +82,7 @@ GigabitEthernet0/1     192.168.5.126   YES manual up                    up
 GigabitEthernet0/2     192.168.5.225   YES manual up                    up
 ```
 
-`show ip interface Gi0/0` 會顯示更多第 3 層資訊。你會看到 `Broadcast address is 255.255.255.255`：這是介面送出的一般廣播位址，**不會**被 router 轉送到別的網路。子網廣播位址（如 `192.168.5.191`）則是另一回事，可以由別的子網的主機定向送進來。這部分之後再細講，現在只要知道不要被它嚇到。
+`show ip interface Gi0/0` 會顯示更多第 3 層資訊，例如 `Internet address is 192.168.5.190/26`，可以快速確認 IP 與 prefix 是否符合規劃。
 
 ### 5. 讓 LAN 互通：靜態路由
 
@@ -125,14 +125,14 @@ C        192.168.5.224/30 is directly connected, GigabitEthernet0/2
 L        192.168.5.225/32 is directly connected, GigabitEthernet0/2
 ```
 
-最後在 PC1 `ping 192.168.5.209`（PC4）：第一次可能因為 ARP 還沒完成而掉一兩個封包，之後就會通。
+最後在 PC1 `ping 192.168.5.209`（PC4）：第一次可能因為 ARP 還沒完成而掉一兩個封包（回顧 ch02／ch03），之後就會通。前提：PC 的 IP、mask、default gateway 都照規劃設好。
 
 ## 考試會怎麼考
 
 1. 給 VLSM 規劃表，要你填「某個介面的 IP 與 mask」。
 2. `show ip interface brief` 判讀：介面 up/up，IP 是否落在規劃的子網內。
 3. 「router 的 IP 設在該子網最後一個可用位址」與「PC 的 default gateway」要一致。
-4. 陷阱：PC 的 mask 沒改，用了預設的 `255.255.255.0`（Packet Tracer 會自動帶出 classful mask，要自己改）。
+4. 陷阱：PC 的 mask 沒改成規劃的 mask（例如仍用 classful 預設的 `255.255.255.0`），會讓 PC 對「同不同子網」的判斷錯誤。
 5. 陷阱：靜態路由的 mask 寫成來源網路的 mask，或寫成 `/24`。
 
 ## Exam Keywords
@@ -164,3 +164,9 @@ L        192.168.5.225/32 is directly connected, GigabitEthernet0/2
 
 **A3.** 目的網路 `192.168.5.128`、目的網路的 mask `255.255.255.192`（/26）、next hop `192.168.5.225`（下一跳的 IP）。
 <!-- /AI-ONLY -->
+
+
+## 來源
+
+- 規劃表所有位址以 `python3 -I` + `ipaddress` 驗算；`show ip route` 標題 `is variably subnetted, 8 subnets, 5 masks` 的計數（8 條 C／L／S 路由、5 種 mask：/25、/26、/28、/30、/32）已核對。
+- `ip address` 與 `ip route` 語法、C／L 路由行為：ch03 與 Cisco IOS IP Routing 文件 — https://www.cisco.com/en/US/docs/ios-xml/ios/ipaddr_ipv4/configuration/15-1s/config-ipv4-addr.html

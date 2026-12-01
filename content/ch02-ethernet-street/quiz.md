@@ -28,7 +28,7 @@ D. 3C5A.B4F1
 
 <!-- AI-ONLY -->
 答案：B
-解析：OUI 是 MAC 位址前 24 bits（前 3 bytes＝前 6 個十六進位字元）：`3C5A.B4`。注意切點落在第二組中間。A 只有 16 bits；D 有 32 bits；C 是後半段（device-specific，後 24 bits 為 `F1.0A22`，這個選項還含 B4）。
+解析：OUI 是 MAC 位址前 24 bits（前 3 bytes＝前 6 個十六進位字元）：`3C5A.B4`。注意切點落在第二組中間。A 只有 16 bits；D 有 32 bits；C 是後 32 bits，不是 OUI。
 中文大意：這個 MAC 位址的 OUI 是什麼？
 <!-- /AI-ONLY -->
 

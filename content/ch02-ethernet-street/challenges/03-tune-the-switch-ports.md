@@ -24,12 +24,12 @@ topics: [speed, duplex, interface-range, shutdown, show-interfaces-status, descr
 - R1：只用 g0/0（接 SW1 Gi0/1），g0/1、g0/2 未使用。
 - SW1：Gi0/1→R1、Gi0/2→SW2、Fa0/1–2→PC、Fa0/3–24 未使用。
 - SW2：Gi0/1→SW1、Fa0/1–2→PC、Gi0/2 與 Fa0/3–24 未使用。
-- 規定：R1 g0/0、SW1 Gi0/1、Gi0/2、SW2 Gi0/1 全部手動 `speed 1000`／`duplex full`；PC 端不動。
+- 規定：R1 g0/0、SW1 Gi0/1、Gi0/2、SW2 Gi0/1 全部手動 `speed 100`／`duplex full`；PC 端不動。
 
 ## 驗收條件
 
 1. `R1# show ip interface brief`：g0/0 為 `172.16.255.254`、up/up；g0/1、g0/2 為 administratively down。
-2. 兩台交換器 `show interfaces status`：上聯線 Duplex `full`、Speed `1000`（真機沒有 `a-` 前綴）；未使用埠 Status `disabled`；每個埠的 Name 欄有 description。
+2. 兩台交換器 `show interfaces status`：上聯線 Duplex `full`、Speed `100`（手動設定後沒有 `a-` 前綴）；未使用埠 Status `disabled`；每個埠的 Name 欄有 description。
 3. 玩家能說出：為什麼路由器未使用介面不用另外 shutdown，而交換器要？
 4. 玩家能說出：如果只在 SW1 手動鎖 100/full、SW2 保持 auto，SW2 會變成什麼？（答：100／half → duplex mismatch）
 5. 三台設備都已存檔（可用不同方法：`copy running-config startup-config`、`write memory`、`write`）。
@@ -38,7 +38,7 @@ topics: [speed, duplex, interface-range, shutdown, show-interfaces-status, descr
 
 **L1（方向）：** 路由器與交換器的介面預設狀態不一樣。想想「接上就能用」的設備哪些該被你主動關掉。
 
-**L2（具體）：** 一次設定多個介面用 `interface range`，範圍可以不連續（用逗號）。看結果用 `show interfaces status`（只有交換器有）。`speed 1000` 需要介面真的支援 1000。
+**L2（具體）：** 一次設定多個介面用 `interface range`，範圍可以不連續（用逗號）。看結果用 `show interfaces status`（只有交換器有）。`speed 100` 需要介面支援 100 Mbps（本題的 Gi 介面是 10/100/1000）。
 
 **L3（近乎答案）：** SW1 的未使用埠：`interface range f0/3 - 24`，接著 `description ## not in use ##` 與 `shutdown`。SW2 還要把 `g0/2` 一起放進範圍：`interface range g0/2, f0/3 - 24`（注意逗號前後都有空格）。
 
@@ -51,7 +51,7 @@ topics: [speed, duplex, interface-range, shutdown, show-interfaces-status, descr
 hostname R1
 interface g0/0
  ip address 172.16.255.254 255.255.0.0
- speed 1000
+ speed 100
  duplex full
  description ## to SW1 ##
  no shutdown
@@ -61,11 +61,11 @@ interface range g0/1 - 2
 ! SW1
 hostname SW1
 interface g0/1
- speed 1000
+ speed 100
  duplex full
  description ## to R1 ##
 interface g0/2
- speed 1000
+ speed 100
  duplex full
  description ## to SW2 ##
 interface range f0/1 - 2
@@ -77,7 +77,7 @@ interface range f0/3 - 24
 ! SW2
 hostname SW2
 interface g0/1
- speed 1000
+ speed 100
  duplex full
  description ## to SW1 ##
 interface range f0/1 - 2
@@ -87,7 +87,7 @@ interface range g0/2, f0/3 - 24
  shutdown
 ```
 
-### 預期輸出（SW1，節錄；真機）
+### 預期輸出（SW1，節錄）
 
 ```
 SW1#show interfaces status
@@ -98,16 +98,11 @@ Fa0/2     ## to end hosts ## connected    1          a-full  a-100 10/100BaseTX
 Fa0/3     ## not in use ##   disabled     1            auto   auto 10/100BaseTX
 Fa0/4     ## not in use ##   disabled     1            auto   auto 10/100BaseTX
 ...
-Gi0/1     ## to R1 ##        connected    1            full   1000 10/100/1000BaseTX
-Gi0/2     ## to SW2 ##       connected    1            full   1000 10/100/1000BaseTX
+Gi0/1     ## to R1 ##        connected    1            full    100 10/100/1000BaseTX
+Gi0/2     ## to SW2 ##       connected    1            full    100 10/100/1000BaseTX
 ```
 
-（欄寬與 Type 字串依平台而異；重點是 `full`／`1000` 沒有 `a-`，未使用埠是 `disabled`。）
-
-### 注意事項（Packet Tracer 行為，Lab 影片明講）
-
-- 只配置完一端、另一端還沒設時，PT 的路由器介面可能顯示 `up / down`：這是 PT 的限制，兩端都設好就 up/up。
-- PT 手動設定後 `show interfaces status` 仍可能顯示 `a-1000`／`a-full`；真機不會。
+（欄寬與 Type 字串依平台而異；重點是 `full`／`100` 沒有 `a-`，未使用埠是 `disabled`。）
 
 ### 常見錯誤
 

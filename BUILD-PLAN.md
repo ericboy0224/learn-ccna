@@ -54,3 +54,4 @@
 
 - 2026-12-01：新增需求（英文 Check-in、每章 Packet Tracer Lab）。ch01 需回補（見優先順序 0），ch02 起新章要一次做到位。
 - 2026-11-30：ch01 已上線（main）。ch02、ch03 在 `content/`，缺 README、boss、cheatsheet，未經獨立查核。ch04–ch13 在 `drafts/`：ch04 有 boss+quiz；ch05 有 quiz；ch06 無 challenges 無 quiz；ch07 challenges 只有 2 個；ch08–ch09、ch10–ch11 缺 quiz、boss、cheatsheet；ch12 缺 boss、cheatsheet；ch13 檔案齊全但需查核。全部草稿未經獨立事實查核。
+- 2026-11-30（第二次紀錄）：ch02、ch03、ch04 已查核並上線 main（STATUS 2026.11.30-4）。環境限制：cisco.com／rfc-editor.org 無法直接開啟，只能用 WebSearch 查核；各章 README「事實查核紀錄」已註明。ch02 修 17 處（含 1000BASE-T 手動鎖速、giants 定義、`show interfaces errors` 說法、未教先出現的 trunk 等），ch03 修 6 處（考綱標示、show interface 範例、缺少的 variably subnetted 標題等），ch04 由子代理查核（約 11 類修正，數學全部 `python3 -I` 驗算）。注意：Cisco 將於 2027 年 2 月把 CCNA 改為 v2.0，考綱編號會變。下次從 ch05 開始（drafts/ch05-vlan-district：有 quiz，需查核並補檔）。ch04 的 IOS `Bad mask` 訊息字串與考綱 1.7 措辭仍未由官方頁面確認。

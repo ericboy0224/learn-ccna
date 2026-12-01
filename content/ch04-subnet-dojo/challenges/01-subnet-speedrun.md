@@ -110,4 +110,4 @@ topics: [subnetting, block-size, network-address, broadcast-address, host-count]
 - 把子網數的公式也減 2（子網數是 2^x，不減 2）。
 - mask 的值寫成 `255.255.255.230` 這種不存在的值（合法值只有 128、192、224、240、248、252、254、255、0）。
 
-（所有範例題由 `python3 -I` 搭配 `ipaddress` 模組逐題驗算；本檔未引用逐字稿以外的事實。）
+（所有範例題由 `python3 -I` 搭配 `ipaddress` 模組逐題驗算。）

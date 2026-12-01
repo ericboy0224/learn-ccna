@@ -60,7 +60,7 @@ R1#ping 192.168.1.2 size 10000
 R1#ping 192.168.1.2 size 1600 df-bit
 ```
 
-第一個指令的 packet 大於 MTU 1500，會被分片；用 Wireshark 抓可看到多個 IP 分片（每片 Identification 相同、MF = 1，最後一片 MF = 0）。第二個指令封包超過 MTU 又不許分片，ping 失敗（成功率 0 percent）。
+第一個指令的 packet 大於 MTU 1500，會被分片；用 Wireshark 抓可看到多個 IP 分片（每片 Identification 相同、MF = 1，最後一片 MF = 0）。第二個指令封包超過 MTU 又不許分片，ping 失敗（成功率 0 percent；可能顯示 `.` 或 `M`，`M` 表示收到「需要分片但 DF 已設」的 ICMP 回報）。
 
 Wireshark 中預設 100-byte 的 ping，會看到：Version 4、Header Length 20 bytes（IHL = 5）、Total Length 100、Flags 全是 0、TTL 255（Cisco 設備）、Protocol ICMP (1)。
 

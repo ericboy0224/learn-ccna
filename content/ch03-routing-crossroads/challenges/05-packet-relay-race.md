@@ -79,7 +79,7 @@ topics: [life-of-a-packet, arp, encapsulation, l2-vs-l3, default-gateway, mac-ad
 | A | PC1 → SW1 | 1111 | 3333 |
 | B | SW1 → PC3 | 1111 | 3333 |
 
-同網段不經過 gateway，PC1 直接 ARP 問 192.168.1.3 的 MAC，R1 不參與。（Lab 影片中的 B 段實際是 SW1 的 F0/3 送出；介面名稱依各自圖面而定。）
+同網段不經過 gateway，PC1 直接 ARP 問 192.168.1.3 的 MAC，R1 不參與。
 
 ### Q3 標準答案（PC4 → PC1，L3 全程 src 192.168.3.1、dst 192.168.1.1）
 

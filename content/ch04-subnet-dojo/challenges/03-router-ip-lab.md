@@ -144,23 +144,23 @@ L        10.20.30.242/32 is directly connected, GigabitEthernet0/2
 - PC-Office：`10.20.30.193 / 255.255.255.224`，gateway `10.20.30.222`。
 - PC-Guest：`10.20.30.225 / 255.255.255.240`，gateway `10.20.30.238`。
 
-過關檢查：`PC-HQ> ping 10.20.30.225` 成功（第一次可能出現 `Request timed out.`，ARP 完成後 `Reply from 10.20.30.225: bytes=32 time<1ms TTL=126`；TTL 126 是因為途中經過 2 台 router，從 128 扣 2）。
+過關檢查：在 PC-HQ 執行 `C:\>ping 10.20.30.225` 成功（第一次可能出現 `Request timed out.`，ARP 完成後 `Reply from 10.20.30.225: bytes=32 time<1ms TTL=126`；若 PC 的起始 TTL 是 128，途中經過 R1、R2 兩台 router，每台減 1，所以是 126；TTL 起始值依 OS 而異）。
 
 ### 常見錯誤與對應輸出
 
 | 玩家做法 | 模擬輸出／結果 |
 |---|---|
 | 在介面下打 `ip address 10.20.30.126 /25` | `% Invalid input detected at '^' marker.` |
-| 把網路位址當 IP：`ip address 10.20.30.0 255.255.255.128` | `Bad mask /25 for address 10.20.30.0` |
+| 把網路位址當 IP：`ip address 10.20.30.0 255.255.255.128` | `Bad mask /25 for address 10.20.30.0`（格式依 IOS 版本略異；新版 IOS 也可能不同，以實機為準） |
 | R1 Gi0/1 的位址落在 Gi0/0 已佔用的網路內，例如 `10.20.30.100 255.255.255.192` | `% 10.20.30.64 overlaps with GigabitEthernet0/0`（IOS 會指出重疊的介面；位址部分依版本略有差異） |
 | 忘了 `no shutdown` | `show ip interface brief` 顯示 `administratively down down` |
 | 靜態路由 mask 寫錯，例如 `ip route 10.20.30.192 255.255.255.0 10.20.30.242` | `%Inconsistent address and mask`（網路位址有主機位元，與 mask 不一致） |
 | R2 的 PC 閘道設錯 | PC 無法離開子網，`ping` 其他子網 `Request timed out.` |
 | 用 `/25` 給 HQ-LAN，卻把 Lab 排在 `.100` | 子網重疊（紙上規劃錯誤），主持人要玩家回頭檢查「網路位址 = 上一個廣播 + 1」 |
 
-> 註：`Bad mask /25 for address 10.20.30.0` 這類訊息的確切格式依 IOS 版本略有不同；Cisco 官方文件沒有逐字列出，下面社群討論串可佐證「把網路位址／廣播位址設給介面會出現 Bad mask」：
+> 註：`Bad mask /25 for address 10.20.30.0` 這類訊息的確切格式依 IOS 版本略有不同；Cisco 官方文件沒有逐字列出，Cisco Community 討論串可佐證「把網路位址／廣播位址設給介面會出現 `Bad mask /N for address ...`」。以實際設備輸出為準。
 
 ## 來源
 
-- 逐字稿：`Rn_E1Qv8--I`（VLSM 順序、PC 取第一個可用、router 取最後一個可用、靜態路由 next hop 寫法）。
-- 外部補充（Bad mask 訊息，非官方文件、僅供參考）：https://community.cisco.com/t5/switching/bad-mask/m-p/1972424
+- 規劃表、路由表標題（`8 subnets, 6 masks`：/25、/26、/27、/28、/30、/32）以 `python3 -I` + `ipaddress` 驗算。
+- Bad mask 訊息（非官方文件、僅供參考）：https://community.cisco.com/t5/switching/bad-mask/m-p/1972424 、https://community.cisco.com/t5/switching/bad-mask-24-for-address-10-0-0-1/m-p/2341627

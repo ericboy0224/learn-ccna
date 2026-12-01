@@ -45,7 +45,7 @@ xp: 10
 
 - **Status 欄**＝ Layer 1：`up` 表示介面啟用、有線、對端也正常；`administratively down` 表示被 `shutdown` 關掉。
 - **Protocol 欄**＝ Layer 2：Ethernet 是否正常運作。
-- **Method**：`manual` 表示手動設定，`unset` 表示沒設。**OK?** 欄是歷史遺留，現代設備幾乎都是 YES。
+- **Method**：`manual` 表示手動設定，`unset` 表示沒設。**OK?** 欄本章先不用管，常見輸出都是 YES。
 - **路由器介面預設是 `shutdown`**，要手動 `no shutdown`；（交換器介面預設不是 shutdown，下一個 lesson 會看到）。
 - 不會出現「Status down 但 Protocol up」；反過來（status up、protocol down）可能發生，例如 Layer 2 設定不一致。
 
@@ -96,7 +96,7 @@ Building configuration...
 ```
 R1#show interfaces g0/0
 GigabitEthernet0/0 is up, line protocol is up
-  Hardware is iGbE, address is 0c1b.8444.f000 (bia 0c1b.8444.f000)
+  Hardware is CN Gigabit Ethernet, address is 0c1b.8444.f000 (bia 0c1b.8444.f000)
   Description: ## to SW1 ##
   Internet address is 15.255.255.254/8
   MTU 1500 bytes, BW 1000000 Kbit/sec, DLY 10 usec,
