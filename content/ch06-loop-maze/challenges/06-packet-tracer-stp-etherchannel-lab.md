@@ -16,22 +16,16 @@ English task: *Build a three-switch network in Packet Tracer. Make SW1 the root 
 設備（Packet Tracer 內建）：3 台 **2960** Switch（SW1、SW2、SW3；Fa0/1–24、Gi0/1–2）、3 台 PC。
 
 ```
-                     ┌──────────────┐
-   PC1 ── Fa0/10 ── │     SW1      │
-                     │ (預計 root)  │
-                     └─┬──┬───────┬─┘
-                Fa0/1 ─┘  └─ Fa0/2 │ Fa0/3
-                  ║         ║      │
-                Fa0/1     Fa0/2    │
-              ┌───┴─────────┴───┐  │
- PC2 ─Fa0/10─ │      SW2        │  │
-              └────────┬────────┘  │
-                     Fa0/4         │
-                       │         Fa0/3
-                     Fa0/4         │
-                     ┌─┴───────────┴─┐
-        PC3 ─Fa0/10─ │     SW3       │
-                     └───────────────┘
+                    PC1
+                     │ Fa0/10
+                   [SW1]
+        Fa0/1,Fa0/2 ║ ╲ Fa0/3
+         (之後 Po1)  ║   ╲
+                   [SW2] ──────── [SW3] ─ Fa0/10 ─ PC3
+                     │  Fa0/4  Fa0/4
+                 Fa0/10
+                     │
+                    PC2
 
 SW1 Fa0/1–2 ═══ SW2 Fa0/1–2   兩條平行線，之後綁成 Port-channel 1（LACP）
 SW1 Fa0/3   ─── SW3 Fa0/3
@@ -273,6 +267,7 @@ Group  Port-channel  Protocol    Ports
 | 步驟 8：Fa0/10 `err-disabled` 後沒辦法救回 | 對方交換器還插著 | 「先處理根本原因，再 `shutdown` / `no shutdown`。」 |
 
 **評分**：八項驗收全過給 40 XP；缺 1 項扣 5 XP 並指出缺哪個輸出（只說哪個輸出的哪一行不對，依 L1/L2/L3 引導）。玩家沒有 Packet Tracer 時改用 cli-sim 版本，XP 減半。
+<!-- /AI-ONLY -->
 
 ## 來源
 
@@ -280,4 +275,3 @@ Group  Port-channel  Protocol    Ports
 - IP 規劃以 `python3 -I` + `ipaddress` 驗算（位址皆在 192.168.6.0/24、無重複、為可用主機位址）。
 - STP 角色以 `python3 -I` 的角色計算器驗算（含 Po1 cost 與 MAC 的敏感度測試）。
 - 未能查證：PT 各版本對 `spanning-tree vlan ... root primary`、`spanning-tree portfast`、`spanning-tree bpduguard enable`、`channel-group ... mode active|passive` 的支援與輸出排版；PT 是否顯示 `Edge` 型別、是否真的模擬 BPDU Guard 的 err-disabled；Port-channel 在 PT 的 STP cost。
-<!-- /AI-ONLY -->
