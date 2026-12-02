@@ -25,7 +25,7 @@ Rooty：「三張工單、一台接入層交換器 SW-ACC。你只能看證據�
  [Bob 的小交換器] ─── Fa0/5 ┐
  [新 PC]          ─── Fa0/6 ┤
  [Hypervisor]     ─── Fa0/20┤ SW-ACC ─── Gi0/1 ─── [SW-DIST]（root bridge）
- [一般 PC x 14]   ─── Fa0/7–19, 21–24 ┘
+ [一般 PC]        ─── Fa0/7–19, 21–24 ┘
 ```
 
 SW-ACC 目前的設定摘錄（證據 0）：
@@ -91,7 +91,7 @@ Vlan             Role Sts Cost      Prio.Nbr Type
 VLAN0010         Desg LRN 19        128.6    P2p
 ```
 
-（12 秒後再看一次是 `FWD`。）
+（再等一會兒，`Sts` 會變成 `FWD`。）
 
 **工單 3（Hypervisor）**
 
