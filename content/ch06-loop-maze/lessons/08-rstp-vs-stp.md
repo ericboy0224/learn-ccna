@@ -16,7 +16,7 @@ xp: 10
 - **802.1D（classic STP）** 像**固定紅綠燈**：不管路上有沒有車，每個階段都要等滿秒數才能換燈，保證安全，但很慢。
 - **RSTP（Rapid STP）** 像**路口警察用對講機協調**：兩個路口先問「你那邊沒車吧？」「沒有，你過」，確認安全就立刻放行，不必等燈。
 
-> 比喻在此為止：RSTP 的協調是交換器之間交換 BPDU 完成的，不是靠「看路上有沒有車」；而且它只在特定連線類型（point-to-point、edge）才能完全握手，下一個 lesson 會看到。
+> 比喻在此為止：RSTP 的協調是交換器之間交換 BPDU 完成的，不是靠「看路上有沒有車」；而且它只在特定連線類型（point-to-point、edge）才能快速轉換，下一個 lesson 會看到。紅綠燈與警察也不會有 proposal 旗標或 Bridge ID。
 
 ## 正式說明
 
@@ -30,7 +30,8 @@ xp: 10
 | **Rapid PVST+** | Cisco | **是** | 802.1w 的 Cisco 升級版；快 + 每 VLAN 一個 instance。**考綱指定的版本** |
 | **MSTP** 802.1s | IEEE 標準 | 把多個 VLAN **分組**成幾個 instance | 大型網路好管理；Cisco 沒有自己的版本，直接跑 802.1s |
 
-- 現代 Cisco 交換器預設通常就是 Rapid PVST+（實際以 `show spanning-tree` 為準）。
+- 預設因機型而異：Catalyst 2960 的官方文件寫預設是 PVST+；較新的 Catalyst 9000 系列文件則提到預設 rapid-pvst。實際以 `show spanning-tree` 為準。
+- IEEE 標準的演進：802.1w（RSTP）後來併入 802.1D-2004，802.1s（MSTP）併入 802.1Q-2003；考試仍用 802.1w、802.1s 這些名字。
 - PVST（沒有 +）只支援 ISL trunk encapsulation，現在大家都用 dot1q，所以略過。
 - MSTP 在 CCNA 只需知道概念：把 VLAN 1–100 放 instance 1、101–200 放 instance 2，只要為兩個 instance 設 primary/secondary root，比逐 VLAN 設定省事。
 
@@ -64,7 +65,7 @@ CCNA 不要求你背握手細節，知道「用協商取代計時器」即可。
 | Forwarding | **Forwarding** |
 
 - Listening 狀態**不再使用**；Disabled（shutdown）與 Blocking 合併成 Discarding。
-- 所以 `shutdown` 的埠在 RSTP 也是 Discarding。
+- 標準與 Cisco 文件把 802.1D 的 Disabled 對應到 Discarding；但被 `shutdown` 的埠不會出現在 `show spanning-tree` 的埠清單裡，所以不要期待在輸出中看到它。
 
 **3. 四種 port role（原本三種）**
 
@@ -73,9 +74,11 @@ CCNA 不要求你背握手細節，知道「用協商取代計時器」即可。
 | **Root** | 不變：通往 root 的最低 cost 埠；root bridge 沒有 root port |
 | **Designated** | 不變：該 segment（collision domain）上送出最好 BPDU 的埠，每 segment 只有一個 |
 | **Alternate** | 原 non-designated 的主要情況：Discarding，從**另一台交換器**收到 superior BPDU。像 root port 的備胎，root port 壞了可**立刻**接手，不經過過渡狀態 |
-| **Backup** | Discarding，從**同一台交換器的另一個介面**收到 superior BPDU。只有兩個介面接到同一個 collision domain（hub）才會發生，是 designated port 的備胎 |
+| **Backup** | Discarding，從**同一台交換器的另一個介面**收到 superior BPDU（該交換器自己的 designated port 送出的）。需要同一台交換器的兩個介面在同一個 collision domain（例如都接到同一個 hub），是 designated port 的備胎；實務上很少見 |
 
 **4. 更新的 cost（Long path cost）**
+
+Cisco 交換器預設使用**短 cost**（802.1D 舊值）；要改用長 cost 需設定 `spanning-tree pathcost method long`（以官方文件與你的平台為準）。考試上兩張表都要會讀。
 
 | 速度 | 802.1D 短 cost | RSTP 長 cost |
 |---|---|---|
@@ -86,19 +89,19 @@ CCNA 不要求你背握手細節，知道「用協商取代計時器」即可。
 | 100 Gbps | 無 | 200 |
 | 1 Tbps | 無 | 20 |
 
-- 講課裡提到：classic STP 定義到 10 Gbps，更快的速度給最小值；RSTP 的長 cost 讓更高速度也能區分。
-- 兩種 cost 的對照表兩個都要記（影片也提醒用 flashcard 背）。
+- 短 cost 只定義到 10 Gbps；長 cost 讓更高速度也能區分。兩種 cost 的對照表兩個都要記。
+- 除了表上的 10 Mbps 至 1 Tbps，更高速度的數值（如 10 Tbps = 2）以官方文件為準，考試極少考。
 
 **5. BPDU 的改變**
 
 - **Protocol version**：STP = 0；RSTP = **2**。（BPDU type 也是 2。）
-- BPDU 的 flags 欄位：802.1D 只用 2 個 bit，RSTP 用滿 8 個 bit（拿來做握手協商）。
+- BPDU 的 flags 欄位：802.1D 只用 2 個 bit（topology change 與其 ack），RSTP 用滿 8 個 bit（拿來標示 port role、state 與握手的 proposal／agreement）。
 - **所有交換器都產生 BPDU**，從自己的 designated port 送出；802.1D 只有 root 產生，其他人轉送。
 
 **6. 更快偵測失聯**
 
 - 802.1D：等 max age（10 個 hello = 20 秒）才認定上游斷了。
-- RSTP：**連續漏 3 個 BPDU（3 × 2 秒 = 6 秒）**就認定鄰居失聯，並**清除（flush）該介面學到的所有 MAC**，然後可以立即讓 alternate port 接手。
+- RSTP：Cisco 文件寫「連續漏 3 個 hello（預設 3 × 2 秒 = 6 秒）就認定與鄰居失聯」，alternate port 可立即接手，不必再等 max age。（拓樸改變時 MAC 表的清除規則是另一個機制，本課不展開。）
 
 **7. 把 STP 的選配功能內建了**
 
@@ -108,7 +111,9 @@ CCNA 不要求你背握手細節，知道「用協商取代計時器」即可。
 | **BackboneFast** | 間接失效時加速 max age 到期 | 是 |
 | **PortFast** | 終端埠直接 forwarding | 是（edge port） |
 
-UplinkFast、BackboneFast 不在考綱，知道**名字與目的（讓 blocking/discarding 埠不用等就轉 forwarding）**就好；考過的陷阱是「哪些 802.1D 選配功能被內建到 RSTP」。注意 **Root Guard、BPDU Guard、Loop Guard 不是被內建的功能**，仍要手動設定（它們在 Rapid PVST+ 下同樣有效）。
+UplinkFast、BackboneFast 不在考綱，知道**名字與目的（讓 blocking/discarding 埠不用等就轉 forwarding）**就好；Cisco 文件寫明 RSTP 在多數情況下不需額外設定就勝過這些 Cisco 專有擴充。「哪些 802.1D 選配功能被內建到 RSTP」是常見的題型（教學影片提到）。注意 **Root Guard、BPDU Guard、Loop Guard 不是被內建的功能**，仍要手動設定（它們在 Rapid PVST+ 下同樣有效）。
+
+補充：Rapid PVST+ 讓網路中每個 VLAN 各自選 root（與上一課 PVST+ 相同的 per-VLAN 觀念），只是收斂機制改為 RSTP。
 
 ### 與舊版相容
 
@@ -159,25 +164,31 @@ VLAN0001
 ## 記憶口訣
 
 「RSTP：三態四角，版本二，人人送 BPDU；漏三個（6 秒）就判死，握手代替等計時器。」
-「**D**iscard 家族三狀態：**D**iscarding、**L**earning、**F**orwarding；角色四：根、指定、替代、備份。」
+「三態：Discarding、Learning、Forwarding；四角：Root、Designated、Alternate、Backup。」
 
 ## Check-in
 
-**Q1.** Which version is the Cisco upgrade of 802.1w and runs a separate spanning-tree instance for each VLAN?
+**Q1.** Which version is the Cisco enhancement of 802.1w and runs a separate spanning-tree instance for each VLAN?
 A. 802.1D　B. PVST+　C. 802.1w　D. Rapid PVST+　E. 802.1s
 
-**Q2.（選三個）** 下列哪三個 802.1D 選配功能的功能已內建在 RSTP？
+**Q2.** Which three 802.1D optional features have their functions built into RSTP? (Choose three.)
 A. Root Guard　B. PortFast　C. BPDU Guard　D. UplinkFast　E. BackboneFast　F. Loop Guard
 
-**Q3.** 某交換器的埠在 Rapid PVST+ 裡是 Discarding，且它是從**同一台交換器的另一個介面**收到 superior BPDU。這個埠的 role 是什麼？
+**Q3.** A port in Rapid PVST+ is in the discarding state. It received a superior BPDU from another interface on the same switch. What is the role of this port?
+A. Root port　B. Designated port　C. Alternate port　D. Backup port
 
 <!-- AI-ONLY -->
-**Q1 答案**：D（Rapid PVST+）。B 是 802.1D 的 Cisco 升級版（慢）；C 是 IEEE 標準但只有單一 instance；E（MSTP）是把 VLAN 分組成 instance，不是每 VLAN 一個。
-**Q2 答案**：B、D、E。Root Guard、BPDU Guard、Loop Guard 是另外要手動設定的功能。
-**Q3 答案**：Backup port（只有兩個介面接到同一個 collision domain 才會發生）。
+**Q1 答案：D。** 中文大意：哪個版本是 802.1w 的 Cisco 加強版、每個 VLAN 一個 instance？Rapid PVST+。A 是原始 STP；B 是 802.1D 的 Cisco 版（慢）；C 是 IEEE 標準但單一 instance；E（MSTP）是把多個 VLAN 分組成幾個 instance。
+**Q2 答案：B、D、E。** 中文大意：哪三個 802.1D 選配功能已內建在 RSTP？PortFast（edge port）、UplinkFast、BackboneFast。Root Guard、BPDU Guard、Loop Guard 是另外要手動設定的保護功能，在 Rapid PVST+ 下仍然可用。
+**Q3 答案：D。** 中文大意：Discarding 且 superior BPDU 來自同一台交換器的另一個介面，是什麼角色？Backup port。若來自另一台交換器則是 Alternate（C）；A、B 的埠是 forwarding 路徑上的角色，不會因此被 discard。
+答錯補救：請玩家說出「Alternate 來自別人、Backup 來自自己」。
 <!-- /AI-ONLY -->
 
 ## 來源
 
-- 逐字稿：Day 22（EpazNsLlPps）：版本比較、狀態／角色、長 cost、BPDU version、6 秒、內建功能。
-- Cisco, *Understand Rapid Spanning Tree Protocol (802.1w)*：proposal / agreement 握手、只有 edge 與 point-to-point 可快速轉換、握手失敗退回 802.1D 流程。https://www.cisco.com/c/en/us/support/docs/lan-switching/spanning-tree-protocol/24062-146.html
+- Cisco, Understand Rapid Spanning Tree Protocol (802.1w)：RSTP 是 802.1D 的進化、port roles／states 對照（Disabled／Blocking／Listening → Discarding）、proposal／agreement、3 個 hello 失聯判斷、RSTP 勝過 UplinkFast／BackboneFast 等專有擴充。 https://www.cisco.com/c/en/us/support/docs/lan-switching/spanning-tree-protocol/24062-146.html
+- Cisco Catalyst 2960 Software Configuration Guide（預設 PVST+）— https://www.manualsonline.com/manuals/mfg/cisco_systems/2960_12.html?p=285
+- Cisco, Troubleshoot Layer 2 Loops on Catalyst 9000（預設 rapid-PVST）— https://www.cisco.com/c/en/us/support/docs/switches/catalyst-9200-series-switches/221191-troubleshoot-layer-2-loops.html
+- 考綱 2.5.a／2.5.b：CCNA 200-301 Official Cert Guide 章節 — https://www.oreilly.com/library/view/ccna-200-301-official/9780138229856/ch10.xhtml
+- 逐字稿：Day 22（EpazNsLlPps）：版本比較、長／短 cost、BPDU version、Flags。
+- 未能逐條查證（沿用逐字稿與常見教材）：BPDU protocol version 0／2 與 type 數值（IEEE 802.1D-2004 未取得原文）、flags 欄位的 bit 用法、各速度的 cost 表（與 Cisco 文件通行表一致，但未逐格對頁）、`pathcost method long` 的預設與平台差異、10 Tbps 以上 cost。
