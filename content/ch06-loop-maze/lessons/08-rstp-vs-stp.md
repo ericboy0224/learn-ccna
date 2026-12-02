@@ -90,7 +90,7 @@ Cisco 交換器預設使用**短 cost**（802.1D 舊值）；要改用長 cost �
 | 1 Tbps | 無 | 20 |
 
 - 短 cost 只定義到 10 Gbps；長 cost 讓更高速度也能區分。兩種 cost 的對照表兩個都要記。
-- 除了表上的 10 Mbps 至 1 Tbps，更高速度的數值（如 10 Tbps = 2）以官方文件為準，考試極少考。
+- 表上以外的更高速度數值以官方文件為準，考試極少考。
 
 **5. BPDU 的改變**
 
@@ -191,4 +191,4 @@ A. Root port　B. Designated port　C. Alternate port　D. Backup port
 - Cisco, Troubleshoot Layer 2 Loops on Catalyst 9000（預設 rapid-PVST）— https://www.cisco.com/c/en/us/support/docs/switches/catalyst-9200-series-switches/221191-troubleshoot-layer-2-loops.html
 - 考綱 2.5.a／2.5.b：CCNA 200-301 Official Cert Guide 章節 — https://www.oreilly.com/library/view/ccna-200-301-official/9780138229856/ch10.xhtml
 - 逐字稿：Day 22（EpazNsLlPps）：版本比較、長／短 cost、BPDU version、Flags。
-- 未能逐條查證（沿用逐字稿與常見教材）：BPDU protocol version 0／2 與 type 數值（IEEE 802.1D-2004 未取得原文）、flags 欄位的 bit 用法、各速度的 cost 表（與 Cisco 文件通行表一致，但未逐格對頁）、`pathcost method long` 的預設與平台差異、10 Tbps 以上 cost。
+- 未能逐條查證（沿用逐字稿與常見教材）：BPDU protocol version 0／2 與 type 數值（IEEE 802.1D-2004 未取得原文）、flags 欄位的 bit 用法、各速度的 cost 表（與 Cisco 文件通行表一致，但未逐格對頁）、`pathcost method long` 的預設與平台差異、1 Tbps 以上的 cost。
