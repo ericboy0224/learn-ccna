@@ -35,19 +35,21 @@ SW1(config)#spanning-tree mode ?
 - `pvst`：Cisco 的 PVST+（classic 802.1D，每 VLAN 一個實例）——本 lesson 學的。
 - `rapid-pvst`：Rapid PVST+（下一個 Day 學）。
 - `mst`：Multiple STP，**不在 CCNA 範圍**。
-- 預設 mode 依機型與版本不同，一律用 `show spanning-tree` 看實際是哪一種。課堂上為了示範 classic 行為，用 `spanning-tree mode pvst` 切回來。
+- 預設 mode 依機型與版本不同：Catalyst 2960 系列的官方文件寫預設是 PVST+；較新的 Catalyst 9000 系列文件則提到預設為 rapid-pvst（細節以你的機型文件為準）。一律用 `show spanning-tree` 看實際是哪一種（`protocol ieee` = PVST+；`protocol rstp` = Rapid PVST+）。課堂上為了示範 classic 行為，用 `spanning-tree mode pvst` 切換。
+- `spanning-tree mode` 是**全域**指令，影響整台交換器的所有 VLAN。
 
 ### 指定 Root Bridge
 
 | 指令 | 效果 |
 |---|---|
-| `spanning-tree vlan N root primary` | 把 priority 設成 **24576**；若已有別台更低，則設成比它**再低 4096** |
+| `spanning-tree vlan N root primary` | 把 priority 設成 **24576**；若 24576 仍贏不了（網路上已有更低的 priority），則設成比目前最低者**再低 4096**（後半句的確切演算法以 Cisco 指令文件為準，常見教材與社群說法一致，但未在官方頁面逐字查到） |
 | `spanning-tree vlan N root secondary` | 把 priority 設成 **28672**，當第二名備援 |
 | `spanning-tree vlan N priority X` | 直接設值，X 必須是 **4096 的倍數** |
 
 重點：
 - **必須指定 VLAN**。PVST+ 的所有設定都是 per-VLAN。
-- `root primary` 只是**幫你算數字的巨集**，寫進 running-config 的其實是 `spanning-tree vlan N priority 24576`（或比現任更低一格）。
+- `root primary` 只是**幫你算數字的巨集（macro）**，寫進 running-config 的其實是 `spanning-tree vlan N priority 24576`（或比現任更低一格）。它只在**下指令的當下**計算一次：之後別台交換器改了 priority，這台不會自動跟著調整。
+- priority 的合法值是 0–61440、**4096 的倍數**（因為 Bridge ID 的前 4 bit 是 priority，後 12 bit 是 VLAN ID，稱為 extended system ID）；`show` 看到的數字是 priority 加上 VLAN 編號（例如 24576 + 1 = 24577）。
 - 為什麼要 secondary？Root 掛掉時，你要**自己決定接班人**，不要讓 MAC 最小的老舊交換器意外上位。
 
 ### Load balancing（以 VLAN 為單位）
@@ -65,7 +67,7 @@ SW2(config)#spanning-tree vlan 1 root secondary
 SW2(config)#spanning-tree vlan 2 root primary
 ```
 
-兩個 VLAN 的 root 不同，被 blocking 的介面也就不同，每條線都有機會被某個 VLAN 用到。
+兩個 VLAN 的 root 不同，被 blocking 的介面也就不同，每條線都有機會被某個 VLAN 用到。（前提是這些 VLAN 都在 trunk 上被允許；本 lesson 範例沿用課堂拓樸。）
 
 ### 改 cost 與 port priority（只需知道用途）
 
@@ -78,10 +80,10 @@ SW1(config-if)#spanning-tree vlan 1 port-priority 240
 ```
 
 - `cost`（範圍 1 到 200,000,000）：主要影響 **root port 選擇**（也是 designated 的 tiebreaker）。
-- `port-priority`：Port ID（預設 128）的前半，是最後一關 tiebreaker。**數字越小越優先**。
+- `port-priority`：Port ID（預設 128，範圍 0–240、以 16 為單位）的前半，是最後一關 tiebreaker。**數字越小越優先**。
 - 兩者都是 per-VLAN、設在介面底下。
 
-### 實驗拓樸與結果（已用腳本驗算）
+### 實驗拓樸與結果（已用 `python3 -I` 腳本重新驗算角色與 blocking 埠）
 
 4 台 FastEthernet 交換器：
 
@@ -93,7 +95,7 @@ SW1(config-if)#spanning-tree vlan 1 port-priority 240
 | SW2 F0/1 ─ SW4 F0/1 |
 | SW2 F0/2 ─ SW3 F0/2 |
 
-預設時 SW2 的 MAC 最小，是 root；被 blocking 的是 SW1 F0/1 與 SW4 F0/2。設定 SW1 為 VLAN 1 primary（SW2 為 secondary）之後：
+預設時 SW2 的 MAC 最小，是 root（各台 MAC 大小順序依課堂 lab 為 SW2 < SW3 < SW1 < SW4，無法由官方文件查證，視為本 lab 的給定條件）；被 blocking 的是 SW1 F0/1 與 SW4 F0/2。設定 SW1 為 VLAN 1 primary（SW2 為 secondary）之後：
 
 | 項目 | 結果 |
 |---|---|
@@ -130,6 +132,7 @@ Fa0/2            Desg FWD 19        128.2    P2p
 Fa0/3            Desg FWD 19        128.3    P2p
 
 SW1#show running-config | include spanning-tree
+（以下為示意；`extend system-id` 這行是否出現依機型與 IOS 版本而定）
 spanning-tree mode pvst
 spanning-tree extend system-id
 spanning-tree vlan 1 priority 24576
@@ -145,6 +148,8 @@ spanning-tree vlan 2 priority 28672
 3. 用不同 VLAN 設不同 root = **負載平衡**，不是備援也不是 EtherChannel。
 4. `cost` 影響 root port，`port-priority` 是最後 tiebreaker；port-priority 設得再差，也不會推翻 cost 的結果。
 5. running-config 裡存的是 `priority` 指令。
+
+**Packet Tracer 提醒**：PT 的 2960 可使用 `spanning-tree mode` 與 `spanning-tree vlan ... root primary`（Cisco NetAcad 的 PT 練習用到 `spanning-tree mode`），但 PT 對 STP 的模擬不完整、偶有與真機不同的行為；不確定時用 `?` 查看。
 
 ## Exam Keywords
 
@@ -162,17 +167,37 @@ spanning-tree vlan 2 priority 28672
 
 ## Check-in
 
-**Q1.** SW3 目前是 VLAN 30 與 VLAN 40 的 root。要讓 SW1 是 VLAN 30 的 primary、VLAN 40 的 secondary；SW2 是 VLAN 40 的 primary、VLAN 30 的 secondary。請寫出 SW1 與 SW2 各要下的兩行指令。
+**Q1.** SW3 is currently the root bridge for VLANs 30 and 40. Which configuration makes SW1 the primary root for VLAN 30 and the secondary root for VLAN 40, and makes SW2 the primary root for VLAN 40 and the secondary root for VLAN 30?
+A. SW1: `spanning-tree vlan 30 root primary` and `spanning-tree vlan 40 root secondary`; SW2: `spanning-tree vlan 40 root primary` and `spanning-tree vlan 30 root secondary`
+B. SW1: `spanning-tree vlan 30 root secondary` and `spanning-tree vlan 40 root primary`; SW2: `spanning-tree vlan 40 root secondary` and `spanning-tree vlan 30 root primary`
+C. SW1: `spanning-tree root primary`; SW2: `spanning-tree root secondary`
+D. SW1: `spanning-tree vlan 30,40 priority 24576`; SW2: `spanning-tree vlan 30,40 priority 28672`
 
-**Q2.** 在一個全部 priority 都是預設的網路，對 SW1 下 `spanning-tree vlan 30 root primary` 後，running-config 會看到什麼？
+**Q2.** All switches use the default priority. You enter `spanning-tree vlan 30 root primary` on SW1. What does `show running-config` display?
+A. `spanning-tree vlan 30 root primary`
+B. `spanning-tree vlan 30 priority 24576`
+C. `spanning-tree vlan 30 priority 28672`
+D. `spanning-tree vlan 30 priority 32768`
 
-**Q3.** 交換器 SW3 有兩條上行：F0/1 的 root cost 是 19，F0/2 是 38。你在**對面鄰居**連到 SW3 F0/1 的那個埠上把 `port-priority` 設成 240，SW3 的 root port 會變嗎？
+**Q3.** SW3 has two uplinks: F0/1 with a root path cost of 19 and F0/2 with a root path cost of 38. On the neighbor connected to SW3 F0/1 you set `spanning-tree vlan 1 port-priority 240` on the neighbor's port. Which statement is true?
+A. SW3 F0/1 stops being the root port because the neighbor's port ID is now worse.
+B. SW3 F0/1 remains the root port because root path cost is compared before port ID.
+C. SW3 F0/2 becomes the root port because lower port priority always wins.
+D. Both ports become root ports.
 
 <!-- AI-ONLY -->
-**Q1 答案**：
-SW1：`spanning-tree vlan 30 root primary` / `spanning-tree vlan 40 root secondary`
-SW2：`spanning-tree vlan 40 root primary` / `spanning-tree vlan 30 root secondary`
-（因為 SW3 priority 原本是預設 32768，primary 設 24576 就能贏；若 SW3 原本是更低，primary 會自動再減 4096。）
-**Q2 答案**：`spanning-tree vlan 30 priority 24576`。
-**Q3 答案**：不會。root port 先比 root cost（19 < 38），port-priority 是最後一個 tiebreaker，只在 cost 與鄰居 Bridge ID 都相同時才用到。
+**Q1 答案：A。** 中文大意：SW3 目前是 VLAN 30、40 的 root；要讓 SW1 當 VLAN 30 的 primary、VLAN 40 的 secondary，SW2 反過來。B 把角色整個對調；C 沒指定 VLAN（`root primary` 在 PVST+ 必須用 `vlan N` 才是逐 VLAN 設定，且兩台都沒有互補的備援）；D 兩個 VLAN 設一樣的值，沒有負載平衡，且 `vlan 30,40` 並非本課教的寫法。若 SW3 priority 原本低於 24576，macro 會再往下調，這是 root primary 與直接指定 priority 的差別。
+**Q2 答案：B。** 中文大意：預設 priority 時，下 `root primary` 後 running-config 顯示什麼？macro 算出數字並存成 `priority 24576`。A 是輸入的指令，不是存下來的形式；C 是 secondary 的值；D 是預設值。
+**Q3 答案：B。** 中文大意：對面埠的 port-priority 調成 240，SW3 的 root port 會變嗎？不會。root port 選擇順序：最低 root path cost → 鄰居 Bridge ID → 鄰居 Port ID；port priority 只是 Port ID 的一部分，最後才比。A、C 把 port priority 當成第一關；D 一台交換器對同一個 VLAN 只有一個 root port。
+答錯補救：請玩家背出 root port 的比較順序，並用「cost 是路程、port-priority 是同路程下的最後決勝」說明。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- Cisco, Understand Rapid Spanning Tree Protocol (802.1w)（PVST+／Rapid PVST+ 的 `show spanning-tree` 的 protocol 欄位與角色）— https://www.cisco.com/c/en/us/support/docs/lan-switching/spanning-tree-protocol/24062-146.html
+- Cisco Catalyst 2960 Software Configuration Guide（預設 PVST+；三種 mode）— 鏡像頁 https://www.manualsonline.com/manuals/mfg/cisco_systems/2960_12.html?p=285
+- Cisco, Troubleshoot Layer 2 Loops on Catalyst 9000（提到 Catalyst 預設 rapid-PVST）— https://www.cisco.com/c/en/us/support/docs/switches/catalyst-9200-series-switches/221191-troubleshoot-layer-2-loops.html
+- root primary 24576／secondary 28672：Cisco Community 與課程鏡像（非官方頁面）— https://community.cisco.com/t5/switching/spanning-tree-vlan-root-primary/td-p/1269595 、 https://networklessons.com/switching/spanning-tree-root-bridge-configuration
+- 考綱 2.5／2.5.a：CCNA 200-301 Official Cert Guide 章節 — https://www.oreilly.com/library/view/ccna-200-301-official/9780138229856/ch10.xhtml
+- Cisco NetAcad Packet Tracer：Configuring Rapid PVST+（`spanning-tree mode`）— https://cisco.tu-sofia.bg/wp-content/uploads/courses/CCNA3/course/files/2.3.2.2%20Packet%20Tracer%20-%20Configuring%20Rapid%20PVST%20Instructions.pdf
+- 未能逐條查證：root primary 在「已有更低 priority」時的確切演算法（官方頁面未逐字查到）、`extend system-id` 在 running-config 是否顯示（依版本）、PT 2960 對每個 STP 指令的支援細節；拓樸角色已用腳本驗算，但 MAC 大小順序為課堂給定。
