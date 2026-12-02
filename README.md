@@ -24,7 +24,7 @@
 | 02 | 乙太街 | 乙太網路交換、IPv4、介面設定 | ✅ 開放 |
 | 03 | 路由十字路口 | 路由原理、靜態路由、封包旅程 | ✅ 開放 |
 | 04 | 子網道場 | Subnetting 與 VLSM | ✅ 開放 |
-| 05 | VLAN 住宅區 | VLAN、Trunk、DTP/VTP、CDP/LLDP | 🚧 敬請期待 |
+| 05 | VLAN 住宅區 | VLAN、Trunk、Router-on-a-stick、SVI、CDP/LLDP（附 DTP/VTP 背景知識） | ✅ 開放 |
 | 06 | 迴圈迷宮 | STP、RSTP、EtherChannel | 🚧 敬請期待 |
 | 07 | 動態路由高速公路 | RIP、EIGRP、OSPF | 🚧 敬請期待 |
 | 08 | 備援與 IPv6 新城 | HSRP、TCP/UDP、IPv6 | 🚧 敬請期待 |
@@ -37,7 +37,7 @@
 
 ## 目前進度與自動更新
 
-目前開放 ch01（新手村）、ch02（乙太街）、ch03（路由十字路口）、ch04（子網道場），其餘章節陸續製作中。每次你說「開始」，AI 會先讀取本 repo 線上的 `content/STATUS.md` 檢查有沒有新內容；有的話會提醒你 `git pull`。沒做好的章節，AI 會告訴你「敬請期待」。
+目前開放 ch01（新手村）、ch02（乙太街）、ch03（路由十字路口）、ch04（子網道場）、ch05（VLAN 住宅區），其餘章節陸續製作中。每次你說「開始」，AI 會先讀取本 repo 線上的 `content/STATUS.md` 檢查有沒有新內容；有的話會提醒你 `git pull`。沒做好的章節，AI 會告訴你「敬請期待」。
 
 ## 你可以說的話
 
