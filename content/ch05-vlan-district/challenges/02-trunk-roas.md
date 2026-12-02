@@ -19,6 +19,8 @@ topics: [trunk, allowed-vlan, native-vlan, router-on-a-stick, show-interfaces-tr
 4. R1 用 router-on-a-stick 讓三個 VLAN 互通，gateway 用各子網最後一個可用位址。
 5. `show interfaces trunk` 必須在 SW2 的「allowed and active」欄位看到 10、30（Gi0/1）與 10、20、30（Gi0/2）。
 
+*Task: Configure access ports, two 802.1Q trunks (allowed VLANs 10,30 and 10,20,30; native VLAN 1001) and router-on-a-stick on R1 so that all three VLANs can reach each other. Verify with `show interfaces trunk`.*
+
 ## 拓樸
 
 ```
@@ -31,21 +33,21 @@ topics: [trunk, allowed-vlan, native-vlan, router-on-a-stick, show-interfaces-tr
                                                    R1
 ```
 
-所有子網遮罩 `255.255.255.192`；gateway：VLAN10 `10.0.0.62`、VLAN20 `10.0.0.126`、VLAN30 `10.0.0.190`。交換器為只支援 dot1q 的型號（不需要 `switchport trunk encapsulation`）。初始狀態：兩台交換器與 R1 皆為出廠設定。
+所有子網遮罩 `255.255.255.192`；gateway：VLAN10 `10.0.0.62`、VLAN20 `10.0.0.126`、VLAN30 `10.0.0.190`。交換器用 Packet Tracer 的 2960（只支援 dot1q，不需要也沒有 `switchport trunk encapsulation`；若改用 Packet Tracer 3560 則要先下 `switchport trunk encapsulation dot1q`）。路由器用 2911（Gi0/0 接 SW2 Gi0/2，直通線）；交換器之間為同類設備，用交叉線（Copper Cross-Over）；若你的 Packet Tracer 版本線材自動協商則直通線也能通，以實際連線燈號為準。初始狀態：兩台交換器與 R1 皆為出廠設定。
 
 ## 驗收條件
 
-- `show vlan brief`：SW1 有 VLAN 10、30；SW2 有 VLAN 10、20、30。
-- `show interfaces trunk`：兩條 trunk 的 Native vlan 為 1001，allowed 清單正確，且 SW2 的 allowed and active 包含 VLAN 30。
-- R1 `show ip interface brief`：Gi0/0 無 IP 但 up/up；Gi0/0.10、.20、.30 位址正確且 up/up。
-- 任一 PC ping 其他 VLAN 的 PC 成功（先 ping 一次讓 ARP 完成）。
-- 回答：為什麼 SW1–SW2 的 trunk 不需要允許 VLAN 20？
+- `show vlan brief`: SW1 lists VLAN 10 and 30; SW2 lists VLAN 10, 20 and 30.
+- `show interfaces trunk`: both trunks show Native vlan 1001, the `Vlans allowed on trunk` lists are correct, and SW2's `allowed and active in management domain` includes VLAN 30.
+- R1 `show ip interface brief`: Gi0/0 is `unassigned` but up/up; Gi0/0.10, .20, .30 have the correct IP addresses and are up/up.
+- Any PC can ping a PC in another VLAN (ping once first so ARP completes).
+- Explain: why does the SW1–SW2 trunk not need to allow VLAN 20?
 
 ## 提示
 
-**L1（方向）**：SW2 上有一個 VLAN 在 trunk 上「被允許」卻沒有「活著」。想想那個 VLAN 是誰建立的。
+**L1（方向）**：SW2 上有一個 VLAN 在 trunk 上 allowed 卻不 active。想想那個 VLAN 是誰建立的。
 
-**L2（具體）**：用 `show interfaces trunk` 比較三段輸出；路由器子介面要 `encapsulation dot1q <VLAN-ID>`，實體介面要 `no shutdown`。
+**L2（具體）**：用 `show interfaces trunk` 比較 allowed 與 allowed and active 兩段輸出；路由器子介面要 `encapsulation dot1q <VLAN-ID>`（且要在 `ip address` 之前），實體介面要 `no shutdown`。
 
 **L3（近乎答案）**：
 ```
@@ -127,9 +129,17 @@ Gi0/2       10,20
 | 錯誤 | 症狀 |
 |---|---|
 | `switchport trunk allowed vlan 20`（漏 `add`） | 清單被取代成只剩 20 |
-| 一端 native 1001、另一端預設 1 | 交換器仍轉發，但 native VLAN 流量進錯 VLAN；CDP 可能報 native VLAN mismatch |
+| 一端 native 1001、另一端預設 1 | untagged 流量會被放進兩端不同的 VLAN；交換器可能在 log 報 native VLAN mismatch（確切訊息以實機為準） |
 | R1 Gi0/0 忘了 `no shutdown` | 三個子介面全部 down |
 | `encapsulation dot1Q` 的數字與子介面編號不同 | 以 `encapsulation` 的 VLAN ID 為準，位址對不上 PC 的 gateway 導致不通 |
+| 先設 `ip address` 再設 `encapsulation` | IOS 拒絕：`% Configuring IP routing on a LAN subinterface is only allowed if that subinterface is already configured as part of an IEEE 802.10, IEEE 802.1Q, or ISL vlan.` |
 
 **說明題答案**：SW1 底下沒有 VLAN 20 的主機；VLAN 20 的主機要找 SW1 上的 VLAN 10/30 主機時，封包先到 R1，R1 以 VLAN 10 或 30 的身份送回 SW2，再經 trunk 到 SW1，所以 VLAN 20 不需要經過 SW1–SW2 的 trunk。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- Cisco：Configure InterVLAN Routing — https://www.cisco.com/c/en/us/support/docs/lan-switching/inter-vlan-routing/14976-50.html （僅搜尋摘要）
+- Cisco Community：2960 沒有 `switchport trunk encapsulation`；3560 有 — https://community.cisco.com/t5/other-network-architecture/2960-will-not-allow-quot-switchport-trunk-encapsulation-dot1q/m-p/3220787
+- 計算：IP 規劃以 `python3 -I` + `ipaddress` 驗算（子網無重疊、gateway 為最後一個可用位址、PC 位址都在各自子網內）。
+- 未能查證：native VLAN 不一致時的確切 log 訊息；Packet Tracer 線材類型的自動協商行為。
