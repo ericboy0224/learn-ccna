@@ -18,6 +18,8 @@ Rooty 把一張白紙拍在桌上：「老闆說紐約分公司和東京分公�
 
 （有 Packet Tracer 的話，可以用 Router 2911、Switch 2960、Firewall 5505 實際擺出來；沒有也沒關係，用文字回答。）
 
+*Task: Draw the network for two branch offices, list every connection, label each device as an end host or an intermediate device, and decide which device stops an attacker first.*
+
 ## 拓樸
 
 ```

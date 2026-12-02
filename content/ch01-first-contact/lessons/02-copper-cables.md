@@ -97,16 +97,19 @@ Rooty 丟給你一捆線和兩台舊交換器：「把這兩台接起來。」�
 
 ## Check-in
 
-**Q1.** 一條 Fast Ethernet（100BASE-T）的線，用到幾條銅線？1000BASE-T 呢？
+**Q1.** How many wires (conductors) does a 100BASE-T link use to carry data, and how many does 1000BASE-T use?
+A. 2 wires / 4 wires　B. 4 wires / 8 wires　C. 8 wires / 8 wires　D. 4 wires / 4 wires
 
-**Q2.** 兩台沒有 Auto MDI-X 的舊 Router 要直接連接，應該用哪種線？為什麼？
+**Q2.** Two older routers without Auto MDI-X must be connected directly to each other with an Ethernet cable. Which cable type should be used?
+A. Straight-through　B. Crossover　C. Rollover　D. Console
 
-**Q3.** 你用 1 Gbps 的理想線路傳一個 500 MB 的檔案，大約要幾秒？
+**Q3.** An idealized 1 Gbps link carries a 500 MB file with no overhead. About how long does the transfer take?
+A. 0.5 seconds　B. 4 seconds　C. 40 seconds　D. 500 seconds
 
 <!-- AI-ONLY -->
-**Q1** 100BASE-T 用 2 對共 4 條線（腳位 1、2、3、6）；1000BASE-T 用 4 對共 8 條線。
+**Q1** 答案：B。中文大意：100BASE-T 與 1000BASE-T 各用幾條線傳資料？100BASE-T 用 2 對共 4 條線（腳位 1、2、3、6）；1000BASE-T 用 4 對共 8 條線。
 
-**Q2** 交叉線（crossover）。Router 都在 1、2 腳位傳送、3、6 接收；直通線會變成傳送接傳送。交叉線把一邊的傳送腳位接到另一邊的接收腳位。
+**Q2** 答案：B。中文大意：兩台沒有 Auto MDI-X 的舊 Router 直連該用哪種線？Router 的介面都在 1、2 腳位傳送、3、6 接收；直通線會變成傳送接傳送。交叉線把一端的傳送腳位接到另一端的接收腳位。Rollover 是 console 線。
 
-**Q3** 500 MB × 8 ＝ 4000 Mb，除以 1000 Mbps ＝ 4 秒（理想值，不含協定開銷）。陷阱：忘記乘 8 會答成 0.5 秒。
+**Q3** 答案：B。中文大意：1 Gbps 理想線路傳 500 MB 要多久？500 MB × 8 ＝ 4000 Mb，除以 1000 Mbps ＝ 4 秒（理想值，不含協定開銷）。陷阱：忘記乘 8 會答成 0.5 秒。
 <!-- /AI-ONLY -->

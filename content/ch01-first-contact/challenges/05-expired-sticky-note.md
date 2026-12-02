@@ -18,6 +18,8 @@ Rooty：「R2 昨晚被人動過。便利貼上寫著舊密碼 CCNA，旁邊多�
 5. 比較 running-config 與 startup-config 有哪些差異，修好並存檔。
 6. 回答：如果在存檔之前就重開機，會發生什麼事？Hex（拿著舊密碼 CCNA）能不能進得去？
 
+*Task: Find the plain-text enable password on R2, remove it, enable service password-encryption, compare running-config with startup-config, and save the configuration.*
+
 ## 拓樸
 
 ```

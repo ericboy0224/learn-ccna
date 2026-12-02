@@ -101,18 +101,18 @@ xp: 10
 
 ## Check-in
 
-**Q1.** 公司要買設備，讓同一層的 40 台電腦全部接上網路。最適合的是？
+**Q1.** A company needs to connect 40 PCs on the same floor to the network. Which device is the most appropriate?
 A. Router　B. Firewall　C. Switch　D. Server
 
-**Q2.** 你開 YouTube 看影片時，你的手機扮演什麼角色？
-A. Server　B. Client　C. Firewall
+**Q2.** You are watching a video on YouTube from your phone. Which role does your phone play?
+A. Server　B. Client　C. Firewall　D. Router
 
-**Q3.** 判斷對錯：Router 的用途是在同一個 LAN 內轉送資料，而 Switch 負責連接不同的 LAN。
+**Q3.** True or False: A router forwards traffic within a single LAN, while a switch connects different LANs.
 
 <!-- AI-ONLY -->
-**Q1** 答案：C。Switch 介面多、專門連同一個 LAN 的終端。Router 介面少且用於連接網路；Firewall 用於過濾進出；Server 本身是終端。
+**Q1** 答案：C。中文大意：40 台同層電腦要接網路，選什麼設備？Switch 介面多、專門連同一個 LAN 的終端。Router 介面少且用於連接不同網路；Firewall 用於過濾進出；Server 本身是終端。
 
-**Q2** 答案：B。手機是在「使用」YouTube Server 提供的服務。注意：手機同時也是 end host，但那不是功能角色。
+**Q2** 答案：B。中文大意：用手機看 YouTube，手機扮演什麼角色？手機是在「使用」YouTube Server 提供的服務，所以是 Client。注意：手機同時也是 end host，但那不是功能角色。
 
-**Q3** 錯。顛倒了：Switch 負責 LAN 內，Router 負責 LAN 之間。
+**Q3** 答案：False。中文大意：Router 在 LAN 內轉送、Switch 連接不同 LAN，對嗎？顛倒了：Switch 負責 LAN 內，Router 負責 LAN 之間。
 <!-- /AI-ONLY -->

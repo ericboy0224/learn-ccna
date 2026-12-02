@@ -16,6 +16,8 @@ Rooty：「這個機房有 17 條線要接，工讀生把線全部混在一起�
 - 銅線最長 100 m；MMF 以最長 550 m 計；更遠就要 SMF。
 - 光纖題請寫出你選哪一種及原因；不用管 SFP 型號。
 
+*Task: For each of the 17 links, choose the correct cable type (straight-through, crossover, rollover, multimode fiber, or single-mode fiber) and justify the choice.*
+
 ## 拓樸
 
 ```

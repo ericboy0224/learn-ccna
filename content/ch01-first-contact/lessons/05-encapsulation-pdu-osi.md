@@ -116,16 +116,18 @@ OSI 由上往下：「**All People Seem To Need Data Processing**」（Applicati
 
 ## Check-in
 
-**Q1.** 一台 PC 用 UDP 傳資料，在 Layer 4 的 PDU 叫什麼？在 Layer 2 叫什麼？
+**Q1.** A PC sends data using UDP. What is the PDU called at Layer 4, and what is it called at Layer 2?
+A. Segment / Packet　B. Datagram / Frame　C. Packet / Frame　D. Datagram / Bit
 
-**Q2.** 判斷對錯：packet 與 segment 都會直接在網路線上傳輸。
+**Q2.** True or False: Both segments and packets travel directly on the cable as they are.
 
-**Q3.** OSI 的 Layer 5、6、7 在 TCP/IP 五層模型裡對應到哪一層？
+**Q3.** The OSI Session, Presentation and Application layers (Layers 5, 6, 7) map to which layer of the TCP/IP five-layer model?
+A. Transport　B. Internet (Network)　C. Application　D. Data Link
 
 <!-- AI-ONLY -->
-**Q1** Layer 4：datagram；Layer 2：frame。
+**Q1** 答案：B。中文大意：PC 用 UDP 傳資料，Layer 4 與 Layer 2 的 PDU 各叫什麼？Layer 4 UDP 的 PDU 是 datagram（TCP 才叫 segment）；Layer 2 是 frame。
 
-**Q2** 錯。線路上實際傳的一定是 frame，segment 與 packet 都被包在 frame 裡面。
+**Q2** 答案：False。中文大意：segment 與 packet 都會原樣直接在網路線上傳輸，對嗎？線路上實際傳的是以 bit 表示的 frame，segment 與 packet 都被包在 frame 裡面。
 
-**Q3** 對應到 Application 層。這也是 Packet Tracer 裡看不到 L5、L6 資料的原因。
+**Q3** 答案：C。中文大意：OSI 的 Layer 5、6、7 對應到 TCP/IP 五層模型的哪一層？對應到 Application 層。
 <!-- /AI-ONLY -->

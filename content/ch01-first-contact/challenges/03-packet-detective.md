@@ -9,6 +9,8 @@ topics: [tcp-ip-model, osi, encapsulation, pdu, layers]
 
 Rooty：「Packet Tracer 的 Simulation mode 就像監視器。我給你幾段監視畫面，你告訴我每一段看到哪幾層、PDU 叫什麼名字。」
 
+*Task: Identify the layer, the addressing information (MAC, IP, port), and the PDU name at each step of a packet's journey.*
+
 ## 拓樸
 
 ```

@@ -93,16 +93,18 @@ xp: 10
 
 ## Check-in
 
-**Q1.** 兩棟樓相距約 150 公尺，想盡量省錢，該選哪種線？
+**Q1.** Two buildings are about 150 meters apart. The company wants the cheapest cable that works. Which should it choose?
+A. UTP copper　B. Multimode fiber　C. Single-mode fiber　D. Rollover cable
 
-**Q2.** 兩個據點相距 3 公里，該選？
+**Q2.** Two sites are 3 kilometers apart. Which cable should be used?
+A. UTP copper　B. Multimode fiber　C. Single-mode fiber　D. Crossover cable
 
-**Q3.** 判斷對錯：UTP 比光纖更不容易被竊聽，因為它有金屬遮蔽層。
+**Q3.** True or False: UTP is harder to eavesdrop on than fiber because it has a metal shield.
 
 <!-- AI-ONLY -->
-**Q1** Multimode fiber。UTP 超過 100 m 不行；Single-mode 可行但較貴。
+**Q1** 答案：B。中文大意：兩棟樓相距約 150 m，要最省錢的可用線材？UTP 單段最長 100 m，超過了；Single-mode 可行但較貴；Multimode fiber 夠用且較便宜。
 
-**Q2** Single-mode fiber。UTP 與 MMF 都撐不到 3 km。
+**Q2** 答案：C。中文大意：兩個據點相距 3 公里該選？UTP 與 Multimode 都撐不到 3 km，用 Single-mode fiber。
 
-**Q3** 錯。UTP 是 Unshielded（無遮蔽），會向外漏出微弱訊號；光纖才不漏訊號，沒有這個風險。
+**Q3** 答案：False。中文大意：UTP 因為有金屬遮蔽層，比光纖更難被竊聽，對嗎？UTP 的 U 是 Unshielded（無遮蔽），會向外漏出微弱電磁訊號，有被竊聽的風險；光纖不漏電磁訊號，沒有這個風險。
 <!-- /AI-ONLY -->

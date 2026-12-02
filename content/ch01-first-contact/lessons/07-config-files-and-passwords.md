@@ -163,18 +163,20 @@ Building configuration...
 
 ## Check-in
 
-**Q1.** 設定檔裡出現 `enable secret 5 $1$...` 與 `enable password 7 0802...`，你要輸入哪個密碼才能進入 Privileged EXEC？
+**Q1.** A configuration contains both `enable secret 5 $1$...` and `enable password 7 0802...`. Which password must you enter to reach Privileged EXEC mode?
+A. The enable password　B. The enable secret　C. Either one　D. Neither; no password is needed
 
-**Q2.** 判斷對錯：關閉 `service password-encryption` 後，原本已加密的密碼會變回明碼。
+**Q2.** True or False: After you enter `no service password-encryption`, passwords that were already encrypted revert to plain text.
 
-**Q3.** 你在 R1 改了 hostname 但忘記存檔，之後設備重開機。hostname 會是什麼？
+**Q3.** You change the hostname on R1 but do not save the configuration, and the router reloads. What happens to the new hostname?
+A. It is kept because running-config is stored in NVRAM　B. It is lost, and the device uses the hostname in startup-config　C. It is saved automatically at reload　D. The router will not boot
 
 <!-- AI-ONLY -->
-**Q1** 輸入 enable secret 設的密碼。enable password 會被忽略。
+**Q1** 答案：B。中文大意：設定檔同時有 enable secret 與 enable password，進入 Privileged EXEC 要輸入哪個？enable secret 的優先權較高，enable password 會被忽略。
 
-**Q2** 錯。已加密的不會被還原，只有之後新設定的密碼才會是明碼。
+**Q2** 答案：False。中文大意：關閉 service password-encryption 後，已加密的密碼會變回明碼，對嗎？不會；已加密的維持原樣，只有之後新設定的密碼才會是明碼。
 
-**Q3** 如果 startup-config 裡沒有這個 hostname，會變回舊名稱（預設 Router，或上次存檔時的名稱）。running-config 的變更沒存就會消失。
+**Q3** 答案：B。中文大意：改了 hostname 沒存檔就重開機，會怎樣？running-config 存在 RAM，重開機就消失；設備會使用 startup-config 裡的設定（沒有就是預設的 Router 或上次存檔時的名稱）。
 <!-- /AI-ONLY -->
 
 ## 來源
