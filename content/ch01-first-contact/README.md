@@ -81,6 +81,7 @@
 | 15 | 輸入未知指令時 IOS 會去做 DNS 查詢（`Translating ...`），可用 `no ip domain-lookup` 關閉 | **外部**：Cisco 官方文件 https://www.cisco.com/c/en/us/support/docs/routers/10000-series-routers/46253-ipdomain-lookup.html |
 | 16 | `show startup-config` 顯示 NVRAM 內容，真實 IOS 輸出含 `Using X out of Y bytes` | **外部**：https://cisco.com/E-Learning/bulk/public/tac/cim/cib/using_cisco_ios_software/cmdrefs/show_startup-config.htm |
 | 17 | 考綱條目 1.1／1.3／1.4／5.3 | **外部**：https://learningcontent.cisco.com/documents/200-301-CCNA-v1.0.pdf |
+| 18 | 新增 pt-lab（c06）：2960 的 Gi0/1 上行埠、2911 的 Gi0/0、Router 介面預設 shutdown | 逐字稿 `K6Qt23sY68Y`、`SDocmq1c05s`；介面預設 shutdown 為 IOS 行為，以官方文件為準；**未在 Packet Tracer 實機驗證**（本環境無法執行） |
 
 **審稿備註**
 
@@ -88,3 +89,4 @@
 - 逐字稿把 `do` 的指令名稱在總結處誤說成 `run`（影片自己已標 ERRATA），本章一律寫 `do`。
 - Packet Tracer 顯示的 `Using 505 bytes` 與真實 IOS 的 `Using X out of Y bytes` 格式不同，已在 lesson 07 註明。
 - 錯誤訊息中 `^` 標記的精確欄位位置未逐一驗證，故教材只引用訊息文字，不渲染 caret 位置。
+- 2026-12-02：Check-in 全部改為英文題目（解析繁中附中文大意）；challenges 加英文任務句；新增 pt-lab c06。
