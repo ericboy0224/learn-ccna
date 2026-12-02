@@ -21,7 +21,7 @@ CDP 像**公寓走廊的「敲門自我介紹」**：每隔一陣子，每戶人
 
 - **第二層探索協定（Layer 2 discovery protocol）**：與直接相連的鄰居交換資訊（hostname、裝置類型、介面、IP、軟體版本等）。它在 Layer 2 運作（frame 裡沒有 IP packet），但內容可**帶著 Layer 3 資訊**（例如 IP 位址）。
 - **CDP（Cisco Discovery Protocol）**：**Cisco 私有**，在 Cisco IOS 路由器與交換器上**預設啟用**（全域與每個介面都預設開）。
-- 目的 MAC：**`0100.0CCC.CCCC`**（多播）。收到的設備**不轉發**，所以只有**直接相連的設備**能成為 CDP 鄰居。
+- 目的 MAC：**`0100.0CCC.CCCC`**（多播；此位址來自 Wireshark 等二手來源，Cisco 官方文件未直接查到，以官方文件為準）。收到的設備**不轉發**，所以只有**直接相連的設備**能成為 CDP 鄰居。
 - 預設計時器：**每 60 秒**送一次；**hold time = 180 秒**（180 秒沒收到就把鄰居從表中移除）。（兩個預設值見 Cisco `show cdp` 範例輸出與 `cdp timer` 指令說明；`cdp timer` 範圍 5–254 秒。）
 - 預設用 **CDP version 2**。v2 能偵測 native VLAN 不一致與 duplex 不一致並記 log（見後）。
 - 安全：CDP 會洩漏設備資訊（型號、IOS 版本、IP），所以對外或接終端的介面常會關閉。
@@ -141,6 +141,8 @@ R1(config-if)# no cdp enable          ! 只在這個介面關閉（例如接 PC 
 4. 接終端設備的介面用 `no cdp enable` 關掉，減少資訊外洩。
 
 ### CDP 順便幫你抓設定錯誤（v2）
+
+（以下 log 訊息的確切措辭以官方文件與實機為準；`DUPLEX_MISMATCH` 的格式尚未能查證。）
 
 ```
 %CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on GigabitEthernet0/1 (1), with SW2 GigabitEthernet0/1 (99).

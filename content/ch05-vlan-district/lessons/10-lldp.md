@@ -20,7 +20,7 @@ CDP 是**只在 Cisco 公司內部通用的內部通訊軟體**；LLDP 則是**�
 ## 正式說明
 
 - **LLDP（Link Layer Discovery Protocol，鏈路層探索協定）**：業界標準 **IEEE 802.1AB**，多廠牌可用。
-- 一樣是 Layer 2 協定、**不轉發**、只認識直接相連鄰居。目的 MAC：**`0180.C200.000E`**，EtherType **0x88CC**。
+- 一樣是 Layer 2 協定、**不轉發**、只認識直接相連鄰居。目的 MAC：**`0180.C200.000E`**，EtherType **0x88CC**（來自 Wireshark wiki 等二手來源，IEEE 802.1AB 原文未能直接取得，以官方文件為準）。
 - LLDP 訊息由一串 **TLV（Type-Length-Value，類型-長度-值）** 組成。必要的有 Chassis ID、Port ID、TTL；常見的選用 TLV 有 Port Description、System Name、System Description、System Capabilities、Management Address。
 - 在 Cisco IOS 設備上**預設為關閉**，要用 `lldp run` 開啟。可以和 CDP **同時運作**。
 - 預設計時器：**每 30 秒**送一次、**hold time 120 秒**、**reinit（重新初始化延遲）2 秒**（介面啟用 LLDP 後延遲 2 秒才開始，避免介面反覆開關時亂送）。（reinit 預設 2 秒已在 Cisco 文件查到；30／120 為 Cisco IOS 常見預設，但此次未能在官方頁面直接逐字確認，以官方文件為準。）

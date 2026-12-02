@@ -20,12 +20,12 @@ xp: 10
 ## 正式說明
 
 - **預設 VLAN（default VLAN）= VLAN 1（名稱 `default`）**：所有埠出廠時都在這裡。
-- 預設就存在、**不能刪除**的 VLAN：**1** 與 **1002–1005**（保留給 FDDI 與 Token Ring 這兩種老技術，名稱是 `fddi-default`、`token-ring-default`、`fddinet-default`、`trnet-default`；考試只要知道它們存在且刪不掉）。
+- 預設就存在、**不能刪除**的 VLAN：**1** 與 **1002–1005**（保留給 FDDI 與 Token Ring 這兩種老技術，名稱是 `fddi-default`、`token-ring-default`、`fddinet-default`、`trnet-default`；考試只要知道它們存在且刪不掉；「1002–1005 不能刪除」的原文出自較大型 Catalyst 平台的文件，2960 上以官方文件為準）。
 - **存取埠（access port）**：只屬於**單一 VLAN**、通常接 PC、印表機等終端裝置的埠。
 - **主幹埠（trunk port）**：可以同時載運**多個 VLAN** 的埠（下一課）。
 - **normal range** VLAN 是 1–1005；本章只設定 normal range（考綱 2.1 寫的是 normal range）。
 - 以 `switchport mode access` **明確指定**埠模式，不要依賴自動協商。
-- `switchport access vlan 10`：把埠放進 VLAN 10。**如果 VLAN 10 不存在，交換器會自動建立它**（名稱預設為 `VLAN0010`）。
+- `switchport access vlan 10`：把埠放進 VLAN 10。**如果 VLAN 10 不存在，交換器會自動建立它**（名稱預設為 `VLAN0010`；上面範例的提示文字 `% Access VLAN does not exist. Creating vlan 10` 為常見輸出，確切措辭以官方文件與實機為準）。
 - 也可以先用 `vlan 10` 手動建立，再用 `name ENGINEERING` 改名（名稱純屬標籤，不影響功能）。
 
 ### VLAN 規劃圖（Day 16 Lab 的拓樸，已改成 2960-24 的實際埠號）

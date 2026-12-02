@@ -120,6 +120,8 @@ Gi0/2       10,20,30
 
 ### 看 trunk 的各欄位
 
+（以下 `show interfaces trunk` 的版面為依常見輸出整理的示意，確切排版以官方文件與實機為準。）
+
 - `Mode on`：手動設成 trunk（下一個 lesson 的 DTP 會看到 `desirable`、`auto` 等）。
 - `Encapsulation 802.1q`、`Status trunking`、`Native vlan`。
 - Lab 用的是 Packet Tracer 的 2960 交換器，它只支援 dot1q，輸入 `switchport trunk ?` 看不到 `encapsulation` 選項，所以可以直接 `switchport mode trunk`。
