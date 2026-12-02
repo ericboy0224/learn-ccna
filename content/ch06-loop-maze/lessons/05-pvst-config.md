@@ -200,4 +200,4 @@ D. Both ports become root ports.
 - root primary 24576／secondary 28672：Cisco Community 與課程鏡像（非官方頁面）— https://community.cisco.com/t5/switching/spanning-tree-vlan-root-primary/td-p/1269595 、 https://networklessons.com/switching/spanning-tree-root-bridge-configuration
 - 考綱 2.5／2.5.a：CCNA 200-301 Official Cert Guide 章節 — https://www.oreilly.com/library/view/ccna-200-301-official/9780138229856/ch10.xhtml
 - Cisco NetAcad Packet Tracer：Configuring Rapid PVST+（`spanning-tree mode`）— https://cisco.tu-sofia.bg/wp-content/uploads/courses/CCNA3/course/files/2.3.2.2%20Packet%20Tracer%20-%20Configuring%20Rapid%20PVST%20Instructions.pdf
-- 未能逐條查證：root primary 在「已有更低 priority」時的確切演算法（官方頁面未逐字查到）、`extend system-id` 在 running-config 是否顯示（依版本）、PT 2960 對每個 STP 指令的支援細節；拓樸角色已用腳本驗算，但 MAC 大小順序為課堂給定。
+- 未能逐條查證：root primary 在「已有更低 priority」時的確切演算法（官方頁面未逐字查到）、`port-priority` 範圍 0–240 與 16 為單位（依 IOS 常見說明，未取得官方逐字）、`extend system-id` 在 running-config 是否顯示（依版本）、PT 2960 對每個 STP 指令的支援細節；拓樸角色已用腳本驗算，但 MAC 大小順序為課堂給定。

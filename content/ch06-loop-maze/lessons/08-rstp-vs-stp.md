@@ -191,4 +191,4 @@ A. Root port　B. Designated port　C. Alternate port　D. Backup port
 - Cisco, Troubleshoot Layer 2 Loops on Catalyst 9000（預設 rapid-PVST）— https://www.cisco.com/c/en/us/support/docs/switches/catalyst-9200-series-switches/221191-troubleshoot-layer-2-loops.html
 - 考綱 2.5.a／2.5.b：CCNA 200-301 Official Cert Guide 章節 — https://www.oreilly.com/library/view/ccna-200-301-official/9780138229856/ch10.xhtml
 - 逐字稿：Day 22（EpazNsLlPps）：版本比較、長／短 cost、BPDU version、Flags。
-- 未能逐條查證（沿用逐字稿與常見教材）：BPDU protocol version 0／2 與 type 數值（IEEE 802.1D-2004 未取得原文）、flags 欄位的 bit 用法、各速度的 cost 表（與 Cisco 文件通行表一致，但未逐格對頁）、`pathcost method long` 的預設與平台差異、1 Tbps 以上的 cost。
+- 未能逐條查證（沿用逐字稿與常見教材）：802.1w 併入 802.1D-2004、802.1s 併入 802.1Q-2003 的標準演進說法（未取得 IEEE 原文）、BPDU protocol version 0／2 與 type 數值（IEEE 802.1D-2004 未取得原文）、flags 欄位的 bit 用法、各速度的 cost 表（與 Cisco 文件通行表一致，但未逐格對頁）、`pathcost method long` 的預設與平台差異、1 Tbps 以上的 cost。
