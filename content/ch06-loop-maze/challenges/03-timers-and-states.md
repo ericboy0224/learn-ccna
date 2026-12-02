@@ -30,14 +30,14 @@ topics: [stp, port-states, timers, hello, forward-delay, max-age, convergence, p
                     Fa0/10 ── PC-new
 ```
 
-SW3 的 Fa0/3 是 **non-designated（blocking）** 埠，它從 SW2 收 BPDU；SW3 的 root port 是 Fa0/1。全部使用預設 timer，沒有 PortFast，運行 classic 802.1D（PVST+）。
+SW3 的 Fa0/3 是 **non-designated（blocking）** 埠，它從 SW2 收 BPDU；SW3 的 root port 是 Fa0/1（直連 root 所在方向，cost 19）。全部使用預設 timer，沒有 PortFast，運行 classic 802.1D（PVST+）。
 
 ## 驗收條件
 
 回答下面 6 題（中英皆可，但狀態名稱與計時器用英文）：
 
 1. **新 PC。** 把 PC-new 接到 SW3 Fa0/10（連線正常、無 PortFast），埠在 t = 0 秒 up。在 t = 10、20、31 秒時，Fa0/10 的 state 各是什麼？第一個 PC 資料 frame 最早何時能被轉送？
-2. **間接失效。** SW2 與 SW3 之間的 Fa0/3 線沒有斷（兩端燈還亮），但 SW1—SW2 之間出問題，使 SW3 Fa0/3 在 t = 0 之後再也收不到 BPDU（SW3 的 root port Fa0/1 同時也失效，因此 SW3 要靠 Fa0/3 接手）。在 t = 19、25、40、50 秒，SW3 Fa0/3 各是什麼 state？從 t = 0 到開始轉送資料共多久？
+2. **間接失效。** SW1 → SW3 方向的線出了問題（例如中間的光纖轉換器壞了一個方向），SW3 Fa0/1 的燈**仍然亮著**，所以 SW3 沒有偵測到 link down，只是 t = 0 之後再也收不到 root 的 BPDU。SW3 Fa0/3 一直還收得到 SW2 轉送的（較差的）BPDU。在 t = 19、25、40、50 秒，SW3 Fa0/3 各是什麼 state？從 t = 0 到開始轉送資料共多久？
 3. **狀態判讀（Choose two.）** 下列哪兩個 state 會接收 BPDU 但**不會**學 MAC？A. Blocking　B. Listening　C. Learning　D. Forwarding
 4. **誰的 timer？** SW3 的管理員在 SW3 本機把 forward delay 改成 4 秒（SW3 不是 root，root 是 SW1，使用預設）。Q2 的結果會變嗎？為什麼？
 5. **幾個 hello？** 預設 hello = 2 秒、max age = 20 秒；Q2 中 SW3 Fa0/3 在 max age 到期前，總共「漏收」幾個 Hello BPDU？
@@ -76,7 +76,7 @@ English check: *Without PortFast a new access port needs 15 s listening + 15 s l
 | 時間 | SW3 Fa0/3 |
 |---|---|
 | t = 19 | **Blocking**（max age 20 秒還沒到，舊 BPDU 資訊仍有效） |
-| t = 20 | max age 到期，重新計算，Fa0/3 成為新 root port → 進入 Listening |
+| t = 20 | Fa0/1 上保存的 root BPDU 資訊 max age 到期，重新計算，Fa0/3 成為新 root port → 進入 Listening |
 | t = 25 | **Listening** |
 | t = 35 | 進入 Learning |
 | t = 40 | **Learning** |
