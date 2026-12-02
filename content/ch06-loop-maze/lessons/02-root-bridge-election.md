@@ -35,7 +35,7 @@ xp: 10
 ```
 
 - 預設 priority 是 **32768**（十六進位 0x8000，也就是上面 4 bit 的欄位值為 1000）。
-- **Extended System ID**（擴充系統 ID）在 Cisco 的 PVST+ 裡就是 VLAN ID，佔 12 bit，剛好容納 VLAN 1–4095 的編號範圍。
+- **Extended System ID**（擴充系統 ID）在 Cisco 的 PVST+ 裡就是 VLAN ID，佔 12 bit（VLAN ID 欄位本身是 12 bit；可用的 VLAN 編號為 1–4094，0 與 4095 保留）。
 - Cisco Catalyst 預設跑 **PVST+**（Per-VLAN Spanning Tree Plus，每個 VLAN 各跑一個 STP instance），所以每個 VLAN 的 BID 都不一樣（部分新平台預設模式不同，以 `show spanning-tree summary` 第一行的 mode 為準）：
   - VLAN 1 → 32768 + 1 = **32769**
   - VLAN 2 → 32768 + 2 = **32770**
