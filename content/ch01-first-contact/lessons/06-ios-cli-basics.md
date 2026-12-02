@@ -156,18 +156,21 @@ Router(config)#hostname
 
 ## Check-in
 
-**Q1.** 提示符號是 `SW1#`，你目前在哪個模式？要改設定下一步輸入什麼？
+**Q1.** The prompt reads `SW1#`. Which mode are you in, and which command do you enter next to change the configuration?
+A. User EXEC; `enable`　B. Privileged EXEC; `configure terminal`　C. Global configuration; `exit`　D. Privileged EXEC; `enable`
 
-**Q2.** 用 RJ-45 console 孔連線，該用哪種線？
+**Q2.** Which cable connects your PC to the RJ-45 console port of a Cisco router (usually with a USB adapter)?
+A. Straight-through　B. Crossover　C. Rollover　D. Coaxial
 
-**Q3.** 在 `Router>` 只輸入 `e` 按 Enter 會看到什麼，為什麼？
+**Q3.** Which prompt shows that you are in global configuration mode?
+A. `Router>`　B. `Router#`　C. `Router(config)#`　D. `Router(config-if)#`
 
 <!-- AI-ONLY -->
-**Q1** Privileged EXEC 模式。要輸入 `configure terminal`（或 `conf t`）進入 global configuration。
+**Q1** 答案：B。中文大意：提示符號是 `SW1#`，目前在哪個模式、下一步輸入什麼才能改設定？`#` 代表 Privileged EXEC，要輸入 `configure terminal`（或 `conf t`）進入 global configuration。
 
-**Q2** Rollover cable（RJ-45 對 DB9，另配 USB 轉接頭），不是 crossover。
+**Q2** 答案：C。中文大意：PC 連 Router 的 RJ-45 console 孔用哪種線？Rollover cable（RJ-45 對 DB9，另配 USB 轉接頭），不是 crossover。
 
-**Q3** `% Ambiguous command:  "e"`。因為 User EXEC 下以 e 開頭的指令有 enable 與 exit 兩個，無法判斷。
+**Q3** 答案：C。中文大意：哪個提示符號代表 global configuration？`Router(config)#`。`>` 是 User EXEC，`#` 是 Privileged EXEC，`(config-if)#` 是 interface configuration。
 <!-- /AI-ONLY -->
 
 ## 來源

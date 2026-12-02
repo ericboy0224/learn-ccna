@@ -99,16 +99,19 @@ xp: 10
 
 ## Check-in
 
-**Q1.** 伺服器同時跑網頁服務（port 80）與檔案服務（port 21），封包靠哪一層的哪種資訊決定交給哪個程式？
+**Q1.** A server runs a web service (port 80) and a file service (port 21) at the same time. Which layer's information lets the server hand an incoming packet to the correct application?
+A. Layer 2 MAC address　B. Layer 3 IP address　C. Layer 4 port number　D. Layer 1 signal
 
-**Q2.** PC1 經 SW1、R1、R2、SW2 到 SRV1，一共幾跳？
+**Q2.** Traffic goes PC1 → SW1 → R1 → R2 → SW2 → SRV1. How many hops (hop-to-hop steps, as counted in this lesson; switches do not count) are there?
+A. 2　B. 3　C. 4　D. 5
 
-**Q3.** Router 主要依據哪一層的資訊轉送封包？
+**Q3.** Which layer's information does a router primarily use to forward a packet?
+A. Layer 1　B. Layer 2　C. Layer 3　D. Layer 4
 
 <!-- AI-ONLY -->
-**Q1** Transport 層（Layer 4）的 port number。80 交給 Web server，21 交給檔案伺服器。
+**Q1** 答案：C。中文大意：同一台伺服器同時跑 port 80 與 port 21 的服務，靠哪一層的什麼資訊交給正確的程式？Transport 層（Layer 4）的 port number：80 交給 Web server，21 交給檔案服務。
 
-**Q2** 3 跳：PC1→R1、R1→R2、R2→SRV1。Switch 不算一跳。
+**Q2** 答案：B。中文大意：PC1 經 SW1、R1、R2、SW2 到 SRV1 共幾跳？本課的跳數是「逐跳（hop-to-hop）送達的步數」，Switch 不算：PC1→R1、R1→R2、R2→SRV1 共 3 跳。Switch 不算一跳。（若學員答 2，是只數了 R1、R2 兩台 Router；請對照本課 hop 的定義說明。）
 
-**Q3** Layer 3（Internet 層），也就是目的 IP address。
+**Q3** 答案：C。中文大意：Router 主要依據哪一層資訊轉送？Layer 3（Internet 層），也就是目的 IP address。
 <!-- /AI-ONLY -->

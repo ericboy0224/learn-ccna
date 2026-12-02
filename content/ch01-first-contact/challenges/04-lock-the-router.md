@@ -22,6 +22,8 @@ Rooty：「機房裡有一台 Router 和一台 Switch，現在誰都能直接進
 9. 再看一次設定檔，指出兩種加密類型的數字。
 10. 存檔，並用 show 證明 startup-config 已經有這些設定。
 
+*Task: Configure the hostname, enable password, service password-encryption and enable secret on R1 and SW1, verify with show commands, and save the configuration.*
+
 ## 拓樸
 
 ```
