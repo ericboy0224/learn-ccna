@@ -8,6 +8,8 @@ topics: [wildcard-mask, acl-matching, summarization]
 
 ## 任務
 
+**English task:** Complete five consecutive wildcard mask and ACL matching calculations without lookup tables—converting prefixes to wildcard masks, determining true matched ranges (including unaligned start addresses), summarizing ranges with minimum ACEs, and tracing top-down ACL packet matches.
+
 Rooty 把一疊「守衛交接單」拍在桌上：「每張單子上寫的暗號（wildcard mask）都有一個錯，你要在不查表的情況下，把它們全算對。五題連對才算過關。」
 
 挑戰分三種題型輪流出（共 5 題，由 AI 依下方 AI-ONLY 規則出題）：
@@ -28,6 +30,8 @@ Rooty 把一疊「守衛交接單」拍在桌上：「每張單子上寫的暗�
 
 ## 驗收條件
 
+**English check:** Answer 5 consecutive wildcard/ACL questions accurately while showing calculation steps (such as `255.255.255.255 - mask` and bit-alignment zeroing) and citing the exact matching ACE sequence number or implicit deny.
+
 - 連續答對 5 題（每題要同時給出 wildcard 與範圍／ACE 數，只猜一半不算）。
 - 計算要寫出過程（例如 `255.255.255.255 − 255.255.252.0 = 0.0.3.255`），不是只報答案。
 - 判斷封包題要說明命中**第幾條 ACE**或是 **implicit deny**。
@@ -39,6 +43,8 @@ Rooty 把一疊「守衛交接單」拍在桌上：「每張單子上寫的暗�
 - **L3（骨架）**：用最少 ACE 時，先找起點開始最大的對齊區塊（大小是 2 的次方，起點是它的倍數），涵蓋後剩下的再重複。
 
 ## AI-ONLY
+
+<!-- AI-ONLY -->
 
 ### 題目產生規則
 
@@ -102,3 +108,5 @@ Rooty 把一疊「守衛交接單」拍在桌上：「每張單子上寫的暗�
 - 範例 6 沒歸零起點，直接說涵蓋 `10.10.5.0 – 10.10.8.255`。
 - 範例 8 想用一條 `10.1.4.0 0.0.7.255`：`10.1.4.0` 不是 8 的倍數，起點被歸零成 `10.1.0.0`，實際涵蓋 `10.1.0.0 – 10.1.7.255`，不是題目要的範圍。
 - 以為 ACL 會先比對「最精確」的規則。
+
+<!-- /AI-ONLY -->

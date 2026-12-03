@@ -8,6 +8,8 @@ topics: [extended-acl, acl-editing, acl-placement, access-class, tcp-udp-ports]
 
 ## 任務
 
+**English task:** Edit an existing Extended ACL (`100`) in-place using sequence numbers to add a TCP port 53 deny entry above `permit ip any any`, create and apply Extended ACL `101` closest to the source (`g0/1 in`) to filter specific host and HTTP/HTTPS flows, and restrict VTY remote logins using `access-class`.
+
 Hex 的小爬蟲開始亂敲 DNS 與網頁，Rooty 要你在 R1 上設下三道精準的攔截。這次守衛要站在**靠近來源**的位置。
 
 **網路政策**
@@ -53,6 +55,8 @@ R1# show ip interface g0/0 | include access list
 
 ## 驗收條件
 
+**English check:** Verify in-place editing of ACL 100 (`show access-lists` showing sequence 15 above 20 with preserved counters), `g0/1 in` placement (`show ip interface`), all 10 traffic filter tests, and VTY `access-class` enforcement.
+
 用 `show access-lists`、`show ip interface` 與測試驗證：
 
 | 測試 | 預期 |
@@ -79,6 +83,8 @@ R1# show ip interface g0/0 | include access list
 - **L3（骨架）**：補上 `15 deny tcp ... host 192.168.1.100 eq 53`；ACL 101 的順序是「擋 PC1 → 擋 SRV2 的 www → 擋 SRV2 的 443 → `permit ip any any`」；VTY：先建 standard named ACL 只放 PC1，再進 `line vty 0 4` 套 `access-class ... in`。
 
 ## AI-ONLY
+
+<!-- AI-ONLY -->
 
 ### 參考解答
 
@@ -146,3 +152,5 @@ Standard IP access list VTY_ONLY_PC1
 | 忘了 `permit ip any any` | 所有流量被擋，PC1 → SRV1 也不通 |
 
 PC3 Telnet 進 R1 時，被 `access-class` 擋掉會看到 `% Connection refused by remote host`。
+
+<!-- /AI-ONLY -->

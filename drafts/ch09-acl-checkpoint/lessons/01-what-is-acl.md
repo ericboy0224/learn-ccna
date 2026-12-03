@@ -27,8 +27,8 @@ xp: 10
 
 ### ACL 的用途
 
-- 本章重點：**封包過濾（packet filter）**。即使路由器有路由可以轉送，ACL 說 deny，封包就會被丟掉。（來源：`z023_eRUtSo`）
-- ACL 只是「用條件挑出一群封包」的工具，所以也會被別的功能借用：例如 NAT 用 ACL 指出「哪些來源 IP 要被轉換」、QoS 用 ACL 分類流量（第 10 章會看到，這時 ACL **不會**用 `ip access-group` 套到介面上，也不是用來丟封包）。（來源：`kILDNs4KjYE`、`4vurfhVjcMM` 的說明）
+- 本章重點：**封包過濾（packet filter）**。即使路由器有路由可以轉送，ACL 說 deny，封包就會被丟掉。
+- ACL 只是「用條件挑出一群封包」的工具，所以也會被別的功能借用：例如 NAT 用 ACL 指出「哪些來源 IP 要被轉換」、QoS 用 ACL 分類流量（第 10 章會看到，這時 ACL **不會**用 `ip access-group` 套到介面上，也不是用來丟封包）。
 - ACL 可以比對來源／目的 IP、來源／目的 Layer 4 port 等；CCNA 只需要這幾項。
 
 ### 四個必背的運作規則
@@ -40,8 +40,8 @@ xp: 10
 
 ### 方向怎麼想？
 
-- **inbound（in）：** 封包「進入」這個介面時檢查，還沒查路由表。
-- **outbound（out）：** 路由器已經決定要從這個介面送出去，**送出前**才檢查。
+- **inbound（in）：** 封包「進入」這個介面時檢查，還沒查路由表（注意：進入介面的封包即使目的是路由器本身，例如 OSPF 或 SSH，也會被 inbound ACL 檢查）。
+- **outbound（out）：** 路由器已經決定要從這個介面送出去，**送出前**才檢查；此外，一般介面 **outbound ACL 只過濾穿越（transit）流量，不會過濾路由器本機自己產生的封包**（例如路由器自己發出的 ping 或 Telnet/SSH）。
 - 只有「經過這個介面的方向」才會被檢查。把 ACL 掛在 out，進來的封包它完全不看。
 
 ### 順序陷阱：同樣兩條，換個位置結果完全不同
@@ -114,24 +114,45 @@ permit any
 
 ## Check-in
 
-**Q1.** ACL 在 global config 建好後，什麼都沒做就會開始過濾封包嗎？
+**Q1.** Once an ACL is created in global configuration mode, does it immediately begin filtering traffic passing through the router?
+- A. Yes, it filters all interfaces inbound by default
+- B. Yes, it filters all interfaces outbound by default
+- C. No, it does not take effect until applied to an interface and direction with `ip access-group` (or to VTY lines with `access-class`)
+- D. No, it only activates after running `reload`
 
-**Q2.** 一個 ACL 有兩條：1) `deny 10.1.1.0 0.0.0.255`、2) `permit 10.1.0.0 0.0.255.255`。來源 10.1.1.9 與來源 10.1.2.9 的封包各會怎樣？
+**Q2.** An ACL contains two ACEs in order:
+`10 deny 10.1.1.0 0.0.0.255`
+`20 permit 10.1.0.0 0.0.255.255`
+What happens to packets sourced from `10.1.1.9` and `10.1.2.9`, respectively?
+- A. Both are permitted
+- B. Both are denied
+- C. `10.1.1.9` is denied (matches line 10); `10.1.2.9` is permitted (matches line 20)
+- D. `10.1.1.9` is permitted (matches line 20); `10.1.2.9` is denied (implicit deny)
 
-**Q3.** An ACL contains only `deny 10.1.1.0 0.0.0.255`, applied outbound on an interface. What happens to a packet from 172.16.0.1?
+**Q3.** An ACL contains only one entry: `deny 10.1.1.0 0.0.0.255`, and it is applied outbound on an interface. What happens to a packet sourced from `172.16.0.1`?
+- A. Permitted, because it does not match the deny line
+- B. Dropped, because it hits the implicit `deny any` at the end of the ACL
+- C. Forwarded to the default gateway without filtering
+- D. Matched against the next ACL on the same interface
 
 <!-- AI-ONLY -->
-Q1：不會。ACL 必須用 `ip access-group <ACL> in|out` 套到介面方向才生效。
+**Q1 答案：C。**
+中文大意：在 global config 建好 ACL 後，會立刻開始過濾穿越路由器的封包嗎？
+解析：不會。ACL 必須以 `ip access-group <ACL> {in|out}` 套到介面方向（或用 `access-class` 套到 VTY 線路）才會生效。
 
-Q2：10.1.1.9 → 對到第 1 條 deny，被丟掉（第 2 條不看）。10.1.2.9 → 沒對到第 1 條（第三個 octet 不是 1），對到第 2 條 permit，放行。
+**Q2 答案：C。**
+中文大意：ACL 依序為 `10 deny 10.1.1.0 0.0.0.255` 與 `20 permit 10.1.0.0 0.0.255.255`，來源 `10.1.1.9` 與 `10.1.2.9` 的封包各會如何處理？
+解析：ACL 由上而下比對、中了就停（first match）：`10.1.1.9` 命中第 10 行直接 **deny**；`10.1.2.9` 不符合第 10 行，往下命中第 20 行 **permit**。
 
-Q3：被丟掉。它沒對到任何條目，被 implicit deny 擋下。這個 ACL 缺少 `permit any`，會讓該介面除了「被 deny 的網段以外」的所有流量全死。
+**Q3 答案：B。**
+中文大意：一份只有單條 `deny 10.1.1.0 0.0.0.255` 的 ACL 套在介面 out 方向，來源 `172.16.0.1` 的封包會怎樣？
+解析：會被**丟掉**！每份 ACL 結尾都有看不見的 **implicit `deny any`**；若沒在最後加上 `permit any`，所有不符合前面條件的流量都會被擋掉。
 
-玩家若答 Q3「放行」：請他想想最後那條看不見的 deny any。
+**答錯引導：** Q3 若答 A（放行），請玩家回想 ACL 結尾那條看不見的最後一行規則是什麼。
 <!-- /AI-ONLY -->
 
 ## 來源
 
-- 逐字稿：`z023_eRUtSo`（用途、top-down、implicit deny、方向、一介面一方向一 ACL）；`kILDNs4KjYE`（NAT 用 ACL 識別來源）、`4vurfhVjcMM`（QoS 可用 ACL 分類）。
-- Cisco：Configuring IP Access Lists — https://www.cisco.com/c/en/us/support/docs/security/ios-firewall/23602-confaccesslists.html （"Every ACL has an implicit deny at the end…"）
-- Cisco：Creating an IP Access List and Applying It to an Interface — https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/sec_data_acl/configuration/xe-16/sec-data-acl-xe-16-book/sec-create-ip-apply.html
+- Cisco Support — Configuring IP Access Lists（implicit deny、top-down processing、router-generated traffic）：https://www.cisco.com/c/en/us/support/docs/security/ios-firewall/23602-confaccesslists.html
+- Cisco IOS XE Security Configuration Guide — Creating an IP Access List and Applying It to an Interface：https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/sec_data_acl/configuration/xe-16/sec-data-acl-xe-16-book/sec-create-ip-apply.html
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 5.6）：https://learningnetwork.cisco.com/s/ccna-exam-topics

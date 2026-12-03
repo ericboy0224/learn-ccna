@@ -8,6 +8,8 @@ topics: [standard-acl, named-acl, numbered-acl, acl-placement, ospf]
 
 ## 任務
 
+**English task:** Configure OSPF between R1 and R2, then deploy numbered Standard ACLs on R1 and named Standard ACLs on R2—placed closest to the destination—to enforce three inter-subnet traffic policies without blocking permitted hosts.
+
 Rooty：「城裡有兩條住宅街、兩個伺服器區。我給你四條規則，**你自己決定**每個守衛站在哪台路由器的哪個介面、哪個方向。不准直接問我答案。」
 
 先讓兩台路由器彼此通（OSPF），再依政策放守衛。要同時練到 **numbered** 與 **named** 兩種 Standard ACL：R1 用 numbered，R2 用 named。
@@ -42,6 +44,8 @@ PC4 172.16.2.2 ┘                                                     └ SRV2 
 
 ## 驗收條件
 
+**English check:** Confirm OSPF `FULL` adjacency (`show ip ospf neighbor`, `show ip route`), verify outbound Standard ACL placement (`show ip interface`), verify hit counters (`show access-lists`), and pass all 8 end-to-end ping tests.
+
 1. **OSPF 通了**：兩台路由器 `show ip ospf neighbor` 看到對方為 `FULL`；`show ip route` 兩邊都學到對方的 LAN 路由（標 `O`）。
 2. **R2 有兩份 named Standard ACL**，分別套在 `g0/0 out` 與 `g0/1 out`。
 3. **R1 有兩份 numbered Standard ACL**（編號在 1–99），分別套在 `g0/0 out` 與 `g0/1 out`。
@@ -67,6 +71,8 @@ PC4 172.16.2.2 ┘                                                     └ SRV2 
 - **L3（骨架）**：R2 g0/0 的 ACL：先放行兩台主機，結尾可再明寫 `deny any`；R2 g0/1 的 ACL：`deny 172.16.2.0 0.0.0.255` 然後別忘了 `permit any`。R1：ACL 1 擋 `172.16.1.0/24`，套 `g0/1 out`；ACL 2 擋 `172.16.2.0/24`，套 `g0/0 out`。
 
 ## AI-ONLY
+
+<!-- AI-ONLY -->
 
 ### 參考完整設定
 
@@ -153,3 +159,5 @@ PC1/PC2 ↔ PC3/PC4 全部不通。副作用：`SRV2 → SRV1` 也被擋（R2 g0
 | 子網寫成 `172.16.2.0 255.255.255.0` | 不報錯，但 wildcard 錯誤，`show access-lists` 顯示 `wildcard bits 255.255.255.0`，比對結果不符 |
 
 過關後給 +30 XP；用到 L3 才過則減半並記錄 `weak_topics: standard-acl-placement`。
+
+<!-- /AI-ONLY -->
