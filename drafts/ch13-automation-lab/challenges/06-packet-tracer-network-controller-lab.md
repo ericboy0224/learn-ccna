@@ -211,4 +211,5 @@ PT Network Controller `GET /api/v1/network-device` JSON 簡化示意（確切欄
 ## 來源
 
 - Cisco Packet Tracer 8.x Network Controller（設備探索與北向 REST API `/api/v1/ticket`、`/api/v1/network-device`、`X-Auth-Token`）— 經 WebSearch 查詢 Cisco Learning Network 與 NetAcad Packet Tracer 8.x 教學活動摘要（https://www.cisco.com/ ；確切畫面按鈕與 JSON 欄位名稱依 PT 版本而異，本 lab 未在實機 PT 環境逐一執行）。
+- PT 說明頁（Configuring Network Controllers；Northbound API 的 Tickets API `POST /api/v1/ticket`）— https://tutorials.ptnetacad.net/help/default/config_NetworkControllers.htm （經 WebSearch 摘要確認，原頁未能開啟）
 - IP 規劃（`192.168.13.0/24` 與 `10.13.0.1/32`）已用 `python3 -I` `ipaddress` 模組驗算。
