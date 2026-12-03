@@ -175,7 +175,7 @@ Neighbor ID     Pri   State           Dead Time   Address         Interface
 
 **Q2 答案：C。**
 中文大意：R3 與 R4 顯示 `FULL` 鄰接，但路由表卻學不到對方的路由，經典根因為何？
-解析：**OSPF network type 不一致**（一端 `BROADCAST`、一端 `POINT_TO_POINT`，因兩者 Hello/Dead 皆為 10/40 所以會進 `FULL`，但 SPF 計算對 Type 2 LSA 的認知衝突導致學不到路由）。
+解析：**OSPF network type 不一致**（一端 `BROADCAST`、一端 `POINT_TO_POINT`，因兩者 Hello/Dead 皆為 10/40 所以會進 `FULL`，但 SPF 在該鏈路上算不出完整連線，典型結果是路由裝不進路由表；OSPF 封包不帶 network type，所以類型不一致不會阻止 FULL）。
 
 **Q3 答案：B。**
 中文大意：鄰居一直卡在 `EXSTART` 狀態，最優先應檢查兩端什麼參數？

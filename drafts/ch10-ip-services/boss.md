@@ -159,7 +159,7 @@ line vty 0 15
 - **通關劇情（引導進入第 11 章）**：
   就在大廳綠燈亮起的那一刻，Syslog 螢幕突然跳出一行紅字：
   ```
-  *Dec 03 17:14:22.008: %SEC_LOGIN-4-LOGIN_FAILED: Login failed [user: root] [Source: 203.0.113.77]
+  *Dec  4 17:14:22.008: %SEC_LOGIN-4-LOGIN_FAILED: Login failed [user: root] [Source: 203.0.113.77] [localport: 22] [Reason: Login Authentication Failed]
   ```
   同一時間，SNMP 警報響起——有個代號 **Hex** 的身影正在掃描封包城的交換器埠口。Rooty 臉色一沉：「IP 服務上線了，但真正的麻煩才剛敲門。準備進下一章——**駭客防禦戰**。」
 <!-- /AI-ONLY -->

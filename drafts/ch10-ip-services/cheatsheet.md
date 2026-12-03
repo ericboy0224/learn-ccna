@@ -97,3 +97,27 @@ line vty 0 15
 - **壅塞避免與速率控制**：
   - **Tail Drop** → 引發 **TCP Global Synchronization** → 用 **RED / WRED**（WRED 依 DSCP/AF drop precedence 提早丟棄）緩解。
   - **Policing**（入/出皆可，超速直接 **drop** 或重標）vs **Shaping**（僅出方向，超速 **buffer/delay** 平滑送出）。
+
+## 6. 易混淆比較
+
+| 容易搞混 | 差在哪 |
+|---|---|
+| `ntp server` / `ntp master` / `ntp peer` | client 模式／自己當時間來源（預設 stratum 8）／同層互相對時；沒有 `ntp client` |
+| `ip dns server` / `ip name-server` / `ip host` | 回答別人／我去問誰／手寫記錄 |
+| Trap / Inform | 都是 Agent -> NMS（UDP 162）；Trap 不確認，Inform 要 Response |
+| FTP / FTPS / SFTP | TCP 21+20（或 passive 高埠）／FTP 加 TLS／跑在 SSH 上的另一個協定 |
+| `access-class` / `ip access-group` | 套在 VTY 線路／套在介面 |
+| Inside local / Inside global | 翻譯前（真實位址）／翻譯後（外界看到） |
+| Static NAT / Dynamic NAT / PAT | 1:1 永久雙向／1:1 暫時，pool 用光就丟包／多對一，靠 port 區分（`overload`） |
+| Policing / Shaping | 超速就丟（入出皆可）／超速先緩衝（只做出方向） |
+| RED/WRED / CBWFQ/LLQ | 丟棄機制／排隊排程機制 |
+| CoS / DSCP | L2 802.1Q 內 3 bit（trunk 才有）／L3 IP 標頭 6 bit（可跨路由器） |
+
+## 7. 考前 10 秒檢查
+
+1. NAT：inside／outside 介面都設了嗎？ACL 用 wildcard 嗎？`show ip nat translations` 欄位是 global 在前、local 在後。
+2. DHCP relay：`ip helper-address` 在**面向 client** 的介面、填 server IP。
+3. SSH：hostname -> domain-name -> RSA key -> `login local` + `transport input ssh`；L2 交換器要 SVI + `ip default-gateway`。
+4. NTP 認證缺一不可：`ntp authenticate`、`authentication-key`、`trusted-key`、`ntp server ... key`。
+5. Syslog level 是「該級與更嚴重」：`logging buffered 4` = 0–4；`logging trap` 預設 6。
+6. 語音門檻 1-30-150；DSCP：EF = 46、AFxy = 8x + 2y、CSn = 8n；標 EF 不等於有優先權，還要 LLQ。

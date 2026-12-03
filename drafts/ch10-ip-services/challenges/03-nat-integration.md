@@ -111,9 +111,9 @@ R1(config)# ip nat inside source list 30 interface GigabitEthernet0/0 overload
 
 **事故（pool 用光）的兩種合格修法：**
 
-- **修法 A（簡單）**：`ip nat inside source list 20 pool EXEC-POOL overload`（把經理也改成 PAT；新指令會取代舊的同 ACL 綁定）。
+- **修法 A（簡單）**：`ip nat inside source list 20 pool EXEC-POOL overload`（把經理也改成 PAT；若經理 PC 仍有使用中的翻譯，IOS 會提示 `Dynamic mapping in use`，要先 `clear ip nat translation *` 再改）。
 - **修法 B（擴充 pool）**：先 `no ip nat inside source list 20 pool EXEC-POOL`，`clear ip nat translation *`，`no ip nat pool EXEC-POOL`，再 `ip nat pool EXEC-POOL 203.0.113.4 203.0.113.9 prefix-length 28`，最後重新綁定。新 pool **不可**包含 `.2`（R1）、`.3`（static）、`.1`（ISP）、`.0`、`.15`。
-- 在 pool 仍被綁定、仍有對應時直接重新定義 pool，真實 IOS 會拒絕（提示 pool 正在使用，需先移除綁定）。AI 照此回應即可，不要編造精確字串，簡短寫「% Pool EXEC-POOL in use, cannot redefine」之類（見 notes：此字串非 100% 確定）。
+- 在 pool 仍被綁定、仍有對應時直接重新定義 pool，真實 IOS 會拒絕（提示 pool 正在使用，需先移除綁定）。AI 照此回應即可，不要編造精確字串，簡短回「pool 正在使用，不能重新定義」之類的訊息（精確字串依 IOS 版本，未驗證）。
 
 ### 各階段輸出（AI 呈現用）
 
@@ -186,7 +186,7 @@ Standard IP access list 30
 | ACL 用 subnet mask：`access-list 20 permit 192.168.20.0 255.255.255.0` | IOS 接受（當成 wildcard），但 wildcard `255.255.255.0`（前 24 bit 全為 1、後 8 bit 全為 0）代表**忽略前三個位元組、只強制最後一個位元組必須為 `.0`**，因此像 `.21`/`.22`/`.23` 等主機位址完全無法比對到。ACL 命中 0 次、經理不通；`show access-lists` 顯示 `wildcard bits 255.255.255.0 (0 matches)` |
 | ACL 打錯網段（如 `192.168.3.0 0.0.0.255`） | `show access-lists 30` 命中 0 次，員工不通，translations 沒有條目 |
 | 員工 PAT 漏了 `overload` | IOS 接受，視為一對一動態翻譯，只有 `203.0.113.2` 一個位址：STF-PC1 通、STF-PC2 逾時（`misses` 增加） |
-| pool 起訖不在同一個 `prefix-length` 子網內 | 指令被拒絕，錯誤訊息類似 `% Start and end addresses on different subnets`（精確字串見 notes） |
+| pool 起訖不在同一個 `prefix-length` 子網內 | 指令被拒絕，錯誤訊息類似 `% Start and end addresses on different subnets`（精確字串依 IOS 版本，未驗證） |
 | pool 包含 `203.0.113.2` 或 `.3` | IOS 不會替玩家檢查，但會與 R1 自己的 IP、static 對應衝突；AI 請讓經理 PC 偶發失敗，並在 Rooty 的 L2 提示指出「pool 與已被占用的位址重疊」 |
 | 只打 `ip nat inside source list 20`（沒寫 pool/interface） | `% Incomplete command.` |
 | 把 ACL 套到介面（`ip access-group 20 in`） | 不報錯，但 Rooty 要問：「你是要過濾，還是要點名？」（標準 ACL 套在入口，其他來源 IP 被擋，會造成別的主機不通；按真實 ACL 行為模擬：未列在 permit 的來源被 implicit deny） |

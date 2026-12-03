@@ -181,6 +181,7 @@ Dynamic mappings:
 
 ## 來源
 
+- Cisco Tech Note 13779 — NAT configuration change messages（`Dynamic mapping in use`）：https://www.cisco.com/c/en/us/support/docs/ip/network-address-translation-nat/13779-clear-nat-comments.html
 - RFC 3022 — Traditional IP Network Address Translator (NAPT / PAT)：https://datatracker.ietf.org/doc/html/rfc3022
 - Cisco IOS IP Addressing Services Configuration Guide — Configuring NAT for IP Address Conservation (PAT / Overload)：https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/ipaddr_nat/configuration/15-mt/nat-15-mt-book/iadnat-addr-consv.html
 - Cisco CCNA 200-301 v1.1 Exam Topics（Exam 4.1）：https://learningnetwork.cisco.com/s/ccna-exam-topics

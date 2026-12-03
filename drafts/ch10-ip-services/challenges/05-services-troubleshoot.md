@@ -60,7 +60,7 @@ topics: [dhcp-relay, dhcp-pool, dns, ntp-auth, nat-direction, troubleshooting]
 
 全部用指令證明：
 
-1. PC-B 執行 `ipconfig /renew` 取得 **192.168.20.11**，且 `ipconfig /all` 顯示 gateway 192.168.20.1、DNS 192.168.10.1（或 10.0.12.1，見 AI-ONLY）。
+1. PC-B 執行 `ipconfig /renew` 取得 **192.168.20.11**，且 `ipconfig /all` 顯示 gateway 192.168.20.1、DNS 192.168.10.1。
 2. R1 `show ip dhcp binding` 同時有 PC-A（192.168.10.11）與 PC-B（192.168.20.11）。
 3. R2 `ping SRV1` 先顯示 `Translating "SRV1"...domain server (10.0.12.1) [OK]` 再成功。
 4. R2 `show ntp status` 為 `Clock is synchronized, stratum 6, reference is 10.0.12.1`。
@@ -335,7 +335,7 @@ R1(config-if-range)# ip nat inside
 通關後 R1 `show logging` 多出一行不屬於任何人設定的訊息（伏筆）：
 
 ```
-*Nov 28 02:13:07.402: %SYS-5-CONFIG_I: Configured from vty0 by unknown on vty0 (203.0.113.77)
+*Nov 28 02:13:07.402: %SYS-5-CONFIG_I: Configured from console by unknown on vty0 (203.0.113.77)
 ```
 
 Rooty 盯著那個來源位址：「……我們沒有 203.0.113.77。先別動，晚點處理。」（第 11 章 Hex 的伏筆；玩家追問時只回答：「還不是時候。」）

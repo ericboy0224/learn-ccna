@@ -11,7 +11,7 @@ xp: 25
 
 ---
 
-### Q1.
+### Q1 [longest-prefix] [難度 2]
 A router's routing table contains the following four entries:
 - `O 10.20.0.0/16 [110/20] via 172.16.0.1`
 - `D 10.20.4.0/22 [90/28672] via 172.16.0.2`
@@ -32,7 +32,7 @@ Which next hop will the router use to forward a packet destined to `10.20.5.100`
 
 ---
 
-### Q2.
+### Q2 [admin-distance] [難度 1]
 A router learns the exact same prefix `192.168.50.0/24` simultaneously from internal EIGRP, OSPFv2, RIPv2, and a floating static route configured with Administrative Distance `115`. Which route is installed in the routing table?
 - A. Floating static (AD 115)
 - B. OSPFv2 (AD 110)
@@ -47,7 +47,7 @@ A router learns the exact same prefix `192.168.50.0/24` simultaneously from inte
 
 ---
 
-### Q3.
+### Q3 [rip] [難度 2]
 Which two statements accurately describe RIPv2? (Choose two.)
 - A. It is a classless distance vector protocol that multicasts updates to `224.0.0.9` over UDP port 520
 - B. It calculates its metric using interface bandwidth and cumulative delay
@@ -62,7 +62,7 @@ Which two statements accurately describe RIPv2? (Choose two.)
 
 ---
 
-### Q4.
+### Q4 [eigrp-variance] [難度 3]
 In EIGRP, the Successor route to `192.168.4.0/24` has a Feasible Distance (FD) of `28672`. Consider two alternate paths in the EIGRP topology table:
 - Path 2 via R3: `FD = 30976`, `RD = 28416`
 - Path 3 via R5: `FD = 35000`, `RD = 29000`
@@ -81,7 +81,7 @@ If the administrator configures `variance 2`, which paths are installed in the I
 
 ---
 
-### Q5.
+### Q5 [eigrp-vs-ospf] [難度 2]
 Which two statements accurately compare EIGRP and OSPFv2? (Choose two.)
 - A. Both protocols require matching process/AS numbers between directly connected neighbors
 - B. EIGRP requires matching AS numbers between neighbors, whereas the OSPF Process ID is locally significant and does not need to match
@@ -96,7 +96,7 @@ Which two statements accurately compare EIGRP and OSPFv2? (Choose two.)
 
 ---
 
-### Q6.
+### Q6 [router-id] [難度 2]
 Router R1 has NO manually configured OSPF `router-id`. Its active interfaces are:
 - `GigabitEthernet0/0`: `203.0.113.1/30` (up/up)
 - `GigabitEthernet0/1`: `192.168.10.1/24` (up/up)
@@ -117,7 +117,7 @@ Which IP address does OSPF select as R1's Router ID?
 
 ---
 
-### Q7.
+### Q7 [ospf-cost] [難度 2]
 An engineer configures `auto-cost reference-bandwidth 100000` (100 Gbps) on every router in an OSPF network. What is the OSPF metric on R1 to reach R2's `Loopback0` (`2.2.2.2/32`) across a single `GigabitEthernet` (`1 Gbps`) link between R1 and R2?
 - A. `2`
 - B. `100`
@@ -132,7 +132,7 @@ An engineer configures `auto-cost reference-bandwidth 100000` (100 Gbps) on ever
 
 ---
 
-### Q8.
+### Q8 [ospf-states] [難度 1]
 What is the correct order of the seven standard OSPF neighbor states on an Ethernet broadcast segment?
 - A. `Down → 2-Way → Init → ExStart → Exchange → Loading → Full`
 - B. `Down → Init → 2-Way → ExStart → Exchange → Loading → Full`
@@ -147,7 +147,7 @@ What is the correct order of the seven standard OSPF neighbor states on an Ether
 
 ---
 
-### Q9.
+### Q9 [ospf-packets] [難度 1]
 Which OSPF packet type is sent during the `Loading` state to carry the complete Link State Advertisements (LSAs) requested by a neighbor?
 - A. Type 1 — Hello
 - B. Type 2 — DBD
@@ -162,7 +162,7 @@ Which OSPF packet type is sent during the `Loading` state to carry the complete 
 
 ---
 
-### Q10.
+### Q10 [dr-bdr] [難度 2]
 Four routers share an Ethernet broadcast segment in OSPF Area 0 and boot simultaneously:
 - R1: `priority 10`, `RID 1.1.1.1`
 - R2: `priority 0`, `RID 9.9.9.9`
@@ -183,7 +183,7 @@ Which routers become DR and BDR, respectively?
 
 ---
 
-### Q11.
+### Q11 [cli-neighbor-table] [難度 3]
 Refer to the following `show ip ospf neighbor` output on Router R3 (a DROther on a 5-router Ethernet broadcast subnet):
 ```
 Neighbor ID     Pri   State           Dead Time   Address         Interface
@@ -206,8 +206,13 @@ Which two statements about this output are true? (Choose two.)
 
 ---
 
-### Q12.
-Two OSPF routers are directly connected over Ethernet. `show ip ospf neighbor` shows the adjacency repeatedly stuck in `EXSTART`, and `show ip ospf interface` confirms matching Area 0, subnet, and Hello/Dead timers (10/40). What is the most likely cause?
+### Q12 [troubleshoot-exstart] [難度 2]
+Two OSPF routers are directly connected over Ethernet. Refer to the output below. `show ip ospf interface` on both routers confirms matching Area 0, the same subnet, and Hello/Dead timers of 10/40. What is the most likely cause?
+```
+R1# show ip ospf neighbor
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+2.2.2.2           1   EXSTART/DR      00:00:36    192.168.1.2     GigabitEthernet0/0
+```
 - A. Different OSPF Process IDs
 - B. Different IP MTU sizes configured on the two interfaces
 - C. `passive-interface` configured on one side
@@ -221,22 +226,28 @@ Two OSPF routers are directly connected over Ethernet. `show ip ospf neighbor` s
 
 ---
 
-### Q13.
-Router R3 (`GigabitEthernet0/1`, default `BROADCAST`) and Router R4 (`GigabitEthernet0/0`, manually configured with `ip ospf network point-to-point`) are directly connected in Area 0. What symptom occurs?
+### Q13 [network-type] [難度 3]
+Router R3 and Router R4 are directly connected in Area 0 and use default Hello/Dead timers. Refer to the output below. What symptom is most likely to occur?
+```
+R3# show ip ospf interface GigabitEthernet0/1 | include Network Type
+  Process ID 1, Router ID 3.3.3.3, Network Type BROADCAST, Cost: 1
+R4# show ip ospf interface GigabitEthernet0/0 | include Network Type
+  Process ID 1, Router ID 4.4.4.4, Network Type POINT_TO_POINT, Cost: 1
+```
 - A. They never form a neighbor relationship because their Hello timers differ
-- B. They reach `FULL` adjacency (since both use 10/40 timers), but OSPF routes across this link are missing from the routing table
+- B. They typically reach `FULL` adjacency (since both use 10/40 timers), but OSPF routes across this link are missing from the routing table
 - C. Both routers automatically switch to `point-to-point`
 - D. OSPF crashes with a duplicate Router ID error
 
 <!-- AI-ONLY -->
 **答案：B。**
 中文大意：R3 介面為預設 `BROADCAST`、對端 R4 改為 `POINT_TO_POINT`，會出現什麼現象？
-解析：Broadcast 與 Point-to-Point 預設都是 **Hello 10s / Dead 40s**，所以兩邊會建立到 **`FULL`**，但因一方預期 Type 2 Network LSA 而另一方未產生，導致 SPF 算不出路由（`FULL` 卻學不到路由）！
+解析：Broadcast 與 Point-to-Point 預設都是 **Hello 10s / Dead 40s**，所以兩邊會建立到 **`FULL`**，但 OSPF 封包並不攜帶 network type，一端以 Broadcast（有 DR/Type 2 LSA）、另一端以點對點看待同一條鏈路，SPF 在該鏈路上算不出完整連線，典型結果是路由裝不進路由表（`FULL` 卻學不到路由）。
 <!-- /AI-ONLY -->
 
 ---
 
-### Q14.
+### Q14 [lsa-types] [難度 2]
 Which OSPF LSA types are originated by **every OSPF router**, by the **DR of a multi-access segment**, and by an **ASBR**, respectively?
 - A. Type 1 (Router), Type 2 (Network), Type 5 (AS External)
 - B. Type 1 (Router), Type 3 (Summary), Type 5 (AS External)
@@ -251,7 +262,7 @@ Which OSPF LSA types are originated by **every OSPF router**, by the **DR of a m
 
 ---
 
-### Q15.
+### Q15 [default-originate] [難度 2]
 An engineer configures `default-information originate` under `router ospf 1` on border router R1, yet internal OSPF routers never receive an `O*E2 0.0.0.0/0` default route. What is the most likely reason?
 - A. R1 must be an ABR connecting Area 0 and Area 1
 - B. R1 does not currently have a default route (`0.0.0.0/0`) in its own routing table (and the `always` keyword was not used)

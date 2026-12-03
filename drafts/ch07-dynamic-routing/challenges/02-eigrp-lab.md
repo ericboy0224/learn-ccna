@@ -127,7 +127,7 @@ R1 去 4.4.4.4 的 metric 為 156416（經公式驗算：min bw 100 Mbps、延�
 | 注入 | 症狀 | 修法 |
 |---|---|---|
 | R3 用 `router eigrp 200` | R1 的 `show ip eigrp neighbors` 看不到 R3；R3 看不到任何鄰居 | AS 改成 100 |
-| `network 10.0.12.0 0.0.0.255`（寫成遮罩 /24 的 wildcard 反了）如寫成 `255.255.255.0` | IOS 會拒絕或誤判，介面不會被正確啟用 | 用 wildcard `0.0.0.3` |
+| 把 subnet mask 當 wildcard 寫，例如 `network 10.0.12.0 255.255.255.252` | wildcard 的 0/1 意義與 subnet mask 相反，比對範圍會完全不同；是否被 IOS 接受依版本而異（以官方文件為準），無論如何 `show ip protocols` 的 Routing for Networks 與實際啟用的介面會不符 | 改用 wildcard `0.0.0.3` |
 | 沒關 auto-summary（舊版 IOS 預設開） | `show ip protocols` 顯示 `Automatic network summarization is in effect`，172.16.x 之類的子網會被 classful 化 | `no auto-summary` |
 | 忘了 passive-interface Lo0 | 功能不受影響，但 `show ip protocols` 沒列 passive；路由器白送封包 | 補上 |
 | 設 `variance 2` 但沒有 FS 條件的路由（例如把 R3 路徑的 RD 改得大於 28672） | 該路由不會進路由表，variance 再大也一樣 | 說明 feasibility condition |

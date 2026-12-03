@@ -39,6 +39,16 @@ Rooty 把三台 Cisco 2911 核心路由器、一台 2960 交換器與一台 ISP 
 | **ISP** | `2911` | `G0/0` / `Lo0` | `203.0.113.2 /30` / `8.8.8.8 /32` | 設回程靜態路由指向 `203.0.113.1`（涵蓋 `192.168.10.0/24`、`192.168.30.0/24`、`10.0.123.0/29`） |
 | **PC1 / PC3** | `PC-PT` | `Fa0` | `192.168.10.10 /24` / `192.168.30.10 /24` | GW 分別為 `192.168.10.1` / `192.168.30.1` |
 
+線材（Packet Tracer 的 Connections 裡選對的種類）：
+
+| 連線 | 線材 | 原因 |
+|---|---|---|
+| R1 G0/0、R2 G0/0、R3 G0/0 ↔ SW-CORE（Fa0/1、Fa0/2、Fa0/3） | Copper Straight-Through | 路由器與交換器是不同類設備 |
+| PC1 Fa0 ↔ R1 G0/1；PC3 Fa0 ↔ R3 G0/1 | Copper Cross-Over | PC 與路由器介面是同類設備（若 PT 版本會自動協商，直通線也可能通，仍請照規範選） |
+| R2 G0/1 ↔ ISP G0/0 | Copper Cross-Over | 路由器與路由器是同類設備 |
+
+> **Packet Tracer 版本提醒**：以下指令依 Cisco IOS 15.x 語法與 NetAcad 教材整理，**尚未在每個 PT 版本逐一實測**。已知 `show ip ospf interface brief` 在部分舊版 PT（如 7.x）會回 `% Invalid input`，8.2 之後的實驗教材有使用。若你的版本不支援，改用 `show ip ospf interface GigabitEthernet0/0` 看 `Cost:` 欄位；其他指令不確定時，用 `?` 查看。
+
 ## 實作步驟
 
 1. **設定所有介面 IP、Loopback 與基礎路由**
@@ -65,7 +75,7 @@ Rooty 把三台 Cisco 2911 核心路由器、一台 2960 交換器與一台 ISP 
 請在 Packet Tracer 跑完並回報以下 6 項驗證輸出：
 
 1. **DR/BDR 選舉**：R3 `show ip ospf neighbor` 顯示 `1.1.1.1` 為 `FULL/DR`（Pri 200）、`2.2.2.2` 為 `FULL/BDR`（Pri 100）；R1 與 R2 看到 `3.3.3.3` 為 `FULL/DROTHER`（Pri 0）。
-2. **參考頻寬與 Cost**：R1 `show ip ospf interface brief` 顯示 `Gi0/0` 與 `Gi0/1` 的 Cost 為 **`10`**、`Lo0` 的 Cost 為 **`1`**；R1 `show ip route ospf` 顯示到 `192.168.30.0/24` 的 metric 為 **`20`**（R1 `G0/0` 10 + R3 `G0/1` 10），到 `3.3.3.3/32` 為 **`11`**（10 + 1）。
+2. **參考頻寬與 Cost**：R1 `show ip ospf interface brief`（舊版 PT 不支援時改 `show ip ospf interface GigabitEthernet0/0` 等逐一查看）顯示 `Gi0/0` 與 `Gi0/1` 的 Cost 為 **`10`**、`Lo0` 的 Cost 為 **`1`**；R1 `show ip route ospf` 顯示到 `192.168.30.0/24` 的 metric 為 **`20`**（R1 `G0/0` 10 + R3 `G0/1` 10），到 `3.3.3.3/32` 為 **`11`**（10 + 1）。
 3. **Passive Interface**：R1、R3 的 `show ip protocols` 在 `Passive Interface(s)` 列出 `GigabitEthernet0/1` 與 `Loopback0`。
 4. **ASBR 與預設路由**：R2 `show ip protocols` 顯示 `It is an autonomous system boundary router`；R1 與 R3 `show ip route ospf` 出現 `O*E2 0.0.0.0/0 [110/1] via 10.0.123.2`。
 5. **LSDB 驗證**：任一台 `show ip ospf database` 顯示 **3 筆 Router LSA (Type 1)**、**1 筆 Net LSA (Type 2, DR `1.1.1.1`)**、**1 筆 Type-5 AS External (`0.0.0.0`, ASBR `2.2.2.2`)**。
@@ -89,6 +99,107 @@ Rooty 把三台 Cisco 2911 核心路由器、一台 2960 交換器與一台 ISP 
 
 <!-- AI-ONLY -->
 
+### 完整參考設定
+
+```
+! ---- R1 ----
+interface Loopback0
+ ip address 1.1.1.1 255.255.255.255
+interface GigabitEthernet0/0
+ ip address 10.0.123.1 255.255.255.248
+ ip ospf priority 200
+ no shutdown
+interface GigabitEthernet0/1
+ ip address 192.168.10.1 255.255.255.0
+ no shutdown
+router ospf 1
+ router-id 1.1.1.1
+ auto-cost reference-bandwidth 10000
+ network 10.0.123.0 0.0.0.7 area 0
+ network 192.168.10.0 0.0.0.255 area 0
+ network 1.1.1.1 0.0.0.0 area 0
+ passive-interface GigabitEthernet0/1
+ passive-interface Loopback0
+
+! ---- R2 ----
+interface Loopback0
+ ip address 2.2.2.2 255.255.255.255
+interface GigabitEthernet0/0
+ ip address 10.0.123.2 255.255.255.248
+ ip ospf priority 100
+ no shutdown
+interface GigabitEthernet0/1
+ ip address 203.0.113.1 255.255.255.252
+ no shutdown
+ip route 0.0.0.0 0.0.0.0 203.0.113.2
+router ospf 2
+ router-id 2.2.2.2
+ auto-cost reference-bandwidth 10000
+ network 10.0.123.0 0.0.0.7 area 0
+ network 2.2.2.2 0.0.0.0 area 0
+ passive-interface Loopback0
+ default-information originate
+
+! ---- R3 ----
+interface Loopback0
+ ip address 3.3.3.3 255.255.255.255
+interface GigabitEthernet0/0
+ ip address 10.0.123.3 255.255.255.248
+ ip ospf priority 0
+ no shutdown
+interface GigabitEthernet0/1
+ ip address 192.168.30.1 255.255.255.0
+ no shutdown
+router ospf 3
+ router-id 3.3.3.3
+ auto-cost reference-bandwidth 10000
+ network 10.0.123.0 0.0.0.7 area 0
+ network 192.168.30.0 0.0.0.255 area 0
+ network 3.3.3.3 0.0.0.0 area 0
+ passive-interface GigabitEthernet0/1
+ passive-interface Loopback0
+
+! ---- ISP ----
+interface GigabitEthernet0/0
+ ip address 203.0.113.2 255.255.255.252
+ no shutdown
+interface Loopback0
+ ip address 8.8.8.8 255.255.255.255
+ip route 192.168.10.0 255.255.255.0 203.0.113.1
+ip route 192.168.30.0 255.255.255.0 203.0.113.1
+```
+
+（`router-id` 不是必要；沒下時 Loopback0 的最高 IP 本來就會被選為 RID。R2 的 `G0/1`／ISP 網段刻意不加入 OSPF。）
+
+### 預期輸出（關鍵行）
+
+```
+R3# show ip ospf neighbor
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+1.1.1.1         200   FULL/DR         00:00:3x    10.0.123.1      GigabitEthernet0/0
+2.2.2.2         100   FULL/BDR        00:00:3x    10.0.123.2      GigabitEthernet0/0
+
+R1# show ip route ospf
+O        192.168.30.0/24 [110/20] via 10.0.123.3, 00:xx:xx, GigabitEthernet0/0
+O        3.3.3.3 [110/11] via 10.0.123.3, 00:xx:xx, GigabitEthernet0/0
+O*E2  0.0.0.0/0 [110/1] via 10.0.123.2, 00:xx:xx, GigabitEthernet0/0
+
+R3# ping 8.8.8.8
+!!!!!   （Success rate is 100 percent (5/5)；PT 第一個封包常因 ARP 逾時顯示 `.!!!!`，80% 再 ping 一次即可）
+```
+
+（Uptime、Dead Time 數字僅示意。）
+
+### 常見錯誤輸出與診斷方向
+
+| 現象 | 診斷方向 |
+|---|---|
+| R1 看到 `192.168.30.0/24 [110/2]` 而非 `[110/20]` | 漏設 `auto-cost reference-bandwidth 10000`（三台都要設） |
+| R3 變成 DR 或 BDR | 先啟動 OSPF 才設 priority，且沒 `clear ip ospf process`；或 R3 漏設 `ip ospf priority 0` |
+| 鄰居列表空白 | 介面沒 `no shutdown`、`network` wildcard 寫錯、G0/0 被誤設 passive、SW-CORE 接線錯 |
+| PC 能 ping 通對方但不通 8.8.8.8 | ISP 缺回程路由，或 R2 缺 `default-information originate` |
+| R1/R3 沒有 `O*E2` | R2 缺 `ip route 0.0.0.0 0.0.0.0 203.0.113.2`，或 G0/1 未 up |
+
 ### 評分與常見錯誤
 
 - 6 項驗收全過且未用 L3：+40 XP；用到 L3：+20 XP，並依卡關項目記錄 `weak_topics`（`ospf-dr-bdr`、`ospf-cost` 或 `ospf-default-route`）。
@@ -100,6 +211,6 @@ Rooty 把三台 Cisco 2911 核心路由器、一台 2960 交換器與一台 ISP 
 
 ## 來源
 
-- Cisco Packet Tracer 2911 支援指令驗證（`router ospf`、`auto-cost reference-bandwidth`、`ip ospf priority`、`passive-interface`、`default-information originate`、`clear ip ospf process`、`show ip ospf database`）。
+- Packet Tracer 對上述 OSPF 指令的支援：**本次查核未能由官方來源確認**（僅知 PT 為 IOS 模擬器，部分指令未實作；8.2+ 的 Cisco Learning 實驗有使用 `show ip ospf interface brief`）。玩家請以 `?` 在自己的 PT 版本確認。
 - Cisco IOS IP Routing: OSPF Configuration Guide：https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/iproute_ospf/configuration/15-mt/iro-15-mt-book/iro-cfg.html
 - Cisco CCNA 200-301 v1.1 Exam Topics（Exam 3.2, 3.4）：https://learningnetwork.cisco.com/s/ccna-exam-topics

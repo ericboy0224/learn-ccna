@@ -1,17 +1,19 @@
 ---
 id: ch10-quiz
-chapter: ch10
-pass_score: 80
+title: IP 服務中心 章節測驗
+chapter: ch10-ip-services
+questions: 15
+pass: 80%
 xp: 25
 ---
 
 # 第 10 章測驗：IP 服務中心（CCNA 200-301 題型）
 
-共 15 題，涵蓋 CCNA 200-301 v1.1 Exam Topics **4.1 – 4.9**（NAT/PAT、NTP、DNS、DHCP、SNMP、Syslog、QoS、SSH、FTP/TFTP）。全部採英文題幹與選項（模擬正式考試），80%（12/15）以上即通過。
+共 15 題，涵蓋 CCNA 200-301 v1.1 Exam Topics **4.1 – 4.9**（NAT/PAT、NTP、DNS、DHCP、SNMP、Syslog、QoS、SSH、FTP/TFTP）。全部採英文題幹與選項（模擬正式考試），80%（12/15）以上即通過。CLI 輸出判讀題：Q2、Q4、Q10；情境題：Q3、Q5、Q8、Q11；Choose two／three 題：Q6、Q11、Q12。
 
 ---
 
-### Q1.
+### Q1 [nat-terms] [難度 1]
 An administrator configures static NAT on Router R1 with `ip nat inside source static 192.168.10.15 203.0.113.15`. When inside host `192.168.10.15` connects to external server `198.51.100.80`, what is `203.0.113.15` called in Cisco NAT terminology?
 - A. Inside local
 - B. Inside global
@@ -26,13 +28,13 @@ An administrator configures static NAT on Router R1 with `ip nat inside source s
 
 ---
 
-### Q2.
+### Q2 [pat-output] [難度 2]
 Refer to the following output from Router R1:
 ```
 R1# show ip nat translations
 Pro  Inside global         Inside local          Outside local         Outside global
-tcp  203.0.113.2:1024      192.168.30.11:49152   198.51.100.80:443     198.51.100.80:443
-tcp  203.0.113.2:1025      192.168.30.12:49152   198.51.100.80:443     198.51.100.80:443
+tcp  203.0.113.2:49152     192.168.30.11:49152   198.51.100.80:443     198.51.100.80:443
+tcp  203.0.113.2:1024      192.168.30.12:49152   198.51.100.80:443     198.51.100.80:443
 ```
 Which NAT feature is operating on R1, and why did R1 change the source port numbers?
 - A. Static NAT; static NAT always translates TCP port numbers to 1024 and above
@@ -43,12 +45,12 @@ Which NAT feature is operating on R1, and why did R1 change the source port numb
 <!-- AI-ONLY -->
 **答案：C。**
 中文大意：依 `show ip nat translations` 輸出，R1 正在運作哪種 NAT，為何來源 port 被改寫？
-解析：兩台不同 inside local（`.11`、`.12`）共用同一個 inside global IP（`203.0.113.2`）並靠 port 區分，這是 **PAT（NAT overload）**。兩台主機剛好都選了來源埠 49152，所以 R1 改寫埠號（1024、1025）以區分回程流量。
+解析：兩台不同 inside local（`.11`、`.12`）共用同一個 inside global IP（`203.0.113.2`）並靠 port 區分，這是 **PAT（NAT overload）**。兩台主機剛好都選了來源埠 49152，所以 R1 把第二台的來源埠改寫成 1024（第一台沿用 49152）以區分回程流量。
 <!-- /AI-ONLY -->
 
 ---
 
-### Q3.
+### Q3 [dynamic-nat] [難度 3]
 A router is configured with dynamic NAT using `access-list 10 permit 10.10.10.0 0.0.0.255` and a pool of 6 public IP addresses (`203.0.113.9`–`203.0.113.14` `/29`). All 6 pool addresses are currently allocated. What happens when a 7th host from `10.10.10.0/24` sends a packet toward the Internet, AND what happens when a host from `10.10.20.0/24` sends a packet?
 - A. Both packets are dropped by NAT
 - B. The 7th host's packet is dropped due to pool exhaustion; the `10.10.20.0/24` host's packet is forwarded untranslated
@@ -63,7 +65,7 @@ A router is configured with dynamic NAT using `access-list 10 permit 10.10.10.0 
 
 ---
 
-### Q4.
+### Q4 [ntp-output] [難度 2]
 Refer to the following NTP output on Router R2:
 ```
 R2# show ntp associations
@@ -85,7 +87,7 @@ What stratum will Router R2 report in `show ntp status`, and what does the `*` s
 
 ---
 
-### Q5.
+### Q5 [ntp-auth] [難度 2]
 An engineer configures NTP authentication on Router R2 with `ntp authenticate`, `ntp authentication-key 1 md5 SecretKey`, and `ntp server 10.0.12.1 key 1`. However, `show ntp status` continues to report `Clock is unsynchronized, stratum 16`. Assuming R1 is properly configured with key 1, which command is missing on R2?
 - A. `ntp master 1`
 - B. `ntp trusted-key 1`
@@ -100,7 +102,7 @@ An engineer configures NTP authentication on Router R2 with `ntp authenticate`, 
 
 ---
 
-### Q6.
+### Q6 [dns] [難度 2]
 Which two statements about DNS are true? (Choose two.)
 - A. Standard DNS queries use UDP port 53, while responses exceeding the classic 512-byte limit or zone transfers use TCP port 53
 - B. A Cisco router must be configured with `ip dns server` before LAN PCs can query external DNS server `8.8.8.8`
@@ -115,7 +117,7 @@ Which two statements about DNS are true? (Choose two.)
 
 ---
 
-### Q7.
+### Q7 [dhcp-dora] [難度 2]
 During an initial DHCP DORA exchange on a LAN, a client sends a `DHCPREQUEST` message as a broadcast rather than a unicast. Why does the client broadcast this initial `DHCPREQUEST`?
 - A. Because DHCP servers do not support unicast packets
 - B. To inform all DHCP servers on the subnet which server's offer was accepted so other servers can release their offered addresses
@@ -130,7 +132,7 @@ During an initial DHCP DORA exchange on a LAN, a client sends a `DHCPREQUEST` me
 
 ---
 
-### Q8.
+### Q8 [dhcp-relay] [難度 2]
 PCs on VLAN 20 (`192.168.20.0/24`) connected to Router R2's `G0/1` interface receive `169.254.x.x` addresses instead of leases from the centralized DHCP server at `10.10.10.50` (reachable out R2's `G0/0` interface). Which configuration on R2 resolves this issue?
 - A. Configure `ip helper-address 10.10.10.50` on R2's `G0/0` interface
 - B. Configure `ip helper-address 10.10.10.50` on R2's `G0/1` interface
@@ -145,7 +147,7 @@ PCs on VLAN 20 (`192.168.20.0/24`) connected to Router R2's `G0/1` interface rec
 
 ---
 
-### Q9.
+### Q9 [snmp] [難度 2]
 Which combination correctly matches SNMPv3's most secure level, the notification type that requires NMS acknowledgment, and the UDP port on which the NMS listens for notifications?
 - A. `authNoPriv`, Trap, UDP 161
 - B. `authPriv`, Inform, UDP 162
@@ -160,7 +162,7 @@ Which combination correctly matches SNMPv3's most secure level, the notification
 
 ---
 
-### Q10.
+### Q10 [syslog-output] [難度 2]
 Refer to the following Syslog configuration and message on Router R1:
 ```
 R1(config)# logging host 192.168.10.100
@@ -183,14 +185,14 @@ Which statement is true about this Syslog message?
 
 ---
 
-### Q11.
+### Q11 [ssh] [難度 2]
 An administrator attempts to enable SSH on a new switch and gets the following error:
 ```
 Switch(config)# crypto key generate rsa
 % Please define a hostname other than Switch.
 ```
-After fixing the hostname and generating a 2048-bit RSA key, which three additional configurations are required so that ONLY SSH version 2 is accepted on VTY lines using local accounts? (Choose three.)
-- A. `ip domain-name <domain>` (configured before generating the RSA key)
+After defining a non-default hostname, configuring `ip domain-name`, and generating a 2048-bit RSA key, which three additional configurations are required so that ONLY SSH version 2 is accepted on VTY lines using local accounts? (Choose three.)
+- A. `ip ssh version 1`
 - B. `ip ssh version 2`
 - C. `username <user> secret <pass>` plus `login local` under `line vty 0 15`
 - D. `transport input ssh` under `line vty 0 15`
@@ -198,13 +200,13 @@ After fixing the hostname and generating a 2048-bit RSA key, which three additio
 
 <!-- AI-ONLY -->
 **答案：B、C、D。**
-中文大意：已修正 hostname 並產生 2048-bit RSA 金鑰後，還需要哪三項設定才能讓 VTY 線路「只接受 SSHv2」且使用本機帳號驗證？（複選三項）
-解析：注意題目說「已產生 RSA 金鑰之後」（A 在產金鑰前已必做，但題幹已明說已產好金鑰；不過請特別留意若從頭設，A 是產金鑰前置）。剩餘讓「只允許 SSHv2 + 本機帳號」生效的三項為：`ip ssh version 2`（B）、本機帳號＋`login local`（C）、`transport input ssh`（D）。E 會同時放行 Telnet，違背「ONLY SSH」。
+中文大意：已設好非預設 hostname、`ip domain-name` 並產生 2048-bit RSA 金鑰後，還需要哪三項設定才能讓 VTY 線路「只接受 SSHv2」且使用本機帳號驗證？（複選三項）
+解析：需要 `ip ssh version 2`（B）、本機帳號 `username ... secret` 加上 VTY 的 `login local`（C）、`transport input ssh`（D）。A 是 SSH version 1，與「只要 v2」矛盾；E 會同時放行 Telnet，違背「ONLY SSH」。（hostname 與 domain-name 必須在產生金鑰之前設好，題幹已交代。）
 <!-- /AI-ONLY -->
 
 ---
 
-### Q12.
+### Q12 [ftp-tftp] [難度 2]
 Which two statements accurately compare FTP and TFTP? (Choose two.)
 - A. TFTP uses UDP port 69, requires no authentication, and uses lock-step application-layer acknowledgments
 - B. FTP uses TCP port 21 for control and always uses TCP port 20 for data in both Active and Passive modes
@@ -219,7 +221,7 @@ Which two statements accurately compare FTP and TFTP? (Choose two.)
 
 ---
 
-### Q13.
+### Q13 [qos-metrics] [難度 1]
 What are the recommended maximum one-way delay, jitter, and packet loss thresholds for interactive VoIP voice traffic?
 - A. Delay ≤ 30 ms, Jitter ≤ 150 ms, Loss ≤ 5%
 - B. Delay ≤ 150 ms, Jitter ≤ 30 ms, Loss ≤ 1%
@@ -234,7 +236,7 @@ What are the recommended maximum one-way delay, jitter, and packet loss threshol
 
 ---
 
-### Q14.
+### Q14 [dscp-llq] [難度 2]
 A QoS policy classifies video conferencing packets marked with DSCP `AF41` and voice packets marked with DSCP `EF`. What are the decimal DSCP values of `AF41` and `EF`, respectively, and which queuing mechanism places voice into a strict priority queue?
 - A. `AF41 = 34`, `EF = 46`; LLQ
 - B. `AF41 = 38`, `EF = 46`; CBWFQ
@@ -249,7 +251,7 @@ A QoS policy classifies video conferencing packets marked with DSCP `AF41` and v
 
 ---
 
-### Q15.
+### Q15 [policing-shaping] [難度 2]
 An enterprise buys a 200 Mbps WAN service delivered over a 1 Gbps Ethernet port. The ISP drops any inbound frames exceeding 200 Mbps, while the enterprise router buffers outbound bursts above 200 Mbps to smooth transmissions. Meanwhile, WRED is enabled inside a data queue. Which option accurately names these three QoS mechanisms?
 - A. ISP = Shaping, Enterprise = Policing, WRED = Congestion management (scheduling)
 - B. ISP = Policing, Enterprise = Shaping, WRED = Congestion avoidance (preventing TCP global synchronization)

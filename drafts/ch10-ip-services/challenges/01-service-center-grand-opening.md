@@ -231,14 +231,14 @@ Success rate is 100 percent (5/5), round-trip min/avg/max = 1/2/4 ms
 | 5 | 漏了排除範圍（例如 LAN10 沒排除） | 第一台 PC 可能拿到 192.168.10.1 等已用位址，與閘道衝突；`show ip dhcp conflict` 可能有紀錄 | 補 `ip dhcp excluded-address 192.168.10.1 192.168.10.10` |
 | 6 | R2 少 `ntp trusted-key 1` | `show ntp status`：`Clock is unsynchronized, stratum 16, no reference clock`；associations 沒有 `*` | 補 trusted-key |
 | 7 | R2 密碼和 R1 不同 | 同上，未同步 | 兩邊 key 改一致 |
-| 8 | R2 少 `key 1` 在 `ntp server` | R2 嘗試無認證對時，被 R1（已啟用認證）拒絕，未同步 | `ntp server 10.0.12.1 key 1` |
+| 8 | R2 少 `key 1` 在 `ntp server` | R2 已 `ntp authenticate`，只接受帶認證的時間來源；R1 的回應不帶認證所以不被採用，未同步（輸出同故障 6） | `ntp server 10.0.12.1 key 1` |
 | 9 | R1 沒有 `ip dns server` | R2 `ping SRV1` 卡住後顯示 `% Unrecognized host or address or protocol not running.` | 補 `ip dns server` |
 | 10 | R2 沒設 `ip name-server` | `Translating "SRV1"...domain server (255.255.255.255)` 然後 `% Unrecognized host or address or protocol not running.` | 補 `ip name-server 10.0.12.1` |
 
 ### 常見錯誤與對應回覆
 
 - 玩家把 `ip helper-address` 放在 R1：R1 本身就是 server，不需要；二樓問題依然在。回覆：PC2 仍拿不到位址（不要直接講原因，只給 L1 提示）。
-- 玩家在 DHCP pool 內下 `ip dhcp excluded-address`：回覆 `% Invalid input detected at '^' marker.`，並提示「這個指令屬於哪個模式？」
+- 玩家在 DHCP pool 子模式內直接下 `ip dhcp excluded-address`：真實 IOS 會把它當成全域指令執行（自動回到 global config 模式），照常接受；若玩家以為「在 pool 裡面」，可順勢提醒這是全域指令。
 - 玩家把 `lease 0 8 0` 打成 `lease 8`：IOS 接受（8 = 8 天）。驗收時 `ipconfig /all` 顯示租期 8 天，而不是 8 小時；請玩家自行比對規格。
 - 玩家在 R2 輸入 `ntp client`：回覆 `% Invalid input detected at '^' marker.`
 - 玩家 `ntp server` 未指定 key 但有啟用認證：同故障 8。

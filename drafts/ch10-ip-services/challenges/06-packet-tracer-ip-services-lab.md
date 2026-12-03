@@ -38,34 +38,29 @@ Rooty 把一台全新剛拆封的機櫃交給你：「文字模擬不算數，�
 | **ISP** | `2911` | `G0/1` | `198.51.100.1 /24` | 模擬公網伺服器閘道 |
 | **EXT-WEB** | `Server-PT` | `FastEthernet0` | `198.51.100.100 /24` | GW `198.51.100.1`；開啟 HTTP 服務 |
 
+## 線材
+
+| 連線 | 線材（Packet Tracer 選 Connections） |
+|---|---|
+| PC1 Fa0 ─ SW1 Fa0/1 | Copper Straight-Through（直通） |
+| SRV-LOCAL Fa0 ─ SW1 Fa0/2 | Copper Straight-Through（直通） |
+| SW1 G0/1 ─ R1 G0/0 | Copper Straight-Through（直通；交換器對路由器） |
+| R1 G0/1 ─ ISP G0/0 | Copper Cross-Over（交叉；路由器對路由器） |
+| ISP G0/1 ─ EXT-WEB Fa0 | Copper Cross-Over（交叉；路由器對伺服器） |
+
+> 想用 Console 線管理設備時，點設備的 Desktop → Terminal 即可，不需要另外拉線。
+
 ## 實作步驟
 
-1. **建立拓樸與基礎連線**
-   - 依上表拉好設備與線材（Router ↔ Server 或同層設備用跳線或自動線材即可），設好 R1、ISP、SW1、SRV-LOCAL、EXT-WEB 的介面 IP 與 `no shutdown`。
-   - R1 設預設路由指向 ISP：`ip route 0.0.0.0 0.0.0.0 203.0.113.2`。
-   - **重要**：ISP 上刻意**不設定**通往 `192.168.10.0/24` 的靜態路由，這正模擬真實網際網路丟棄私有位址的行為，只有 PAT 成功才通！
-2. **開啟 SRV-LOCAL 的各項服務**
-   - 在 Packet Tracer 點選 `SRV-LOCAL` → `Services` 分頁：
-     - **NTP**：On。
-     - **Syslog**：On。
-     - **TFTP**：On。
-     - **DNS**：On，新增一筆 A record：`web.packetcity.local` → `198.51.100.100`。
-3. **在 R1 設定 DHCP Server**
-   - 排除靜態區段：`ip dhcp excluded-address 192.168.10.1 192.168.10.50`（保留 50 個位址，剩下 `.51`–`.254` 共 204 個可用）。
-   - 建立 pool `LAN10`：`network 192.168.10.0 255.255.255.0`、`default-router 192.168.10.1`、`dns-server 192.168.10.10`。
-   - 將 PC1 的 IP Configuration 切到 **DHCP**，確認取得 `192.168.10.51`。
-4. **在 R1 設定 PAT（NAT Overload）**
-   - `G0/0` 下 `ip nat inside`、`G0/1` 下 `ip nat outside`。
-   - 建立標準 ACL：`access-list 1 permit 192.168.10.0 0.0.0.255`。
-   - 綁定介面版 PAT：`ip nat inside source list 1 interface GigabitEthernet0/1 overload`。
-5. **在 R1 設定 NTP Client 與 Syslog Client**
-   - NTP：`ntp server 192.168.10.10`（Packet Tracer 支援 `ntp server` 與 `show ntp status` / `show ntp associations`；注意 PT 不支援 `ntp source` 與 `clock summer-time`）。
-   - Syslog：`service timestamps log datetime msec`、`logging host 192.168.10.10`、`logging trap informational`（若想看本機 buffer 亦加 `logging buffered`）。
-6. **在 R1 與 SW1 設定 SSHv2**
-   - 兩台皆設定非預設 `hostname`、`ip domain-name packetcity.local`、`crypto key generate rsa`（選 `2048` bits）、`ip ssh version 2`、`enable secret`、`username admin secret LabPass2026`，並在 `line vty 0 15`（或 2911 若僅支援 `0 4` 則設 `0 4`）下 `login local` 與 `transport input ssh`。
-   - SW1 額外確認 `interface vlan 1` 已 `no shutdown` 且已設 `ip default-gateway 192.168.10.1`。
-7. **TFTP 備份設定檔**
-   - 在 R1 執行 `copy running-config tftp:`，遠端主機填 `192.168.10.10`，檔名填 `R1-backup.cfg`。
+只給目標，指令自己想（卡住再用下方提示）。每步完成後立刻用括號內的指令驗證。
+
+1. **建立拓樸與基礎連線**：依上表拉線並設好所有介面 IP、`no shutdown`。R1 要有往 ISP 的預設路由。**ISP 刻意不設**通往 `192.168.10.0/24` 的路由（模擬 Internet 不會有私有位址的路由），所以只有 PAT 成功才通。（驗證：`show ip interface brief`；R1 `ping 203.0.113.2`）
+2. **開啟 SRV-LOCAL 的服務**：Services 分頁開啟 NTP、Syslog、TFTP、DNS；DNS 新增一筆 A record：`web.packetcity.local` → `198.51.100.100`；EXT-WEB 開啟 HTTP。（驗證：各服務在 Services 分頁顯示 On）
+3. **R1 當 DHCP server**：LAN 保留 `.1`–`.50` 不發放；pool 名稱 `LAN10`，發出網段、預設閘道、DNS（`192.168.10.10`）。PC1 切到 DHCP。（驗證：PC1 `ipconfig /all`；R1 `show ip dhcp binding`）
+4. **R1 設 PAT**：標好 inside／outside 介面，只翻譯 `192.168.10.0/24`，並借用 R1 外網介面的 IP。（驗證：PC1 `ping 198.51.100.100`；R1 `show ip nat translations`）
+5. **R1 設 NTP client 與 Syslog client**：向 SRV-LOCAL 對時；log 要有含毫秒的日期時間戳記，送往 SRV-LOCAL，level 為 informational。（驗證：`show ntp status`；介面 `shutdown`／`no shutdown` 後看 SRV-LOCAL 的 Syslog 頁）
+6. **R1 與 SW1 設 SSHv2**：兩台都用非預設 hostname、`packetcity.local` 網域、2048-bit RSA key、只允許 SSHv2、只接受本機帳號 `admin` 登入的 SSH（VTY 不准 Telnet）；SW1 還要有管理 SVI 與預設閘道。（驗證：`show ip ssh`；PC1 `ssh -l admin <IP>`）
+7. **TFTP 備份**：把 R1 的 running-config 備份到 SRV-LOCAL，檔名 `R1-backup.cfg`。（驗證：SRV-LOCAL → Services → TFTP 檔案清單）
 
 ## 驗收條件
 
@@ -89,7 +84,7 @@ Rooty 把一台全新剛拆封的機櫃交給你：「文字模擬不算數，�
 
 **L2（具體）**
 - R1 PAT 核心指令：`ip nat inside source list 1 interface GigabitEthernet0/1 overload`（別忘了 `overload` 與 `access-list 1 permit 192.168.10.0 0.0.0.255`）。
-- R1 Syslog 核心指令：`logging host 192.168.10.10` 與 `service timestamps log datetime msec`（Packet Tracer 必須加 `msec`）。
+- R1 Syslog 核心指令：`logging host 192.168.10.10` 與 `service timestamps log datetime msec`（建議加 `msec`）。
 - SSH 四步：`hostname` → `ip domain-name` → `crypto key generate rsa`（2048）→ `ip ssh version 2` + VTY `login local` + `transport input ssh`。
 
 **L3（近乎答案，用了這級 XP 減半）**
@@ -179,6 +174,19 @@ interface GigabitEthernet0/1
  no shutdown
 ```
 
+### 常見錯誤輸出與診斷方向
+
+| 現象 | 可能原因與診斷 |
+|---|---|
+| PC1 拿到 `169.254.x.x` 或 `0.0.0.0` | R1 G0/0 沒 `no shutdown`、線材接錯（Packet Tracer 連線燈紅色／琥珀色）、pool `network` 打錯、PC1 沒切到 DHCP |
+| PC1 ping `198.51.100.100` 逾時，`show ip nat translations` 空白 | `ip nat inside/outside` 漏設或設反；ACL wildcard 寫成 `255.255.255.0`；PAT 少 `overload` 或介面寫錯；R1 沒預設路由 |
+| translations 有條目但 ping 仍不通 | EXT-WEB 的 gateway 沒設；ISP G0/1 沒 `no shutdown` |
+| `ping web.packetcity.local` 失敗但 ping IP 成功 | SRV-LOCAL 的 DNS 服務沒開、A record 打錯、DHCP pool 沒 `dns-server` |
+| `crypto key generate rsa` 出現 `Please define a hostname other than Router.` 或 `Please define a domain-name first.` | 缺 hostname 或 `ip domain-name` |
+| SSH 連線被拒 | VTY 沒 `login local`／`transport input ssh`、沒建立 `admin` 帳號、沒 RSA key；PC1 與 R1／SW1 位址不通 |
+| `show ntp status` 一直 `unsynchronized` | SRV-LOCAL 的 NTP 服務沒開；PT 時間模擬較慢，按 Fast Forward Time（是否成功同步依 PT 版本，未能於本審查中實測） |
+| TFTP 備份失敗 `Timed out` | SRV-LOCAL 的 TFTP 服務沒開或位址打錯 |
+
 ### 驗收與評分標準
 
 - 玩家貼出 6 項驗證輸出（或截圖描述）：
@@ -189,12 +197,12 @@ interface GigabitEthernet0/1
   5. SSHv2：R1 與 SW1 皆可 SSHv2 登入、Telnet 被拒
   6. TFTP：SRV-LOCAL 看得到 `R1-backup.cfg`
 - 6 項全達成且未用 L3 提示：+40 XP；用到 L3：+20 XP，並依卡關服務記錄 `weak_topics`。
-- 提醒：若玩家回報 Packet Tracer 裡 `ntp source` 或 `clock summer-time` 不能用，說明這是 Packet Tracer 模擬器已知限制，本關不需使用這些指令。
+- 提醒：本關不需要 `ntp source` 與 `clock summer-time`（Packet Tracer 可能不支援，本審查無法於 PT 實測確認）；玩家若遇到，請他略過，不影響驗收。
 
 <!-- /AI-ONLY -->
 
 ## 來源
 
-- Cisco Packet Tracer 2911 / 2960 / Server-PT 指令支援對照（`ip nat inside source ... overload`、`ip dhcp pool`、`logging host`、`ntp server`、`copy running-config tftp:`、`crypto key generate rsa`）。
+- Packet Tracer 的指令支援範圍無官方完整清單可查；本關使用的指令（`ip nat inside source ... overload`、`ip dhcp pool`、`logging host`、`ntp server`、`copy running-config tftp:`、`crypto key generate rsa`、`ip ssh version 2`）是 PT 教學實驗常見指令（例如 Cisco Networking Academy 的 NTP 與 SSH Packet Tracer 實驗），但**未在 Packet Tracer 實測**；玩家若遇到不支援的指令，請回報。
 - Cisco IOS IP Addressing Services Configuration Guide — NAT & DHCP：https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/ipaddr_nat/configuration/15-mt/nat-15-mt-book/iadnat-addr-consv.html
 - Cisco CCNA 200-301 v1.1 Exam Topics（Exam 4.1, 4.2, 4.3, 4.5, 4.6, 4.8, 4.9）：https://learningnetwork.cisco.com/s/ccna-exam-topics

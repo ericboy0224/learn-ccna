@@ -81,7 +81,7 @@ Syslog server 用 **UDP 514** 收訊息。送往 server 的 level 由 `logging t
 
 ### 其他好用指令
 
-- `service timestamps log datetime msec`：訊息加上日期時間（`uptime` 則顯示開機後多久）；`msec` 在真實 IOS 是選項，Packet Tracer 則必須加。
+- `service timestamps log datetime msec`：訊息加上日期時間（`uptime` 則顯示開機後多久）；`msec` 是選項（顯示毫秒）。
 - `service sequence-numbers`：加序號。
 - `line console 0` → `logging synchronous`：訊息跳出來打斷你打字時，會把你已打的指令換行重印，不再黏成一團。
 

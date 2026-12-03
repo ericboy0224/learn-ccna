@@ -23,6 +23,16 @@ Rooty 把總控台交給你：「四關連過，涵蓋整章精華。特別是 O
 
 ---
 
+```
+ ISP ──(static default)── R2 ──X── R1
+                           │
+                           Y        [ R1 ]──┐
+                           │                ├── 共用 Ethernet 網段（DR = R1）
+                          R3 ───────────────┤
+                                     [ R4 ]─┘
+```
+（示意圖：Stage 1–3 是獨立的情境片段；Stage 4 的鏈路 X（R1–R2）、Y（R2–R3）如上，R1、R3、R4 共用一個 Ethernet 廣播網段。）
+
 ## Stage 1：選路鐵律與浮動備援（Longest Prefix Match + AD）
 
 核心路由器 R1 的路由表與設定片段如下：
@@ -106,7 +116,7 @@ R    10.50.10.0/24 [120/2] via 10.0.14.2, GigabitEthernet0/2
 最後一關！兩條骨幹鏈路同時異常，你在核心檢視到以下現象：
 - **鏈路 X（R1 `G0/0` ↔ R2 `G0/0`）**：`show ip ospf neighbor` 顯示鄰居持續卡在 **`EXSTART`**。
 - **鏈路 Y（R2 `G0/1` ↔ R3 `G0/0`）**：`show ip ospf neighbor` 顯示 **`FULL`**，但 R2 的路由表就是學不到 R3 後方的任何子網；檢查介面發現 R2 為 `BROADCAST`，R3 為 `POINT_TO_POINT`。
-- 修好後，整個單一 Area 0 共有 4 台路由器、1 個多點存取廣播網段（DR = R1），以及 1 台連往 ISP 並已設定靜態預設路由＋`default-information originate` 的 ASBR（R2）。
+- 修好後，整個單一 Area 0 共有 4 台路由器，其中**只有 1 個**多點存取 Ethernet 廣播網段（Broadcast，DR = R1）；其餘所有鏈路（含修好後的鏈路 X、Y）都已設為 `ip ospf network point-to-point`。另有 1 台連往 ISP 並已設定靜態預設路由＋`default-information originate` 的 ASBR（R2）。
 
 **Stage 4 — Q5.** Which pair correctly identifies the root causes of Link X (`EXSTART`) and Link Y (`FULL` with missing routes)?
 - A. Link X = OSPF Process ID mismatch; Link Y = Hello/Dead timer mismatch

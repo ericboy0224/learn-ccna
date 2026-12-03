@@ -46,7 +46,7 @@ topics: [ospf-troubleshooting, ospf-timers, ospf-mtu, ospf-network-type, ospf-dr
 - **L2（具體）**：用 `show ip ospf interface <int>` 檢查 R1/R2 的 Hello/Dead、R3/R4 的 Network Type；用 `show interface g0/1` 或 `show run int` 查 R2/R3 的 IP MTU；用 `show ip route 0.0.0.0` 查 R1 是否有預設路由。
 - **L3（近乎答案，用了這級 XP 減半）**：
   - F1：R2 `G0/0` 被改過 `ip ospf hello-interval 5`（Dead 變 20），用 `no ip ospf hello-interval` / `no ip ospf dead-interval` 還原。
-  - F2：R3 `G0/0` 被設了 `ip mtu 1400`，用 `no ip mtu` 還原回 1500。
+  - F2：R3 `G0/0`（面向 R2 的介面）被設了 `ip mtu 1400`，用 `no ip mtu` 還原回 1500。
   - F3：R4 `G0/0` 被設了 `ip ospf network point-to-point`，而 R3 `G0/1` 仍是 `BROADCAST`，統一兩端類型。
   - F4：R1 雖有 `default-information originate`，但漏了 `ip route 0.0.0.0 0.0.0.0 203.0.113.2`！
 
@@ -65,7 +65,7 @@ topics: [ospf-troubleshooting, ospf-timers, ospf-mtu, ospf-network-type, ospf-dr
 
 ### 模擬輸出重點
 
-- 檢查 F2（R2）：`show ip ospf neighbor` 顯示 `3.3.3.3  1  EXSTART/DR  ...  Gi0/1`。
+- 檢查 F2：MTU 較小的 R3 會收到 MTU 較大的 DBD 而拒收，R3 的 `show ip ospf neighbor` 顯示 `2.2.2.2  1  EXSTART/BDR  ...  Gi0/0`；R2 端可能顯示 `EXSTART` 或 `EXCHANGE`（兩端狀態不一定相同，都算「卡住」）。
 - 檢查 F3（R3）：`show ip ospf neighbor` 顯示 `4.4.4.4  0  FULL/  -` 或 `FULL/BDR`，但 `show ip ospf interface g0/1` 為 `BROADCAST`、R4 `g0/0` 為 `POINT_TO_POINT`，且 `show ip route ospf` 缺少 `192.168.40.0/24`。
 - 全修好後：R2/R3/R4 `show ip route ospf` 顯示 `O*E2 0.0.0.0/0 [110/1]` 與 `O 192.168.40.0/24`；R1 看到完整鄰居與所有遠端網段。
 
@@ -78,5 +78,6 @@ topics: [ospf-troubleshooting, ospf-timers, ospf-mtu, ospf-network-type, ospf-dr
 ## 來源
 
 - Cisco Support — Why Are OSPF Neighbors Stuck in Exstart/Exchange State?：https://www.cisco.com/c/en/us/support/docs/ip/open-shortest-path-first-ospf/13684-12.html
-- Cisco Support — OSPF Neighbor States & Network Type Mismatch：https://www.cisco.com/c/en/us/support/docs/ip/open-shortest-path-first-ospf/13685-13.html
+- Cisco Support — Understand OSPF Neighbor States（Doc ID 13685-13）：https://www.cisco.com/c/en/us/support/docs/ip/open-shortest-path-first-ospf/13685-13.html
+- Network type 不一致造成 FULL 但缺路由：Cisco Community 討論，行為依版本而異（未由 Cisco 正式文件逐字確認）：https://community.cisco.com/t5/routing/ospf-network-types-mismatch/m-p/3958380
 - Cisco CCNA 200-301 v1.1 Exam Topics（Exam 3.4）：https://learningnetwork.cisco.com/s/ccna-exam-topics

@@ -24,7 +24,7 @@
 - **EIGRP 核心公式與條件**：
   - Classic Metric = `256 × (10^7 / minBW_kbps + sumDelay_us / 10)`。
   - **Feasibility Condition（防迴圈）**：備援的 **RD < Successor 的 FD** → 才能當 **Feasible Successor**。
-  - **Variance**：只有 **Feasible Successor** 且 `FD ≤ variance × Successor FD` 才加入不等成本分流。
+  - **Variance**：只有 **Feasible Successor** 且 FD 不超過 `variance × Successor FD` 才加入不等成本分流（邊界值寫法依文件而異，考題不會考邊界）。
 
 ## 3. OSPF 必考核心全整理（Exam 3.4）
 
@@ -55,3 +55,12 @@
 - **卡在 `EXSTART` / `EXCHANGE`**：兩端 **IP MTU 不一致**（統一 MTU 或 `ip ospf mtu-ignore`）。
 - **`FULL` 但學不到路由**：兩端 **Network Type 不一致**（如 Broadcast 10/40 對上 Point-to-Point 10/40）。
 - **沒學到 `O*E2 0.0.0.0/0`**：ASBR 下了 `default-information originate` 但本機路由表沒有預設路由（除非加 `always`）。
+
+## 考前 10 秒檢查
+
+- 選路：長 → 信 → 小（前綴 → AD → metric）；浮動靜態 AD 要**大於**主路由。
+- AD：0 / 1 / 20 / 90 / 110 / 115 / 120 / 170 / 200。
+- 多播：RIPv2 `.9`、EIGRP `.10`、OSPF `.5`（DR/BDR `.6`）。
+- OSPF：Process ID 不必相同；Hello/Dead 10/40；DR 非搶佔；卡 ExStart 看 MTU；FULL 沒路看 network type。
+- cost = ref ÷ bw，小於 1 當 1；ref 單位 Mbps、`bandwidth` 單位 kbps；加總的是出口介面。
+- EIGRP 備援條件：RD < 主路徑 FD；variance 救不了不合格的路徑。
