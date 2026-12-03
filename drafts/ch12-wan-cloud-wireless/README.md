@@ -107,6 +107,31 @@
 3. Packet Tracer WLC-2504 + `LAP-PT` 實作（`challenges/05`）：未在實機 Packet Tracer 執行，各 PT 版本對 WLC Management VLAN 0（untagged）搭配 `native vlan 10` 及 DHCP 分配的模擬細節可能略有差異。
 4. Cisco WLC 各部署模式 AP 上限（6000／3000／200／100）隨硬體型號與 IOS-XE 版本持續更新，請以最新型錄為準。
 
+### 第二輪獨立複審（跨模型）
+
+方法：逐檔列出可驗證宣稱（約 120 條），以 WebSearch 抽查約 40%（優先數值、預設值、IOS 語法／輸出、標準編號），IP／頻道／cost／週期以 `python3 -I`（`ipaddress`、`Fraction`、窮舉子集）重算，腳本放在 scratchpad，不在專案內。
+
+**已查核且確認無誤**：HSRP priority 預設 100、範圍 0–255、預設 v1；`root primary` 24576／`secondary` 28672 與 Priority 24586 顯示；GRE Tunnel 預設頻寬隨 IOS 而異（舊版 9 Kbps → cost 11111、15.x 實測 100 Kbps → cost 1000，Cisco Community 實測貼文）；OSPF 在 GRE Tunnel 為 point-to-point（`FULL/  -`）；AireOS WLC LAG 只支援 `mode on`（Cisco WLC 7.6 設定指南引文，Cisco Community）；CAPWAP 5246／5247；WLC 容量 6000／3000／200／100（多個 CCNA 教材一致，各型號以型錄為準）；WEP 40／104 + 24-bit IV；WPA 2003／WPA2 2004／WPA3 2018；WLAN QoS 四級與預設 Silver；PSK 8–63 ASCII／64 Hex；VRF 錯誤訊息 `% 192.168.1.0 overlaps with GigabitEthernet0/0` 與 `ip vrf forwarding` 清除 IP 的訊息；頻道中心 `2407+5n`、重疊 MHz、最大不重疊集合、週期與全部 IP 規劃（腳本重算：c01 的 /30 與 router-id、c04 全部 16 例、c05 的 `.1–.30` 排除範圍涵蓋所有靜態位址、兩個 /24 無重疊）。
+
+**本輪修正（6 處）**
+
+1. `lesson 01`／`cheatsheet`：「Cisco 建議超過 3 個 Distribution 區塊才加 Core」找不到官方出處（搜尋只得到 Core 的用途與 collapsed core 適用小型園區），改為經驗法則並註明無官方硬性門檻。
+2. `lesson 10`／`cheatsheet`：BSA 重疊「10–15%」僅出自 Cisco Networking Academy 教材，Cisco Community／其他來源多建議 15–20%（語音更高），改為「教材常寫 10–15%，實務以設計指南為準」。
+3. `lesson 08`：「Packet Tracer 不支援 VRF」缺官方依據（僅社群回報指令報 `Invalid input`），改為「支援情況不明，本章不安排 PT 實作」。
+4. `lesson 11`：流程圖寫「Authentication（例如送密碼）」與同課「802.11 authentication 只是 Open System 形式步驟，密碼驗證在 association 後」自相矛盾，已改正。
+5. `quiz Q11`：選項 A「WPA3 introduces GCMP」不精確（GCMP 早於 WPA3 存在），改為「WPA3 adds SAE，Enterprise 192-bit 模式要求 GCMP-256」，答案仍為 A、B，解析補述。
+6. 一致性與洩漏：`lesson 10` 移除影片講者名字（`Jeremy's Wi-Fi` → `Corp Wi-Fi`）；`challenge 04` 移除「影片原例／影片：」字樣；`$T = 1/f$` LaTeX 改純文字（本專案其他章不渲染 LaTeX）。另以 `grep` 確認章內無個人路徑、email、Boson、逐字稿字眼。
+
+**答案鍵複核**：quiz Q1–Q15 與 boss 4 關（含 1-1 的 `priority 120 + preempt`、3-1 重疊 7 MHz、4-1 六處錯誤）逐題重推，答案唯一且正確；格式（frontmatter、`## Exam Keywords`、`AI-ONLY`、L1/L2/L3、英文題目＋中文大意、5 個 challenges 含 1 個 pt-lab、quiz 15 題）符合 content-spec。
+
+**仍未驗證（誠實揭露）**
+
+1. 所有 cisco.com／rfc-editor.org／nist.gov／wi-fi.org／IEEE 原文皆無法直接開啟，僅靠搜尋摘要；802.11 各標準理論速率採常見 CCNA 參考值。
+2. Packet Tracer 實機行為未驗：`c05` 的 WLC-2504 連接埠名稱（`GigabitEthernet1`／`Port 1`）、`LAP-PT` 需外接電源、Management VLAN 0 搭配 `native vlan 10`、AP 以廣播探索 WLC、Laptop 換 `WPC300N` 網卡、PT WLC GUI 欄位排版；`lesson 15` 的 `option 43 ip` 在 PT DHCP pool 是否支援。
+3. 各 `show` 輸出排版（`show ip vrf`、`show standby brief`、`show etherchannel summary`）依真實 IOS 慣例撰寫，未在實機核對逐字元。
+4. WLC 容量（Embedded ~200、Mobility Express ~100）僅有教材來源、無 Cisco 官方數字確認；Mobility Express 已逐步被 Embedded Wireless Controller 取代，考綱措辭以官方公告為準。
+5. DMVPN／IPsec「僅支援 unicast」為 CCNA 層級簡化說法（現代 IPsec 搭配 VTI 等可承載 multicast），考試以此簡化為準。
+
 ## 來源
 
 - Cisco Learning Network CCNA 200-301 v1.1 Exam Topics — https://learningnetwork.cisco.com/s/ccna-exam-topics （經 WebSearch 摘要確認）

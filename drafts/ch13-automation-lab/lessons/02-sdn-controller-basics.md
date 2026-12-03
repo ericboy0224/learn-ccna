@@ -42,7 +42,7 @@ Rooty 在牆上畫了一座城市：一百個路口，每個路口都有一位�
 |---|---|---|
 | 連接 | Controller ↔ 被管理設備 | App / 使用者 ↔ Controller |
 | 用途 | Controller 收集設備資訊（拓樸、介面、IP 設定）並下達設定、操作 data plane 表格 | 讓人或程式存取 controller 蒐集的資料、對 controller 下指令，再由它經 SBI 改網路 |
-| 常見例子 | OpenFlow、Cisco OpFlex、NETCONF（Network Configuration Protocol，RFC 6241）、RESTCONF（RFC 8040）；早期教材也常提到 Cisco onePK（已停止支援，End-of-Life） | **REST API**（Representational State Transfer API） |
+| 常見例子 | OpenFlow、Cisco OpFlex、NETCONF（Network Configuration Protocol，RFC 6241）、RESTCONF（RFC 8040）；部分舊教材另提到 Cisco onePK（現行考綱不考，其狀態以 Cisco 官方公告為準） | **REST API**（Representational State Transfer API） |
 
 兩者都不是實體介面，而是「軟體介面」：通訊協定 + **應用程式介面（API，Application Programming Interface）**（讓程式之間交換資料的介面）。
 
@@ -65,7 +65,7 @@ NBI 的典型流程：App 對 controller 的 REST API 送出 **GET** 請求 → 
    - SBI：controller ↔ 設備。
    - NBI：App ↔ controller（REST API）。
    - 記法：Controller 在圖的中間，**往下（South）** 找設備，**往上（North）** 找 App。
-3. **SBI 例子（選兩個）**：OpenFlow、OpFlex、NETCONF、RESTCONF（部分舊題庫可能仍出現已停產的 onePK）。REST API 在考題中通常指 NBI（App ↔ controller）。
+3. **SBI 例子（選兩個）**：OpenFlow、OpFlex、NETCONF、RESTCONF（部分舊題庫可能仍出現 onePK，現行考綱不考）。REST API 在考題中通常指 NBI（App ↔ controller）。
 4. 陷阱：SBI/NBI **不是實體介面**，不是某個 port。
 5. 陷阱：「SDN 的 data plane 被集中到 controller」是錯的，**集中的是 control plane**。
 
@@ -79,7 +79,7 @@ NBI 的典型流程：App 對 controller 的 REST API 送出 **GET** 請求 → 
 | southbound interface (SBI) | 南向介面 | The software interface used for communication between the controller and the network devices it manages. |
 | northbound interface (NBI) | 北向介面 | The software interface that lets apps access the controller's data and make changes through it, typically a REST API. |
 | API (application programming interface) | 應用程式介面 | A software interface that allows two applications to exchange data. |
-| OpenFlow / OpFlex / NETCONF / RESTCONF | 南向介面的例子 | Common examples of southbound interfaces (legacy materials may also mention Cisco onePK, which is EOL). |
+| OpenFlow / OpFlex / NETCONF / RESTCONF | 南向介面的例子 | Common examples of southbound interfaces (legacy materials may also mention Cisco onePK, which is not on the current exam topics). |
 | centralized control plane | 集中式控制平面 | Control plane functions, such as calculating routes, are moved from each device to the controller. |
 
 ## 記憶口訣
@@ -112,4 +112,4 @@ D. Data plane interface
 ## 來源
 
 - CCNA 200-301 v1.1 考綱 6.2、6.3.a（Separation of control plane and data plane）、6.3.b（Northbound and Southbound APIs）— https://learningnetwork.cisco.com/s/ccna-exam-topics （經 WebSearch 摘要確認）
-- NETCONF（RFC 6241）— https://www.rfc-editor.org/rfc/rfc6241 ；RESTCONF（RFC 8040）— https://www.rfc-editor.org/rfc/rfc8040 ；Cisco onePK EOL 與 OpFlex／OpenFlow 定位（經 WebSearch 摘要確認，原文未直接開啟）。
+- NETCONF（RFC 6241）— https://www.rfc-editor.org/rfc/rfc6241 ；RESTCONF（RFC 8040）— https://www.rfc-editor.org/rfc/rfc8040 ；OpFlex／OpenFlow 屬 SBI 的定位（經 WebSearch 摘要確認，原文未直接開啟）；onePK 的停產狀態本次查核未能找到官方公告，已刪除「EOL」宣稱。

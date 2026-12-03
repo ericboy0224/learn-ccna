@@ -21,7 +21,7 @@ DHCP 櫃檯被你守住了，Hex 轉進下一個戰場：他在區域網路裡�
 
 **ARP 回顧**：ARP（Address Resolution Protocol）用已知的 IP 查對方的 MAC。流程是廣播的 ARP request，加上單播的 ARP reply。ARP 訊息直接放在 Ethernet frame 裡，**沒有 IP 標頭**，它的欄位有：**sender MAC / sender IP / target MAC / target IP**。
 
-**Gratuitous ARP（GARP，免費 ARP）**：沒有人問、自己主動送出的 ARP reply，目的地是廣播 MAC（全 F）。其他裝置收到就更新 ARP 表，交換器也更新 MAC 位址表。有些裝置在介面啟用或位址變更時會自動送。
+**Gratuitous ARP（GARP，免費 ARP）**：沒有人問、自己主動送出的 ARP reply，目的地是廣播 MAC（全 F）。其他裝置收到就可能更新 ARP 表（是否更新依作業系統實作而異）。有些裝置在介面啟用或位址變更時會自動送。
 
 **ARP poisoning／spoofing（ARP 中毒）**：攻擊者用偽造的 GARP（或搶答 reply），宣稱「閘道的 IP＝我的 MAC」。其他裝置更新 ARP 表後，往外的流量就先送給攻擊者，攻擊者可偷看、竄改再轉給真閘道，成為 **MITM（中間人）**。受害者通常毫無感覺。注意：閘道自己不會被改，因為那是它自己的 IP。
 

@@ -190,7 +190,7 @@ D. On-premises colocation
 ### Q11 [wireless-security] [難度 2]
 Which two statements about WPA2 and WPA3 are true? (Choose two.)
 
-A. WPA2 uses CCMP (AES-based), while WPA3 introduces GCMP (mandatory in Enterprise 192-bit mode) and SAE
+A. WPA2 uses CCMP (AES-based), while WPA3 adds SAE and its Enterprise 192-bit mode requires GCMP-256
 B. WPA3 Personal mode uses SAE to replace the vulnerable PSK handshake and protect against offline dictionary attacks
 C. WPA2 uses TKIP and WPA3 uses CCMP only
 D. The PSK is transmitted in clear text during the 4-way handshake in WPA2 Personal
@@ -198,7 +198,7 @@ E. Protected Management Frames (PMF) are mandatory in WPA2 and optional in WPA3
 
 <!-- AI-ONLY -->
 答案：A、B
-解析：CCNA 演進對應為 WPA → TKIP、WPA2 → CCMP、WPA3 → GCMP（依 Wi-Fi Alliance 規範，WPA3-Personal 預設用 CCMP-128 搭配 SAE 與強制 PMF，WPA3-Enterprise 192-bit 模式強制使用 GCMP-256）。SAE（Simultaneous Authentication of Equals）取代舊式 PSK 交握，可抵禦離線字典破解並提供 forward secrecy。C 錯：TKIP 是 WPA（第一代）。D 錯：PSK 不會在空中明文傳送。E 剛好反了：PMF 在 WPA2 是選配，WPA3 強制。
+解析：A 對：WPA2 以 CCMP（AES）為基礎；WPA3 新增 SAE，且 Enterprise 192-bit 模式強制 GCMP-256。CCNA 演進對應為 WPA → TKIP、WPA2 → CCMP、WPA3 → GCMP（依 Wi-Fi Alliance 規範，WPA3-Personal 預設用 CCMP-128 搭配 SAE 與強制 PMF，WPA3-Enterprise 192-bit 模式強制使用 GCMP-256）。SAE（Simultaneous Authentication of Equals）取代舊式 PSK 交握，可抵禦離線字典破解並提供 forward secrecy。C 錯：TKIP 是 WPA（第一代）。D 錯：PSK 不會在空中明文傳送。E 剛好反了：PMF 在 WPA2 是選配，WPA3 強制。
 中文大意：關於 WPA2 與 WPA3，哪兩項正確？（選兩個）
 <!-- /AI-ONLY -->
 

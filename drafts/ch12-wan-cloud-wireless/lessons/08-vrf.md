@@ -26,7 +26,7 @@ xp: 10
 - 預設所有路由器介面都在同一個「路由域」（routing domain），可以互相轉發；VRF 把介面分到不同 **VRF instance**，**不同 VRF 之間的流量預設不能互通**（要互通需 VRF leaking，進階主題，CCNA 不考）。
 - **只作用於 Layer 3 介面**：路由器介面、**SVI（Switch Virtual Interface）**、多層交換器的 routed port。不適用於 Layer 2 port。
 - 這裡講的是 **VRF-lite（VRF light，不搭配 MPLS）**；VRF 也常用來實現 MPLS VPN，但那不是本課範圍。
-- 設定細節不是 CCNA 考試內容（考綱 1.12 要求 explain 概念），只需理解目的。Packet Tracer 不支援 VRF，要實作需 Cisco Modeling Labs（CML）或實體設備。
+- 設定細節不是 CCNA 考試內容（考綱 1.12 要求 explain 概念），只需理解目的。Packet Tracer 對 VRF 的支援不明（社群回報指令會報 `Invalid input`，未找到官方說明），本章不安排 PT 實作；要實作建議用 Cisco Modeling Labs（CML）、GNS3 或實體設備。
 - 主要用途：ISP 用一台設備服務多個客戶 → ① 客戶流量彼此隔離 ② **客戶 IP 可以重疊**。
 
 ### VLAN vs VRF

@@ -37,13 +37,13 @@ xp: 10
 - **BSSID（Basic Service Set ID）**：AP 無線電的 **MAC address**，唯一識別一個 BSS。
 - **基本服務區域（BSA，Basic Service Area）**：AP 訊號可用的**實體範圍**。BSS 是「一群設備」，BSA 是「一塊區域」。
 - **客戶端／工作站（client／station，STA）**：向 BSS 要求 **associate（關聯）** 的無線設備。
-- **漫遊（roaming）**：在 ESS 裡從一個 AP 移到另一個 AP 時不必重新連線。相鄰 BSA 要有約 **10–15%** 重疊，否則移動時會斷線。
+- **漫遊（roaming）**：在 ESS 裡從一個 AP 移到另一個 AP 時不必重新連線。相鄰 BSA 要有適度重疊（Cisco Networking Academy 教材寫約 **10–15%**；實務設計指南常建議 15–20%，語音場景更高，以官方設計指南為準），否則移動時會斷線。
 - **MBSS**：連到有線網路的 AP 叫 **RAP（Root Access Point，根 AP）**，其他叫 **MAP（Mesh Access Point，網狀 AP）**；有類似動態路由協定的機制決定在 mesh 內走哪條路。
 
 ### 無線與有線的橋接：DS 與 VLAN（Virtual LAN）
 
 - 802.11 把上游有線網路稱為**分配系統（DS，Distribution System）**。
-- 每個 **SSID（WLAN）對應有線網路的一個 VLAN**。例：「Jeremy's Wi-Fi」→ VLAN 10，「Guest Wi-Fi」→ VLAN 11。
+- 每個 **SSID（WLAN）對應有線網路的一個 VLAN**。例：「Corp Wi-Fi」→ VLAN 10，「Guest Wi-Fi」→ VLAN 11。
 - 一台 AP 可以同時提供多個 WLAN，每個有自己的 SSID 與 **BSSID（通常末位遞增，例如 ...3456 與 ...3457）**，AP 與 switch 之間用 **trunk（802.1Q 幹線，可同時承載多個 VLAN）** 連線，允許 VLAN 10、11。
 - 同一台 AP 提供多個 BSS 時，**BSSID 一定要各自唯一**。
 

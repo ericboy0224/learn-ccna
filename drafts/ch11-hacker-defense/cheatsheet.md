@@ -42,7 +42,7 @@
 
 | 模式 | 丟違規 frame | 介面 err-disabled | Syslog / SNMP | Violation Count |
 |---|---|---|---|---|
-| **shutdown**（預設） | 是 | **是**（`Secure-shutdown`） | 是（關門時 1 次） | 1 |
+| **shutdown**（預設） | 是 | **是**（`Secure-shutdown`） | 是（關門時） | 增加 |
 | **restrict** | 是 | 否（維持 `Secure-up`） | 是（每次違規） | 每個違規 frame +1 |
 | **protect** | 是 | 否（維持 `Secure-up`） | **否** | **不增加** |
 
@@ -73,3 +73,7 @@
 | Port Security | `errdisable recovery cause psecure-violation` |
 | DHCP Snooping 限速 | `errdisable recovery cause dhcp-rate-limit` |
 | DAI 限速 | `errdisable recovery cause arp-inspection` |
+
+## 來源
+
+- 彙整自 lessons 01–09 的 `## 來源`；原文未直接開啟，細節以官方文件為準。

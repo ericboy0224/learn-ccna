@@ -98,7 +98,7 @@ D. Both underlay and overlay refer exclusively to northbound REST APIs.
 <!-- AI-ONLY -->
 答案：B
 中文大意：在 Cisco SD-Access 中，underlay 與 overlay 的角色差異為何？
-解析：Underlay 是底層實體設備與線路（通常跑 IGP 如 IS-IS）提供 fabric 節點間的 IP 連線；overlay 是建立在 underlay 之上的虛擬邏輯網路（以 VXLAN 做 data plane 封裝、LISP 做 control plane、TrustSec SGT 做政策分段）；兩者合稱 fabric。A 把兩者講反；C、D 錯誤。
+解析：Underlay 是底層實體設備與線路（通常跑 IGP，如 IS-IS 或 OSPF）提供 fabric 節點間的 IP 連線；overlay 是建立在 underlay 之上的虛擬邏輯網路（以 VXLAN 做 data plane 封裝、LISP 做 control plane、TrustSec SGT 做政策分段）；兩者合稱 fabric。A 把兩者講反；C、D 錯誤。
 <!-- /AI-ONLY -->
 
 ### Q7 [ai-ml] [難度 2]

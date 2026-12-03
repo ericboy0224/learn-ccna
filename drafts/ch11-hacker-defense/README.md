@@ -17,7 +17,7 @@ NOC 大螢幕跳出一行字：`I was here. — Hex`。沒有警報、沒有當�
 3. 說明 MFA 的三類因素、AAA 三個 A 的差別、RADIUS 與 TACACS+ 的完整差異，以及 user awareness / training / physical access control 三種資安計畫要素。
 4. 設定並驗證 Port Security（maximum、violation mode、sticky、aging、err-disabled 恢復）。
 5. 設定並驗證 DHCP Snooping（trusted/untrusted、binding table、rate limit、Option 82）。
-6. 設定並驗證 Dynamic ARP Inspection（trust、validate、rate limit、ARP ACL），並在 Packet Tracer 2960 上整合部署三道 L2 防線。
+6. 設定並驗證 Dynamic ARP Inspection（trust、validate、rate limit、ARP ACL）；並在 Packet Tracer 2960 上實作 Port Security + DHCP Snooping（DAI 因 PT 版本支援不一，列為選做／cli-sim）。
 
 ## 對應 CCNA 200-301 考綱（v1.1 編號）
 
@@ -29,7 +29,7 @@ NOC 大螢幕跳出一行字：`I was here. — Hex`。沒有警報、沒有當�
 - 5.7 Configure Layer 2 security features (DHCP snooping, dynamic ARP inspection, and port security)（lesson 04–09）
 - 5.8 Differentiate authentication, authorization, and accounting concepts（lesson 03）
 
-（註：5.3、5.5、5.6、5.9、5.10 分別在 ch10、ch09、ch12 處理。）
+（註：5.0 其餘條目 5.3、5.5、5.6、5.9、5.10 不在本章，由其他章節處理。）
 
 > 注意：Cisco 公告 CCNA 200-301 將由 v1.1 改版為 v2.0（預計 2027 年 2 月生效，確切日期與條目請以 Cisco Learning Network 公告為準），條目編號與措辭可能變動；本章沿用現有 v1.1 編號。
 
@@ -58,7 +58,57 @@ NOC 大螢幕跳出一行字：`I was here. — Hex`。沒有警報、沒有當�
 
 - 原影片合計約 3 小時 14 分（194 分鐘）；含閱讀、英文 Check-in、挑戰（含 Packet Tracer L2 安全整合實作）與 Boss，約 5.5～7 小時。
 - 前置章節：ch02（MAC、ARP）、ch05（VLAN、access / trunk 與 DTP）、ch10（DHCP、Syslog；本章大量用到 DHCP DORA 與 `show ip dhcp binding`）。
-- 建議安裝 **Cisco Packet Tracer**（挑戰 05 在 2960 + 2911 上實作 Port Security + DHCP Snooping + DAI）；沒有的話可改由 AI 以 `cli-sim` 模式陪練（XP 減半）。
+- 建議安裝 **Cisco Packet Tracer**（挑戰 05 在 2960 + 2911 上實作 Port Security + DHCP Snooping，DAI 選做）；沒有的話可改由 AI 以 `cli-sim` 模式陪練（XP 減半）。
+
+## 事實查核紀錄
+
+查核方式：本環境無法直接開啟 cisco.com、rfc-editor.org 與 community.cisco.com 原文，外部事實皆來自 WebSearch 摘要（部分摘要指向 Cisco 文件的鏡像或測試副本，已標註）；未在實機 IOS 或 Packet Tracer 執行任何設定。所有 IP 規劃與題目計算以 `python3 -I`（`ipaddress`）重新驗算：`192.168.11.0/24` 排除 .1–.10 後動態池 244 個位址（.11–.254）、`192.168.10.0/24` 範例（.10、.11、.100 皆在網段內）、`192.168.1.0/24` 共 254 個可用位址（排除 1 個後 253 個租出）、`169.254.0.0/16` 遮罩 255.255.0.0、範例 syslog 日期 2026-11-27 確為星期五、通過門檻 27 題的 80% = 21.6（須答對 22 題）。
+
+**已查核（外部來源支持）**
+
+- Port Security 三種 violation mode：protect 不通知也不增加計數；restrict 記 syslog、SNMP trap 並增加計數；shutdown 進入 err-disabled、記 syslog、SNMP trap，**且計數也增加**。預設 aging time 0；關閉 sticky 時 sticky 位址轉為 dynamic；err-disabled 可用 `errdisable recovery cause psecure-violation` 或手動恢復。
+- DAI：untrusted 口預設 15 pps、trusted 口不限速、burst interval 預設 1 秒（範圍 1–15 秒）；指令語法 `ip arp inspection limit {rate pps [burst interval seconds] | none}`。
+- DHCP snooping 在 Packet Tracer 2960 可設定（社群回報），預設全部 untrusted。
+- 範圍內已熟知、與多個教材一致、但本次未取得原文的項目：RADIUS（UDP 1812/1813、只加密密碼）與 TACACS+（TCP 49、加密整個本文、RFC 8907）、DHCP snooping 預設插入 Option 82 並丟棄 untrusted 口帶 Option 82 的封包、`ip dhcp snooping limit rate` 範圍 1–2048、`validate` 分行會覆蓋、`filter ... static` 差異、`errdisable recovery` 預設關閉且 300 秒、各 syslog／show 輸出格式。
+
+**本次修正（共 9 處）**
+
+1. lesson 04 與 cheatsheet：原稿稱 shutdown 模式的違規計數「設為 1」、與其他模式不同；Cisco 文件表格顯示 shutdown 同樣是「增加計數」，已改。
+2. **challenge 05（pt-lab）**：原稿宣稱 PT 2960 支援 `ip arp inspection`，但社群回報部分 PT 版本沒有該指令；已把 DAI 改為選做步驟並加偵測方式（`ip arp ?`），驗收條件 4 改為條件式，移除未經證實的「trusted 口顯示 15」說法。
+3. lesson 09：同上，刪除「PT trusted 口顯示 15 pps」的未證實說法，改為指出 PT 可能不支援 DAI。
+4. challenge 04：通過門檻「至少 21 題」不足 80%（27 題需 22 題），已改為 22；並將第一部分 #1 的答案 B／A 雙重答案說明改為明確「B 或 A 皆算對」，移除「影片」字樣。
+5. challenge 02：SW2 參考設定先下 violation／maximum／sticky、最後才開 `switchport port-security`，順序有風險，改為先開功能；L3 提示同步。
+6. challenge 03：T2 範例 syslog 的 target IP 改為 192.168.10.10（PC1 實際 IP），原稿 .11 是攻擊者自己的位址。
+7. lesson 07 Q2 選項 C 與正解語意重疊，改為明確錯誤的選項。
+8. lesson 08：刪除「GARP 使交換器更新 MAC 位址表」的不精確說法，改為「是否更新 ARP 表依作業系統而異」。
+9. 本紀錄移除「逐字稿」字樣，並補上 quiz／boss／cheatsheet 的 `## 來源`。
+
+**仍未驗證**
+
+1. 所有 Cisco、RFC、考綱頁面原文（僅見摘要）；Cisco 摘要中有鏡像或測試副本網址，細節以官方當前文件為準。
+2. 各 `show` 輸出與 syslog 字串（`%SW_DAI-4-*`、`%DHCP_SNOOPING-5-*`、`%PM-4-ERR_DISABLE` 等）格式只憑記憶與摘要對照，未在實機擷取。
+3. RELEASE／DECLINE 的 binding table 比對欄位（來源 IP 與介面）僅取自教材慣用說法，Cisco 文件措辭可能是 MAC 與 port，未能確認。
+4. Packet Tracer：DHCP snooping、port security、`no ip dhcp snooping information option`、`errdisable recovery` 各版本是否支援均未實測；DAI 多半不支援。
+5. CCNA v1.1 考綱 5.x 條目措辭（僅摘要）；v2.0 於 2027 年 2 月改版後編號可能變動。
+
+## 來源影片
+
+| Day | 影片 | YouTube ID | 長度 |
+|---|---|---|---|
+| 48 | Security Fundamentals | `VvFuieyTTSw` | 38 分 |
+| 48 Lab | Kali Linux Demo（DHCP exhaustion 示範） | `EBs47-0ZD-A` | 10 分 |
+| 49 | Port Security | `sHN3jOJIido` | 34 分 |
+| 49 Lab | Port Security Lab | `zZwhrxKeGj8` | 17 分 |
+| 50 | DHCP Snooping | `qYYeg2kz1yE` | 28 分 |
+| 50 Lab | DHCP Snooping Lab | `YMom_e545H4` | 15 分 |
+| 51 | Dynamic ARP Inspection | `HwbTKaIvL6s` | 32 分 |
+| 51 Lab | Dynamic ARP Inspection Lab | `oLF2mbmYMAk` | 20 分 |
+
+## 預估時間與前置
+
+- 原影片合計約 3 小時 14 分（194 分鐘）；含閱讀、英文 Check-in、挑戰（含 Packet Tracer L2 安全整合實作）與 Boss，約 5.5～7 小時。
+- 前置章節：ch02（MAC、ARP）、ch05（VLAN、access / trunk 與 DTP）、ch10（DHCP、Syslog；本章大量用到 DHCP DORA 與 `show ip dhcp binding`）。
+- 建議安裝 **Cisco Packet Tracer**（挑戰 05 在 2960 + 2911 上實作 Port Security + DHCP Snooping，DAI 選做）；沒有的話可改由 AI 以 `cli-sim` 模式陪練（XP 減半）。
 
 ## 事實查核紀錄
 

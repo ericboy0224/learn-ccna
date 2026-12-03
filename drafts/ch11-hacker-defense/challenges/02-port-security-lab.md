@@ -40,7 +40,7 @@ English check: *SW1 `Fa0/1–3` show `Secure-up` (shutdown, max 1, aging 60), SW
 
 - **L1**：想想預設 `dynamic auto` 介面能不能直接開 port security？以及三種 violation mode 哪一個會關介面。
 - **L2**：先 `interface range fa0/1 - 3`、`switchport mode access`，再 `switchport port-security`；SW2 要用 `maximum 4`、`violation restrict`、`mac-address sticky`；檢查用 `show port-security`、`show port-security interface`、`show port-security address`。
-- **L3**：SW1 骨架：`interface range fa0/1 - 3` → `switchport mode access` → `switchport port-security` → `switchport port-security aging time 60`。SW2 骨架：`interface gi0/1` → `switchport mode access` → 三條 port-security 設定（violation、maximum、mac-address sticky）→ `switchport port-security`。全域別忘了 `errdisable recovery ...`，最後 `write memory`。
+- **L3**：SW1 骨架：`interface range fa0/1 - 3` → `switchport mode access` → `switchport port-security` → `switchport port-security aging time 60`。SW2 骨架：`interface gi0/1` → `switchport mode access` → `switchport port-security` → 再設 violation、maximum、mac-address sticky。全域別忘了 `errdisable recovery ...`，最後 `write memory`。
 
 ## AI-ONLY
 
@@ -61,10 +61,10 @@ SW2：
 ```
 SW2(config)# interface GigabitEthernet0/1
 SW2(config-if)# switchport mode access
+SW2(config-if)# switchport port-security
 SW2(config-if)# switchport port-security violation restrict
 SW2(config-if)# switchport port-security maximum 4
 SW2(config-if)# switchport port-security mac-address sticky
-SW2(config-if)# switchport port-security
 SW2(config-if)# exit
 SW2(config)# errdisable recovery cause psecure-violation
 SW2(config)# errdisable recovery interval 120

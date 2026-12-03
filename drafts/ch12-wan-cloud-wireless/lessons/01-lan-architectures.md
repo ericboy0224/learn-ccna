@@ -56,7 +56,7 @@ xp: 10
 
 ### 三層式（Three-tier）
 
-當 Distribution 一多（Cisco 建議：同一地點**超過 3 個** Distribution 區塊），彼此全連的線路會暴增，不好擴充。解法：在 Distribution 上方加一個 **核心層（Core layer）**，每個 Distribution 只要連到 Core 就好。
+當 Distribution 一多（例如園區有很多棟大樓／很多個 Distribution 區塊；多少個才該加 Core 沒有 Cisco 官方硬性門檻，常見經驗是超過 3 個左右），彼此全連的線路會暴增，不好擴充。解法：在 Distribution 上方加一個 **核心層（Core layer）**，每個 Distribution 只要連到 Core 就好。
 
 - Core 的目標是 **速度**（fast transport）：只做快速轉發，**避免** QoS marking/classification、安全功能等耗 CPU 的操作。
 - Core 的連線**全部是 Layer 3**，**絕對沒有 STP**。
@@ -153,4 +153,4 @@ D. Servers connect directly to spine switches for lower latency
 ## 來源
 
 - CCNA 200-301 v1.1 考綱 1.2（Two-tier、Three-tier、Spine-leaf、SOHO）與 1.1.h（PoE）— https://learningnetwork.cisco.com/s/ccna-exam-topics （經 WebSearch 摘要確認）
-- Cisco Campus LAN and Wireless LAN Design Guide（Three-tier、Collapsed Core、>3 Distribution 區塊加入 Core 層建議）與 Cisco Data Center Spine-and-Leaf Architecture 白皮書 — https://www.cisco.com/ （經 WebSearch 摘要確認，原文未直接開啟）。
+- Cisco Campus LAN and Wireless LAN Design Guide（Three-tier、Collapsed Core 概念；「>3 個 Distribution 區塊才加 Core」未找到官方硬性規定，僅作經驗法則）與 Cisco Data Center Spine-and-Leaf Architecture 白皮書 — https://www.cisco.com/ （經 WebSearch 摘要確認，原文未直接開啟）。

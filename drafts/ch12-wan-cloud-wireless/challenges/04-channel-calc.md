@@ -11,7 +11,7 @@ topics: [rf, 2.4ghz, channels, overlap, frequency, period]
 
 Rooty 遞給你一張辦公室平面圖，上面有幾台 AP 已經被前任亂選了通道：「抱怨『Wi-Fi 時快時慢』的人，八成住在重疊的頻道上。給我算清楚：每個頻道佔哪一段頻率、兩個頻道重不重疊、一排 AP 最多能同時用幾個互不干擾的頻道。」
 
-English task: *Calculate 2.4 GHz center frequencies and channel ranges (using the classic 22 MHz DSSS channel-width exam model), determine channel overlap in MHz, select maximum non-overlapping channel sets, and compute RF signal periods ($T = 1/f$).*
+English task: *Calculate 2.4 GHz center frequencies and channel ranges (using the classic 22 MHz DSSS channel-width exam model), determine channel overlap in MHz, select maximum non-overlapping channel sets, and compute RF signal periods (T = 1/f).*
 
 本關採 CCNA 常見的經典 2.4 GHz（802.11b DSSS）**22 MHz** 簡化方框模型：相鄰通道中心間隔 5 MHz、channel 1 佔 2401–2423 MHz（與 2–5 重疊）、北美不重疊組合為 **1、6、11**；以及頻率與週期互為倒數（4 Hz → 0.25 秒）。（註：現代 802.11g/n/ax OFDM 使用 20 MHz 寬度，但因中心間隔同為 5 MHz，實務與考試仍使用 1、6、11 作為不重疊組合。）
 
@@ -46,7 +46,7 @@ English task: *Calculate 2.4 GHz center frequencies and channel ranges (using th
 
 每類至少答對 2 題才算通過本關。
 
-English check: *At least 2 correct calculations with formulas shown for each of Types A (center/range), B (overlap check), C (maximum non-overlapping set), and D (period $T = 1/f$).*
+English check: *At least 2 correct calculations with formulas shown for each of Types A (center/range), B (overlap check), C (maximum non-overlapping set), and D (period T = 1/f).*
 
 ## 提示
 
@@ -80,12 +80,12 @@ English check: *At least 2 correct calculations with formulas shown for each of 
 | 10 | C | 可選 1,3,6,8,11 | 最多 3 個，1、6、11 |
 | 11 | C | 可選 3,5,7,9 | 最多 2 個，例如 3、9 |
 | 12 | C | 可選 1,2,3 | 最多 1 個（任選其一） |
-| 13 | D | 4 Hz | 0.25 秒（影片原例） |
+| 13 | D | 4 Hz | 0.25 秒（經典教材例） |
 | 14 | D | 50 Hz | 0.02 秒 = 20 ms |
 | 15 | D | 2.4 GHz | 約 0.4167 ns |
 | 16 | D | 5 GHz | 0.2 ns |
 
-驗算腳本的檢查項目：① channel 1 的範圍 = 2401–2423；② channel 1 只與 2、3、4、5 重疊（與影片敘述一致）；③ 類型 C 的貪婪結果用暴力窮舉（所有子集）交叉驗證；④ 週期用有理數（Fraction）計算，避免浮點誤差。
+驗算腳本的檢查項目：① channel 1 的範圍 = 2401–2423；② channel 1 只與 2、3、4、5 重疊（與常見教材敘述一致）；③ 類型 C 的貪婪結果用暴力窮舉（所有子集）交叉驗證；④ 週期用有理數（Fraction）計算，避免浮點誤差。
 
 ### 標準解題示範
 
@@ -97,12 +97,12 @@ English check: *At least 2 correct calculations with formulas shown for each of 
 
 | 錯誤 | 說明 |
 |---|---|
-| 以為相鄰兩個頻道（如 1 與 2）不重疊 | 1 與 2 中心只差 5 MHz，22 − 5 = 17 MHz 重疊；影片：channel 1 與 2、3、4、5 重疊 |
+| 以為相鄰兩個頻道（如 1 與 2）不重疊 | 1 與 2 中心只差 5 MHz，22 − 5 = 17 MHz 重疊；channel 1 與 2、3、4、5 重疊 |
 | 認為 1 與 5 不重疊 | 差 4 個頻道 = 20 MHz < 22 MHz，仍有 2 MHz 重疊；要差到 5 個頻道才不重疊 |
 | 把「差 5 個頻道」誤背成「差 5 MHz」 | 中心間隔是 5 MHz × 頻道差；5 個頻道 = 25 MHz |
 | 週期單位算錯（把 GHz 當成 MHz） | 2.4 GHz = 2.4 × 10⁹ Hz，週期約 0.4167 ns，不是微秒 |
 | 在 5 GHz 也套用 1-6-11 | 1-6-11 只是 2.4 GHz（北美）的不重疊組合；5 GHz 的通道本身不互相重疊 |
-| 把 1-6-11 當成全世界唯一組合 | 影片：北美外可以用其他組合，但 CCNA 要記 1、6、11 |
+| 把 1-6-11 當成全世界唯一組合 | 北美以外可以用其他組合，但 CCNA 要記 1、6、11 |
 
 ## 來源
 

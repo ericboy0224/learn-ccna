@@ -46,7 +46,7 @@ xp: 10
    │   ├ Active：client 送 Probe Request → AP 回 Probe Response
    │   └ Passive：client 聽 AP 定期廣播的 Beacon
    ▼
-   Authentication（例如送密碼）
+   Authentication（802.11 Open System 認證，形式上的步驟）
 狀態 2：已認證、未關聯
    ▼
    Association Request → Association Response

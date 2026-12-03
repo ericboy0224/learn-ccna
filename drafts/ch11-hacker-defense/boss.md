@@ -212,3 +212,7 @@ SW1(config)# errdisable recovery cause arp-inspection
 
 - 4 關全過且未用 L3 → 150 XP；用了 L3 → XP 減半，並將對應主題加入 `weak_topics`。
 - 常見弱點標記：RADIUS vs TACACS+、MFA 跨類別、Port Security `dynamic auto` 限制、DHCP Option 82、DAI `validate` 單行指令與 `static` 關鍵字、三個 `errdisable recovery cause`。
+
+## 來源
+
+- 同 quiz.md：見 lessons 04–09 的 `## 來源`；IP 範例已用 `python3 -I` 驗算。

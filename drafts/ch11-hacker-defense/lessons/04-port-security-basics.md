@@ -42,7 +42,7 @@ Command rejected: GigabitEthernet0/1 is a dynamic port.
 
 | 模式 | 丟棄違規流量 | 介面關閉（err-disabled） | 產生 syslog / SNMP | 違規計數 |
 |---|---|---|---|---|
-| **shutdown**（預設） | 是 | **是** | 是（只在關閉那一次） | 設為 1（重新啟用後歸零） |
+| **shutdown**（預設） | 是 | **是** | 是（介面關閉時） | 增加（Cisco 文件：shutdown 也會增加計數） |
 | **restrict** | 是 | 否 | 是（每次違規） | 每個違規 frame +1 |
 | **protect** | 是 | 否 | **否** | **不增加** |
 

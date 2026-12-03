@@ -74,10 +74,10 @@ S7. 交換器 Gi0/2 因 DHCP 訊息速率太高進入 err-disabled，Hex 的筆�
 
 ## 驗收條件
 
-- 第一部分 10 題、第二部分 10 題、第三部分 7 題，答對 80% 以上（至少 21 題）才算過。
+- 第一部分 10 題、第二部分 10 題、第三部分 7 題，答對 80% 以上（至少 22 題）才算過。
 - 第三部分至少要寫出「攻擊名稱」與「一個正確的防禦」才算對一題；S7 要寫對順序。
 
-English check: *At least 80% accuracy (21/27 items) across Parts 1–3, including exact remediation order for S7 (remove offending host before `shutdown`/`no shutdown` or recovery).*
+English check: *At least 80% accuracy (22/27 items) across Parts 1–3, including exact remediation order for S7 (remove offending host before `shutdown`/`no shutdown` or recovery).*
 
 ## 提示
 
@@ -92,10 +92,10 @@ English check: *At least 80% accuracy (21/27 items) across Parts 1–3, includin
 
 | # | 攻擊 | CIA | 最對症的防禦 | 說明 |
 |---|---|---|---|---|
-| 1 | DHCP starvation | A | B（亦可加 A） | Rate limit 才擋得住「同時偽造 MAC 與 CHADDR」；port security maximum 同時能限制 MAC 數量。以 B 為主答案，答 A 也可酌情給分但需說明 |
+| 1 | DHCP starvation | A | B 或 A 皆算對 | DHCP snooping rate limit 擋 DHCP 訊息速率；port security `maximum` 限制單口 MAC 數量，同樣能擋偽造大量 MAC。兩者皆可，說明理由即可 |
 | 2 | Rogue DHCP server | C+I（MITM） | B | untrusted 口丟棄 OFFER/ACK/NAK。單一 MAC 的冒牌伺服器用 port security 擋不住 |
 | 3 | ARP spoofing | C+I | C | DAI 比對 binding table |
-| 4 | MAC flooding | A（兼有 C：frame 被 flood 可被偷看） | A | Port security 限制每口 MAC 數量。影片以「耗盡攻擊的副作用」說明，答 A 即可，C 為加分 |
+| 4 | MAC flooding | A（兼有 C：frame 被 flood 可被偷看） | A | Port security 限制每口 MAC 數量。耗盡攻擊的副作用之一；答 A 即可，C 為加分 |
 | 5 | Reconnaissance | 本身不直接破壞 CIA（蒐集公開資訊） | H | 不算攻擊本身；若硬要選 CIA 可寫「無／為後續攻擊鋪路」 |
 | 6 | TCP SYN flood | A | G | 偽造來源 IP 所以 SYN-ACK 不會回到攻擊者 |
 | 7 | DDoS | A | G | Botnet 來源分散 |

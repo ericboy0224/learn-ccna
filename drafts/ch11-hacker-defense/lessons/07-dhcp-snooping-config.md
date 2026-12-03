@@ -132,7 +132,7 @@ D. No; DHCP snooping only protects VLAN 1
 **Q2.** Clients in VLAN 10 cannot obtain IP addresses, and `show ip dhcp snooping binding` is empty. The legitimate DHCP server connects to `Gi0/1`. What should you check first?
 A. Whether `Gi0/1` is configured with `ip dhcp snooping trust` (and whether Option 82 insertion needs `no ip dhcp snooping information option`)
 B. Whether `Gi0/1` has `switchport port-security maximum 1`
-C. Whether `Gi0/1` is configured as `untrusted`
+C. Whether the client-facing ports are configured with `ip dhcp snooping trust`
 D. Whether STP root guard is enabled on `Gi0/1`
 
 **Q3.** Which global command enables automatic recovery for interfaces err-disabled due to exceeding the DHCP snooping rate limit?

@@ -1,15 +1,16 @@
 ---
 id: ch11-c05
+title: 在 Packet Tracer 打造 L2 堡壘
 type: pt-lab
 xp: 40
 topics: [port-security, sticky, dhcp-snooping, dai, err-disabled, packet-tracer]
 ---
 
-# 挑戰 05：在 Packet Tracer 打造三層 L2 堡壘（Port Security + DHCP Snooping + DAI）
+# 挑戰 05：在 Packet Tracer 打造 L2 堡壘（Port Security + DHCP Snooping，DAI 為選做）
 
 ## 目標
 
-Rooty 指著新進部門的接入交換器：「講再多原理，不如親手把三把鎖一起裝上去。在 Packet Tracer 用一台 2911 當 DHCP 伺服器兼閘道，一台 2960 當接入交換器，同時啟用 **Port Security**、**DHCP Snooping** 與 **Dynamic ARP Inspection（DAI）**，最後實測拔換電腦觸發 err-disabled 再救回來。」
+Rooty 指著新進部門的接入交換器：「講再多原理，不如親手把三把鎖一起裝上去。在 Packet Tracer 用一台 2911 當 DHCP 伺服器兼閘道，一台 2960 當接入交換器，同時啟用 **Port Security**、**DHCP Snooping**，並在你的 PT 版本支援時加上 **Dynamic ARP Inspection（DAI）**，最後實測拔換電腦觸發 err-disabled 再救回來。」
 
 English task: *Build a VLAN 10 LAN in Packet Tracer using a 2911 router (DHCP server and gateway), a 2960 switch, and three PCs (PC1, PC2, and Rogue-PC). Configure Port Security (max 1, sticky, shutdown), DHCP Snooping (VLAN 10, uplink trust, untrusted rate limit 10 pps, Option 82 disabled), and Dynamic ARP Inspection (VLAN 10, uplink trust, `validate src-mac dst-mac ip`), verify the binding table and connectivity, and trigger and recover a Port Security violation.*
 
@@ -51,9 +52,10 @@ IP 規劃（已用 `python3 -I` 與 `ipaddress` 驗算：網段 `192.168.11.0/24
 | `PC2` | `FastEthernet0` → `SW1 Fa0/2` | DHCP（`192.168.11.x`） | `192.168.11.1` | 同上 |
 
 **Packet Tracer 2960 支援與限制提醒**（依 Cisco NetAcad Packet Tracer 2960 教學實驗摘要整理，尚未在每個 PT 小版本逐一實測，請以你的 PT 版本 `?` 查詢為準）：
-- Packet Tracer 的 **2960** 支援 `switchport port-security`（含 `maximum`、`violation`、`mac-address sticky`）、`ip dhcp snooping`（含 `vlan`、`trust`、`limit rate`）、`ip arp inspection`（含 `vlan`、`trust`、`validate`）。
-- 已知模擬器差異：在部分 PT 版本中，`show ip arp inspection interfaces` 對 trusted 介面可能仍顯示 `15` pps（實機 IOS 顯示 `None`）；另部分 PT 版本不支援 `errdisable recovery`，若不支援請直接使用手動 `shutdown` → `no shutdown` 恢復即可。
-- **順序很重要**：請在設定好 **DHCP Snooping** 之後，讓 `PC1` 與 `PC2` 透過 DHCP 重新取得 IP（讓 binding table 建立），再啟用 **DAI**；否則 binding table 還是空的，DAI 會擋掉所有 PC 的 ARP！
+- Packet Tracer 的 **2960** 一般可設定 `switchport port-security`（含 `maximum`、`violation`、`mac-address sticky`）與 `ip dhcp snooping`（含 `vlan`、`trust`、`limit rate`）。
+- **DAI 風險**：多個社群討論指出，部分 Packet Tracer 版本（例如 7.x）的 2960 **沒有 `ip arp inspection` 指令**（在 `ip ?` 看不到 `arp`），官方未提供支援清單。因此本實驗的 DAI 是**選做步驟**：先在 SW1 輸入 `ip arp ?` 或 `ip arp inspection ?` 確認；若不支援，跳過步驟 5，DAI 改請 AI 以 `cli-sim` 陪練（見挑戰 03）。
+- 部分 PT 版本可能不支援 `no ip dhcp snooping information option` 或 `errdisable recovery`；不支援時直接用手動 `shutdown` → `no shutdown` 恢復。以上皆以你的 PT 版本 `?` 查詢為準，我們沒有在實機 PT 逐版本測試。
+- **順序很重要**：請在設定好 **DHCP Snooping** 之後，讓 `PC1` 與 `PC2` 透過 DHCP 重新取得 IP（讓 binding table 建立），再啟用 **DAI**（若有支援）；否則 binding table 還是空的，DAI 會擋掉所有 PC 的 ARP！
 
 ## 步驟
 
@@ -74,7 +76,7 @@ IP 規劃（已用 `python3 -I` 與 `ipaddress` 驗算：網段 `192.168.11.0/24
    - 在 `Fa0/1–2` 啟用 `switchport port-security`、`maximum 1`、`violation shutdown`、`mac-address sticky`。
    - 從 `PC1` 與 `PC2` 各 `ping 192.168.11.1` 一次觸發 sticky 學習，再存檔（`write memory`）。
    驗證：`SW1# show port-security`、`SW1# show port-security interface fa0/1`、`SW1# show running-config interface fa0/1`（看到自動寫入的 sticky MAC）。
-5. **在 `SW1` 啟用 Dynamic ARP Inspection（DAI）**：
+5. **（選做，僅限 PT 版本支援時）在 `SW1` 啟用 Dynamic ARP Inspection（DAI）**：
    - 全域啟用 `ip arp inspection vlan 10` 與 `ip arp inspection validate src-mac dst-mac ip`（**寫在同一行**！）。
    - 在上行口 `Gi0/1` 設 `ip arp inspection trust`。
    - 再次從 `PC1` `ping 192.168.11.1` 與 `PC2` 的 IP，確認合法 ARP 通過 DAI。
@@ -91,7 +93,7 @@ IP 規劃（已用 `python3 -I` 與 `ipaddress` 驗算：網段 `192.168.11.0/24
 1. `SW1# show ip dhcp snooping binding`：列出 2 筆紀錄（`PC1` 與 `PC2` 的 MAC、IP `192.168.11.x`、VLAN `10`、`Fa0/1` 與 `Fa0/2`）。
 2. `SW1# show ip dhcp snooping`：顯示 `Switch DHCP snooping is enabled`、VLAN `10`、`Gi0/1` Trusted `yes`、`Fa0/1` 與 `Fa0/2` Trusted `no` 且 Rate limit `10`。
 3. `SW1# show port-security interface fa0/1`：顯示 `Port Security : Enabled`、`Violation Mode : Shutdown`、`Maximum MAC Addresses : 1`、`Sticky MAC Addresses : 1`。
-4. `SW1# show ip arp inspection vlan 10`：顯示 `Source Mac Validation : Enabled`、`Destination Mac Validation : Enabled`、`IP Address Validation : Enabled`，VLAN 10 `Active`。
+4. （選做，僅 PT 支援 DAI 時）`SW1# show ip arp inspection vlan 10`：顯示 `Source Mac Validation : Enabled`、`Destination Mac Validation : Enabled`、`IP Address Validation : Enabled`，VLAN 10 `Active`。
 5. 違規實測記錄：接上 `Rogue-PC` 後 `show interfaces status` 顯示 `Fa0/1` 為 `err-disabled`（或 `show port-security interface fa0/1` 為 `Secure-shutdown`、`Security Violation Count : 1`）；換回 `PC1` 並手動恢復後，`PC1> ping 192.168.11.1` 出現 `Reply from`。
 6. 觀念簡答（英文或中文皆可）：
    - *Why did we wait until `PC1` and `PC2` obtained DHCP leases under DHCP Snooping before enabling DAI on VLAN 10?*

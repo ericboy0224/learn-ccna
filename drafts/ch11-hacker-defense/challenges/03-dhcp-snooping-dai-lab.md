@@ -191,7 +191,7 @@ OFFER 是伺服器訊息，在 untrusted 口一律丟棄，不做其他檢查。
 
 - T2（PC2 冒充閘道）：
 ```
-%SW_DAI-4-DHCP_SNOOPING_DENY: 1 Invalid ARPs (Req) on Gi0/3, vlan 10.([0050.7966.6802/192.168.10.1/0000.0000.0000/192.168.10.11/10:21:34 UTC Fri Nov 27 2026])
+%SW_DAI-4-DHCP_SNOOPING_DENY: 1 Invalid ARPs (Req) on Gi0/3, vlan 10.([0050.7966.6802/192.168.10.1/0000.0000.0000/192.168.10.10/10:21:34 UTC Fri Nov 27 2026])
 ```
 Sender MAC 0050.7966.6802 + sender IP 192.168.10.1 在 binding table 找不到對應（該 MAC 綁的是 192.168.10.11），所以丟棄；`show ip arp inspection` 的 `Dropped` 與 `DHCP Drops` 同步增加。
 

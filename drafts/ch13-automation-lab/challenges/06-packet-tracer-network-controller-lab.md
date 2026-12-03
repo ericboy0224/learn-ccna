@@ -16,7 +16,7 @@ English task: *Build a small campus lab in Packet Tracer with a 2911 router, a 2
 設備（Packet Tracer 8.x 內建）：
 - 1 台 **2911** Router（`R1`）
 - 1 台 **2960** Switch（`SW1`）
-- 1 台 **Network Controller**（位於 Packet Tracer 下方 `End Devices` → `Network Controller`）
+- 1 台 **Network Controller**（位於 Packet Tracer 裝置面板的 `End Devices` 類別）
 - 1 台 **PC**（`PC-Admin`）
 
 ```
@@ -37,7 +37,7 @@ English task: *Build a small campus lab in Packet Tracer with a 2911 router, a 2
 | 連線 | 線材 | 原因 |
 |---|---|---|
 | `R1 G0/0` ↔ `SW1 Fa0/1` | Copper Straight-Through | Router 與 Switch 屬不同類設備 |
-| `SW1 Fa0/2` ↔ `Network Controller FastEthernet0` | Copper Straight-Through | 終端控制器與 Switch 屬不同類設備 |
+| `SW1 Fa0/2` ↔ `Network Controller` 的網路介面（介面名稱依 PT 版本顯示為準） | Copper Straight-Through | 終端控制器與 Switch 屬不同類設備 |
 | `SW1 Fa0/3` ↔ `PC-Admin FastEthernet0` | Copper Straight-Through | PC 與 Switch 屬不同類設備 |
 
 IP 規劃（已用 `python3 -I` 與 `ipaddress` 驗算：管理網段 `192.168.13.0/24`，所有位址均為合法主機位址且無重複；`R1 Loopback0` 使用 `10.13.0.1/32` 作為自動化盤點辨識介面）：
@@ -47,7 +47,7 @@ IP 規劃（已用 `python3 -I` 與 `ipaddress` 驗算：管理網段 `192.168.1
 | `R1` | `GigabitEthernet0/0` | `192.168.13.1 / 255.255.255.0` | — | `no shutdown` |
 | `R1` | `Loopback0` | `10.13.0.1 / 255.255.255.255` | — | 用於驗證控制器讀回介面清單 |
 | `SW1` | `Vlan1` | `192.168.13.2 / 255.255.255.0` | `192.168.13.1` | `no shutdown`，加 `ip default-gateway` |
-| `Network Controller` | `FastEthernet0` | `192.168.13.10 / 255.255.255.0` | `192.168.13.1` | 控制器管理介面 |
+| `Network Controller` | 網路介面（名稱依 PT 版本） | `192.168.13.10 / 255.255.255.0` | `192.168.13.1` | 控制器管理介面 |
 | `PC-Admin` | `FastEthernet0` | `192.168.13.20 / 255.255.255.0` | `192.168.13.1` | 瀏覽器連線控制器 GUI |
 
 管理平面憑證規劃（供控制器南向探索使用）：
@@ -58,7 +58,7 @@ IP 規劃（已用 `python3 -I` 與 `ipaddress` 驗算：管理網段 `192.168.1
 **Packet Tracer 版本與限制提醒**（本實驗依 Cisco NetAcad Packet Tracer 8.x Network Controller 文件整理，尚未在每個 PT 小版本逐一實測，請以你的 PT 版本介面為準）：
 - **Network Controller** 裝置需 **Packet Tracer 8.0 以上**版本才內建。若你的版本沒有此裝置或沒有安裝 PT，可直接告知 AI 改用 `cli-sim` 與模擬 REST 呼叫模式進行（XP 減半）。
 - Packet Tracer 的 Network Controller 模擬 Cisco DNA Center / Catalyst Center 的基本工作流程（Credential → Discovery → Inventory → Northbound REST API），但 API 端點（例如 `POST /api/v1/ticket` 與 `GET /api/v1/network-device`）與真實 Catalyst Center（`/dna/system/api/v1/auth/token`、`/dna/intent/api/v1/network-device`）略有差異，屬 PT 教學模擬設計。
-- 某些 PT 版本初次啟用控制器 Real World Access 或 API 文件頁面時，需先存檔重開 `.pkt`。
+- 要從 PT 外部（curl／Postman）呼叫 REST API，需先在 PT Preferences 與控制器 Config 分頁啟用外部存取；PT 內建瀏覽器則不需要。控制器的 GUI 登入帳密、Config 分頁欄位與 PT 8.0 是否可直接設 IP，各版本不同（曾有社群回報 8.0 控制器缺少 Config 分頁），本實驗未能逐項驗證，請以裝置 Config 頁與 PT 內建說明為準。
 
 ## 步驟
 
@@ -66,11 +66,11 @@ IP 規劃（已用 `python3 -I` 與 `ipaddress` 驗算：管理網段 `192.168.1
    驗證：在 `PC-Admin` Command Prompt 依序 `ping 192.168.13.1`、`ping 192.168.13.2`、`ping 192.168.13.10`，確認全通。
 2. **設定管理平面（SSH 與 SNMP）**：在 `R1` 與 `SW1` 上設定 hostname、`ip domain-name`、RSA 金鑰、本機帳密、`enable secret`、VTY 啟用 SSH，以及 SNMPv2c RO community `ccnaRO`，確認 CDP 啟用。
    驗證：在 `R1` 與 `SW1` 執行 `show ip interface brief`、`show ip ssh`、`show cdp neighbors`；並從 `PC-Admin` 測試 `ssh -l admin 192.168.13.1` 與 `ssh -l admin 192.168.13.2`。
-3. **初始化 Network Controller**：從 `PC-Admin` 的 Web Browser 開啟 `http://192.168.13.10`（或依控制器 Config 分頁提示的 URL），建立控制器管理員帳號（例如 `admin` / `CiscoCtrl13`）並登入。
+3. **初始化 Network Controller**：從 `PC-Admin` 的 Web Browser 開啟 `http://192.168.13.10`（或依控制器 Config 分頁提示的 URL），依控制器 Config 頁／PT 說明提示的帳號登入（預設帳密依版本而異，本文不預設）。
    驗證：成功進入控制器儀表板（Dashboard）。
 4. **設定憑證與執行設備探索（Discovery）**：在控制器介面中新增 CLI（SSH）與 SNMP 憑證（對應步驟 2 的帳密與 `ccnaRO`），建立 Discovery 任務，以 `192.168.13.1`（或 `192.168.13.0/24`）為起點探索 `R1` 與 `SW1`。
    驗證：到控制器 **Inventory / Topology** 頁面，確認 `R1` 與 `SW1` 皆被探索且狀態為 Managed / Reachable。
-5. **檢視北向 REST API（NBI）與 JSON 輸出**：打開控制器內建的 API Docs（或透過開啟 Real World Access 後在本機用 `curl`／Postman 呼叫）：
+5. **檢視北向 REST API（NBI）與 JSON 輸出**：打開控制器內建的 API Docs（或在啟用外部存取後於 PT 外部用 `curl`／Postman 呼叫）：
    - 先用 `POST` 呼叫認證端點（PT 8.x 常見為 `/api/v1/ticket`）取得驗證 token；
    - 再用 `GET` 搭配 `X-Auth-Token` header 呼叫 `/api/v1/network-device`，觀察回傳的 **JSON** 設備清單。
    驗證：在 JSON 輸出中找出 `R1` 與 `SW1` 的 `hostname` 與管理 IP。

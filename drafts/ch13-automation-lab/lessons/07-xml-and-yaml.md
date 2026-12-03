@@ -32,7 +32,7 @@ Switchy 抱著三份文件衝進來：「叮！我同時收到三份一模一樣
 | 長相 | `{ }` `[ ]` `"key": value` | 類似 HTML（HyperText Markup Language）的**標籤（tag）**：`<key>value</key>` | 縮排 + `key: value`，常見以 `---` 標示文件開頭（單一文件可省略），`-` 表示清單項目 |
 | **空白是否有意義** | **否** | **否**（標籤間的排版縮排不影響結構，但元素文字內容內的空白會被保留） | **是**（縮排是語法一部分，**不可用 Tab 縮排**） |
 | 人類可讀性 | 不錯 | 相對較差，但不難讀 | 很好 |
-| 常見用途 | **REST API**、RESTCONF | **REST API**、NETCONF；部分 IOS／IOS-XE 平台可用 `show ... \| format`（例如 IOS-XE 的 `\| format netconf-xml`）輸出 XML（視版本與平台支援而定） | **Ansible** playbook |
+| 常見用途 | **REST API**、RESTCONF | **REST API**、NETCONF；IOS-XE 部分版本可用 `show running-config \| format netconf-xml` 以 XML 檢視 YANG 模型化設定（支援度依版本與平台而異，以實機 `?` 為準；CCNA 不考此指令） | **Ansible** playbook |
 
 標記語言（markup language）是用標籤描述文字格式的語言（例如 HTML）；XML 最初是標記語言，現在也被當成一般的資料序列化語言使用。
 
@@ -122,4 +122,4 @@ A. XML　B. YAML　C. HTML　D. CSV
 ## 來源
 
 - YAML 1.2 規範（縮排為語法一部分、禁止 Tab 縮排、`---` 文件起始標記）— https://yaml.org/spec/1.2.2/ （經 WebSearch 摘要確認，原文未直接開啟）
-- Cisco IOS-XE `show ... | format` 輸出 XML／JSON（model-driven CLI）— 經 WebSearch 查詢 Cisco IOS-XE 官方文件摘要（https://www.cisco.com/ ；不同 IOS／IOS-XE 版本對 `| format` 支援度不同，以實機 `?` 與平台文件為準）。
+- Cisco IOS-XE `show running-config | format netconf-xml／restconf-json`（model-driven CLI）— 經 WebSearch 僅找到論壇與簡報層級的佐證，未找到單一官方頁面確認完整語法，故僅作背景提及（https://www.cisco.com/ ；不同 IOS／IOS-XE 版本對 `| format` 支援度不同，以實機 `?` 與平台文件為準）。

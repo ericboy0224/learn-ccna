@@ -7,7 +7,7 @@
 | 架構 | 組成與重點 |
 |---|---|
 | **Two-tier（Collapsed Core）** | Access + Distribution（Core 收合進 Distribution）；Distribution 為 **L2/L3 分界**（SVI + HSRP/VRRP） |
-| **Three-tier** | Access + Distribution + **Core**（>3 Distribution 區塊建議加入）；Core **全 L3、絕無 STP**、不做 QoS marking 等耗 CPU 工作 |
+| **Three-tier** | Access + Distribution + **Core**（Distribution 區塊多時加入，無官方硬性門檻）；Core **全 L3、絕無 STP**、不做 QoS marking 等耗 CPU 工作 |
 | **Spine-leaf（Clos）** | 資料中心專攻 **east-west** 流量；**每台 Leaf 連每台 Spine、Leaf 不連 Leaf、Spine 不連 Spine、伺服器只接 Leaf**，延遲一致 |
 | **SOHO** | 一台家用無線路由器整合 Router + Switch + Firewall + AP（有時含 Modem） |
 
@@ -37,9 +37,9 @@
 ## 4. 無線 RF、標準與架構
 
 - **CSMA/CA**（半雙工，碰撞避免，有線舊式是 CSMA/CD）。訊號干擾：吸收（牆）、反射（金屬／電梯）、折射（玻璃／水）、繞射、散射。
-- **頻段與頻道**：**2.4 GHz** 穿牆遠但擁擠，北美不重疊頻道 **1、6、11**（中心 `2407+5n` MHz，間隔 5 MHz；DSSS 22 MHz／OFDM 20 MHz，相距 ≥5 頻道＝25 MHz 才不重疊）；**5 GHz** 標準 20 MHz 通道不重疊；**Wi-Fi 6E** 擴展至 6 GHz（要求 WPA3）。週期 $T = 1/f$。
+- **頻段與頻道**：**2.4 GHz** 穿牆遠但擁擠，北美不重疊頻道 **1、6、11**（中心 `2407+5n` MHz，間隔 5 MHz；DSSS 22 MHz／OFDM 20 MHz，相距 ≥5 頻道＝25 MHz 才不重疊）；**5 GHz** 標準 20 MHz 通道不重疊；**Wi-Fi 6E** 擴展至 6 GHz（要求 WPA3）。週期 T = 1/f。
 - **802.11 標準**：`b`（2.4G, 11M）、`a`（5G, 54M）、`g`（2.4G, 54M）、`n`（**Wi-Fi 4**, 2.4/5G, 600M）、`ac`（**Wi-Fi 5**, 5G, 6.9G）、`ax`（**Wi-Fi 6**, 2.4/5G [+6G], 9.6G，2019 認證／2021 IEEE 核准）。
-- **Service Set**：IBSS（ad hoc，無 AP）、BSS（單 AP，client 經 AP 互通）、**ESS**（多 AP 有線相連、**同 SSID、唯一 BSSID、不重疊頻道**、BSA 重疊 10–15% 供 roaming）、MBSS（RAP 接有線、MAP 無線回傳）。**BSSID** = AP radio MAC。
+- **Service Set**：IBSS（ad hoc，無 AP）、BSS（單 AP，client 經 AP 互通）、**ESS**（多 AP 有線相連、**同 SSID、唯一 BSSID、不重疊頻道**、BSA 需適度重疊供 roaming（教材常寫 10–15%））、MBSS（RAP 接有線、MAP 無線回傳）。**BSSID** = AP radio MAC。
 - **802.11 訊框**：**Management**（Beacon 被動掃描、Probe 主動掃描、Auth、Assoc）、**Control**（RTS/CTS/ACK）、**Data**。
 - **AP 架構**：Autonomous（獨立逐台管、接 **trunk**）、Cloud-based（如 Meraki，僅管理上雲、資料走本地）、**Lightweight + WLC（split-MAC）**：AP 接 **access port**，WLC 接 **trunk**；**CAPWAP** Control **UDP 5246**（預設 DTLS 加密）、Data **UDP 5247**（預設不加密，可選 DTLS）。
 - **AP 模式**：Local（預設，全繞 WLC）、**FlexConnect**（斷線可本地轉發）、Monitor（偵測 rogue）、Sniffer、Rogue Detector（只聽有線 ARP）、SE-Connect（頻譜分析）。

@@ -270,3 +270,7 @@ D. BPDU Guard triggered; `errdisable recovery cause bpduguard`
 中文大意：參考 syslog 輸出，`Gi0/3` 為何被關閉？哪條全域指令可針對此原因啟用自動恢復？
 解析：`%SW_DAI-4-PACKET_RATE_EXCEEDED` 與 `arp-inspection error detected` 代表該介面收到的 ARP 封包速率超過 DAI 門檻而被 err-disabled；自動恢復的 cause 名稱正是 **`errdisable recovery cause arp-inspection`**。（區分三兄弟：`psecure-violation`、`dhcp-rate-limit`、`arp-inspection`。）
 <!-- /AI-ONLY -->
+
+## 來源
+
+- 各題依據見對應 lesson 的 `## 來源`（Cisco Port Security／DHCP Snooping／DAI 設定指南、RFC 2865／2131／3046／8907）；原文未直接開啟，細節以官方文件為準。

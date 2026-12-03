@@ -52,7 +52,7 @@ SW1(config)# ip arp inspection filter STATIC-HOSTS vlan 10
 ```
 建立 ACL 不夠，必須用 `ip arp inspection filter` 套用才有效。另外注意選用關鍵字 **`static`**：不加 `static` 時，若 ARP 沒命中 ARP ACL，交換器會**繼續查 DHCP snooping binding table**；加上 `static` 則只信 ARP ACL，未命中就直接丟棄。
 
-> **Packet Tracer 小提醒**：真實 Cisco IOS 上，trusted 介面的 DAI 限速預設為 `None`（不限速）；但部分 Packet Tracer 版本的 `show ip arp inspection interfaces` 可能會在 trusted 口仍顯示 `15`，屬模擬器顯示差異，考試與實務以真實 IOS 行為為準。
+> **Packet Tracer 小提醒**：多個社群討論指出，部分 Packet Tracer 版本的 2960 沒有 `ip arp inspection` 指令（官方未列出支援清單，以你的版本 `?` 查詢為準）；DAI 實作請改用 AI 的 `cli-sim` 或實機／GNS3 類模擬器。考試與實務以真實 IOS 行為為準。
 
 ## 指令與輸出
 

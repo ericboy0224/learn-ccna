@@ -19,11 +19,11 @@
  [App / Script] ──NBI (REST API / JSON)──▶ [Controller] ──SBI──▶ [網路設備]
 ```
 
-- **SBI（Southbound Interface）**：controller ↔ 設備。例：OpenFlow、Cisco OpFlex、NETCONF（RFC 6241）、RESTCONF（RFC 8040）；舊教材提及的 Cisco onePK 已 EOL。
+- **SBI（Southbound Interface）**：controller ↔ 設備。例：OpenFlow、Cisco OpFlex、NETCONF（RFC 6241）、RESTCONF（RFC 8040）；部分舊教材另提 Cisco onePK（現行考綱不考）。
 - **NBI（Northbound Interface）**：App ↔ controller。例：**REST API**（回傳 JSON／XML）。兩者皆為**軟體介面**，不是實體埠。
 - **Cisco Catalyst Center**（前身 DNA Center）：四大區 **Design / Policy / Provision / Assurance**。
 - **SD-Access**：
-  - **Underlay**：實體交換器、路由器、線路（常跑 IGP 如 IS-IS 提供 IP 連線）。
+  - **Underlay**：實體交換器、路由器、線路（跑 IGP 如 IS-IS 或 OSPF 提供 IP 連線）。
   - **Overlay**：建立在 underlay 上的虛擬隧道網路 — **VXLAN**（data plane，UDP 4789）、**LISP**（control plane，由 Control Plane Node 維護 EID↔RLOC 對應）、**Cisco TrustSec / SGT**（policy plane）。
   - **Fabric** = Underlay + Overlay；節點角色：Edge、Control Plane、Border（及 underlay Intermediate）。
 

@@ -38,7 +38,7 @@ Rooty 把你帶到機房最角落，一台黑色伺服器靜靜發光。「全�
 
 ### SD-Access 的三個詞（Underlay、Overlay、Fabric）
 
-- **底層網路（underlay）**：實體網路，也就是交換器、路由器、線路，通常跑 IGP（例如 IS-IS）提供所有 fabric 設備之間的 IP 連線（讓設備的 Loopback 位址彼此可達）。
+- **底層網路（underlay）**：實體網路，也就是交換器、路由器、線路，通常跑 IGP（例如 IS-IS 或 OSPF；實際依部署方式而定）提供所有 fabric 設備之間的 IP 連線（讓設備的 Loopback 位址彼此可達）。
 - **疊加網路（overlay）**：疊在 underlay 上的**虛擬網路**，用**隧道（tunnel）**承載使用者流量，讓邏輯分段與實體位置解耦。SD-Access 的 overlay 分成三個角色：
   - **Data plane**：**VXLAN**（Virtual Extensible LAN，封裝於 UDP，標準埠 4789）做隧道封裝。
   - **Control plane**：**LISP**（Locator/ID Separation Protocol）維護「端點識別（EID）↔ 所在邊緣交換器位置（RLOC）」的對應資料庫。
@@ -110,4 +110,4 @@ D. VXLAN data plane
 
 - CCNA 200-301 v1.1 考綱 6.2、6.3（Describe controller-based, software-defined architecture: overlay, underlay, and fabric）— https://learningnetwork.cisco.com/s/ccna-exam-topics （經 WebSearch 摘要確認）
 - Cisco Catalyst Center 四大流程（Design、Policy、Provision、Assurance）與名稱沿革 — 經 WebSearch 查詢 Cisco 官方文件摘要（https://www.cisco.com/c/en/us/products/cloud-systems-management/catalyst-center/index.html ）
-- Cisco SD-Access 架構（underlay IS-IS、overlay VXLAN UDP 4789／LISP／TrustSec SGT、Edge／Control Plane／Border／Intermediate nodes）— 經 WebSearch 查詢 Cisco SD-Access Solution Design Guide 摘要（https://www.cisco.com/c/en/us/td/docs/solutions/CVD/Campus/cisco-sda-design-guide.html ，原始頁面未直接開啟，細節以官方文件為準）。
+- Cisco SD-Access 架構（underlay IGP（IS-IS／OSPF）、overlay VXLAN UDP 4789／LISP／TrustSec SGT、Edge／Control Plane／Border／Intermediate nodes）— 經 WebSearch 查詢 Cisco SD-Access Solution Design Guide 摘要（https://www.cisco.com/c/en/us/td/docs/solutions/CVD/Campus/cisco-sda-design-guide.html ，原始頁面未直接開啟，細節以官方文件為準）。
