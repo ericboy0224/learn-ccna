@@ -154,7 +154,8 @@ FastEthernet0/3 is up, line protocol is up (connected)
   ...
      0 runts, 0 giants, 0 throttles
      0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored
-     4210 collisions, 3877 late collision
+     4210 output errors, 4210 collisions, 0 interface resets
+     0 babbles, 3877 late collision, 0 deferred
 ```
 
 Which condition is the most likely cause?
@@ -327,7 +328,7 @@ What is the result?
 <!-- AI-ONLY -->
 答案：D
 中文大意：兩端 native VLAN 不一致（1 vs 99）會怎樣？
-解析：native VLAN 的 frame 不帶 tag，一端的 VLAN 1 untagged 流量會被對端放進 VLAN 99；trunk 仍 up/trunking。
+解析：native VLAN 的 frame 不帶 tag，一端的 VLAN 1 untagged 流量會被對端放進 VLAN 99；trunk 仍 up/trunking。（實機上 CDP 會報 native VLAN mismatch，PVST+ 也可能對 VLAN 1／99 報 inconsistent，但本題只問 trunk 與 untagged 流量的結果。）
 - A 錯：不會 down。
 - B 錯：不是丟棄，而是被放進錯誤的 VLAN。
 - C 錯：有 tag 的 VLAN 10／20 不受影響。
@@ -389,11 +390,14 @@ Which switch becomes the root bridge for VLAN 30?
 
 ```
 SW1# show spanning-tree vlan 30 | include Bridge ID
-  Bridge ID  Priority 28702 (priority 28672 sys-id-ext 30)  Address 0cb1.0000.0010
+  Bridge ID  Priority    28702  (priority 28672 sys-id-ext 30)
+             Address     0cb1.0000.0010
 SW2# show spanning-tree vlan 30 | include Bridge ID
-  Bridge ID  Priority 32798 (priority 32768 sys-id-ext 30)  Address 0c00.0000.0001
+  Bridge ID  Priority    32798  (priority 32768 sys-id-ext 30)
+             Address     0c00.0000.0001
 SW3# show spanning-tree vlan 30 | include Bridge ID
-  Bridge ID  Priority 28702 (priority 28672 sys-id-ext 30)  Address 0cb1.0000.0005
+  Bridge ID  Priority    28702  (priority 28672 sys-id-ext 30)
+             Address     0cb1.0000.0005
 ```
 - A. SW3
 - B. SW1
@@ -729,7 +733,7 @@ Which routers become the DR and BDR?
 <!-- /AI-ONLY -->
 
 ### Q30 [ospf-router-id] [難度 3]
-R1 has Loopback0 `10.0.0.1/32` (up), GigabitEthernet0/0 `192.168.1.1/24` (up) and GigabitEthernet0/1 `172.31.0.1/24` (up). OSPF process 1 has been running with an automatically selected Router ID. An engineer enters `router-id 5.5.5.5` under `router ospf 1` and does not clear the process. Which Router ID does R1 currently use?
+R1 has Loopback0 `10.0.0.1/32` (up), GigabitEthernet0/0 `192.168.1.1/24` (up) and GigabitEthernet0/1 `172.31.0.1/24` (up). OSPF process 1 has been running with an automatically selected Router ID and has FULL neighbors. An engineer enters `router-id 5.5.5.5` under `router ospf 1` and does not clear the process. Which Router ID does R1 currently use?
 - A. 10.0.0.1
 - B. 5.5.5.5
 - C. 192.168.1.1
@@ -738,7 +742,7 @@ R1 has Loopback0 `10.0.0.1/32` (up), GigabitEthernet0/0 `192.168.1.1/24` (up) an
 <!-- AI-ONLY -->
 答案：A
 中文大意：新 router-id 還沒生效前，R1 用的是哪個 RID？
-解析：自動選取順序：手動 router-id > 最高 up Loopback > 最高 up 實體介面。原本選到 Loopback0 的 10.0.0.1（loopback 優先於數值更大的 192.168.1.1）。新設定須 `clear ip ospf process` 或重開機才生效。
+解析：本題有 FULL 鄰居（process 正在使用舊 ID）；若沒有任何鄰接，IOS 可能立即套用新 ID。自動選取順序：手動 router-id > 最高 up Loopback > 最高 up 實體介面。原本選到 Loopback0 的 10.0.0.1（loopback 優先於數值更大的 192.168.1.1）。新設定須 `clear ip ospf process` 或重開機才生效。
 - A 對。
 - B 錯：尚未生效。
 - C 錯：實體介面只有在沒有 loopback 時才考慮。
@@ -791,7 +795,7 @@ Which two statements are true for traffic destined to `172.16.4.4`? (Choose two.
 <!-- /AI-ONLY -->
 
 ### Q33 [ipv6-static] [難度 3]
-R1 reaches R2 through GigabitEthernet0/1. The only known address of R2 on this link is its link-local address `FE80::2`. IPv6 routing is enabled. Which command correctly installs a static route to `2001:db8:2::/64`?
+R1 reaches R2 through GigabitEthernet0/1. The only known address of R2 on this link is its link-local address `FE80::2`. IPv6 routing is enabled. Which command correctly installs a static route to `2001:db8:2::/64` that uses FE80::2 as the next hop?
 - A. `ipv6 route 2001:db8:2::/64 FE80::2`
 - B. `ipv6 route 2001:db8:2::/64 GigabitEthernet0/1 FE80::2`
 - C. `ipv6 route 2001:db8:2::/64 GigabitEthernet0/1`
@@ -803,7 +807,7 @@ R1 reaches R2 through GigabitEthernet0/1. The only known address of R2 on this l
 解析：link-local next hop 必須同時指定 exit interface（fully specified）。
 - A 錯：IOS 會要求指定介面，因為 link-local 在不同介面可重複。
 - B 對。
-- C 錯：只指定出口介面的 directly attached 寫法不適用於 Ethernet 多點存取介面（本章教法）。
+- C 錯：只指定出口介面雖可被接受，但沒有以 FE80::2 當 next hop（每個目的地都要靠 NDP 解析，不建議用於 Ethernet）；題目要求以 FE80::2 為 next hop。
 - D 錯：`ip route` 是 IPv4 指令。
 <!-- /AI-ONLY -->
 
@@ -1260,4 +1264,29 @@ Match the Cisco SD-Access technology with its role, in order: (1) VXLAN, (2) LIS
 - 題目內容以 ch01–ch13 的 quiz 與 cheatsheet 為準；計算題以 `python3 -I`（`ipaddress`）驗算。
 - DSCP AF 值：IANA DSCP Registry https://www.iana.org/assignments/dscp-registry 、Cisco QoS DSCP 說明 https://www.cisco.com/c/en/us/support/docs/quality-of-service-qos/qos-packet-marking/10103-dscpvalues.html
 - DAI 與 ARP ACL：Cisco Configuring Dynamic ARP Inspection https://www.cisco.com/c/en/us/td/docs/Sanity_test/INC9625337/b_1710_sec_9300_cg1/m9_1710_sec_dynamic_arp_cg.html
+- BPDU Guard／err-disable：Cisco tech note https://www.cisco.com/en/US/tech/tk389/tk621/technologies_tech_note09186a008009482f.shtml 、Cisco Community https://community.cisco.com/t5/switching/error-message-bpdu-port-errdisabled/m-p/1022815
+- `crypto key generate rsa` 需 hostname 與 domain-name：Cisco IOS Security Command Reference https://www3-realm.cisco.com/en/US/docs/ios-xml/ios/security/a1/sec-a1-xe-3se-3850-cr-book_chapter_0110.html 、Cisco Community https://community.cisco.com/t5/routing/crypto-key-generate-rsa-please-define-a-hostname-other-than/m-p/3230770
+- RFC 5952（IPv6 文字表示）https://www.rfc-editor.org/rfc/rfc5952 ；RFC 8200／4291（IPv6 位址、EUI-64）https://www.rfc-editor.org/rfc/rfc4291
 - OSPF Router ID 選取與 `router-id` 變更需 reset：Cisco Community 討論與 https://blog.ipspace.net/2009/04/ospf-router-id-selection-all-details/ ；實際行為以官方文件與平台為準。
+
+---
+
+## 事實查核紀錄
+
+審題方式：每題先不看答案自行推導，再與答案鍵比對；計算題以 `python3 -I`（ipaddress）重算。結果：55 題答案鍵皆正確（Q2、Q3、Q4、Q5、Q15、Q16、Q24、Q25、Q35、Q40、Q42 重算一致）；領域表（11/11/14/5/8/6 = 55）與選兩個清單（9 題）核對無誤；各概念皆能在 content/ch01–ch13 找到對應教學。
+
+已修正：
+- Q7：`show interfaces` 計數器改成真實排版（collisions 在 output errors 行、late collision 在 babbles 行），原本把兩者擠在同一行不真實。
+- Q16：`Bridge ID` 輸出改為真實的兩行排版（Priority 行 + Address 行）。
+- Q30：補上「有 FULL 鄰居」；否則無鄰接時 IOS 可能立即套用新 router-id，題幹會有歧義。
+- Q33：題幹明確要求「以 FE80::2 為 next hop」，因為只指定出口介面（選項 C）在 IOS 也能安裝，原題幹會有兩個可辯護答案；解析同步修正。
+- Q13：解析補註實機上 CDP／PVST+ 會另外報 native VLAN 不一致，但不影響答案。
+
+已查證（無需修改）：
+- BPDU Guard syslog（`%SPANTREE-2-BLOCK_BPDUGUARD` 與 `%PM-4-ERR_DISABLE`）：Cisco tech note／Community 確認格式；部分平台前綴不同（如 SPANTREE-SP-2），本專案 ch06 教材使用同一寫法。
+- `% Please define a domain-name first.`：Cisco Community 與 IOS 命令參考確認；產生預設 key pair 需 hostname 與 domain name（使用 label 時例外），本題交換器已命名 SW1，故缺的是 domain-name。
+- 其餘固定值（TACACS+ TCP 49、RADIUS UDP 1812/1813、TFTP UDP 69、HSRP 預設 priority 100 且預設不 preempt、RIP AD 120／EIGRP 90／OSPF 110、STP short cost GE 4／FE 19、EIGRP 預設 K 值公式、syslog 嚴重等級、AF23 = 22、VXLAN UDP 4789）依 RFC／Cisco 文件與專案教材一致。
+
+未能逐字驗證：
+- 各 CLI 輸出（show port-security、show ip dhcp snooping、show standby brief、show etherchannel summary 等）的欄位間距是依記憶與教材重建，欄位名稱與語意正確，但空白排版可能與特定 IOS 版本略有差異。
+- Q29：實機同時開機的 DR 選舉有時序因素，本題依「同時開機」的題設處理。
