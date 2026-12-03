@@ -80,7 +80,7 @@ Rooty 指著牆上一百個閃爍的設備燈：「明天以前，全部換成�
 2. `lesson 04`、`quiz Q6`、`cheatsheet`：原稿把 SD-Access underlay 寫成固定跑 IS-IS；來源之間不一致，改為「IGP，例如 IS-IS 或 OSPF」。
 3. `lesson 07`：原稿宣稱 IOS／IOS-XE 可對 `show ...` 加 `| format` 輸出 XML；只找到論壇與簡報佐證，且僅對 YANG 模型化設定有效，已改為 `show running-config | format netconf-xml`、依版本而異、CCNA 不考。
 4. `challenge 06`（pt-lab）：刪除未能查證的 PT 細節（控制器介面名 `FastEthernet0`、預設／自訂管理員帳密、「Real World Access」按鈕名稱），改為「以裝置 Config 頁與 PT 內建說明為準」，並補上外部存取需先啟用的說明。
-5. 本 README：舊的查核表含「逐字稿」字樣與無法重現的「9 處修正」敘述，已改寫為本表。
+5. 本 README：舊的查核表含不宜保留的來源措辭與無法重現的「9 處修正」敘述，已改寫為本表。
 6. 全章 quiz（15 題）與 boss（4 關）答案逐題重驗：未發現答案錯誤或歧義。
 
 **仍未能驗證**
@@ -92,59 +92,6 @@ Rooty 指著牆上一百個閃爍的設備燈：「明天以前，全部換成�
 5. PT 8.x Network Controller：Config 分頁欄位、GUI 登入帳密、探索所需憑證種類（CLI／SNMP）、`/api/v1/network-device` 與回應欄位、受管設備需啟用的項目；c06 未在 PT 執行過。
 6. Catalyst Center 沙箱網址與帳密（隨 DevNet 異動）、lesson 09 範例 JSON 之欄位值（為簡化示意）。
 7. lesson 04 的 `days: [59, 61]` 與影片 ID 對應是否精確（CHAPTER-MAP 只標 Day 60、61）。
-
-## 來源影片
-
-| Day | 影片 | YouTube ID | 長度 |
-|---|---|---|---|
-| 59 | Intro to Network Automation | `4tsBgMCPVuc` | 33 分 |
-| 59 | AI & Machine Learning | `Fn_kAv35W5A` | 41 分 |
-| 60 | JSON, XML, & YAML | `nohde2-QNJ4` | 28 分 |
-| 61 | REST APIs | `Luei0p-2h10` | 31 分 |
-
-## 預估時間與前置
-
-- 原影片合計約 2 小時 13 分（133 分鐘）；含閱讀、英文 Check-in、挑戰（含 Packet Tracer Network Controller 實作）與 Boss，約 4.5～6 小時。
-- 前置章節：ch01–ch12（尤其 ch10 的 SSH／SNMP／NTP／Syslog 有助理解 management plane 與 PT 實作；ch12 的 WLC 觀念有助理解 controller 架構）。
-- 建議安裝 **Cisco Packet Tracer 8.0 以上**（挑戰 06 使用內建 Network Controller）；沒有的話可改由 AI 以 `cli-sim` 與模擬 REST 呼叫陪練（XP 減半）。
-
-## 事實查核紀錄
-
-查核方式：本環境**無法直接開啟** cisco.com、rfc-editor.org 與官方 PDF 原文，所有外部事實皆透過 WebSearch 查詢 Cisco 官方文件摘要、RFC 摘要、Cisco Live 簡報摘要與第三方 CCNA 參考資料進行獨立比對驗證；本機無影片逐字稿。所有 JSON 範例、Boss 修正題與 PT Lab IP 規劃皆以 `python3 -I` 腳本驗算（腳本未放入專案）。
-
-| 宣稱 | 依據 |
-|---|---|
-| CCNA 200-301 v1.1 考綱 6.1–6.7 條目與措辭（含 6.3.a/b、6.4 AI/ML、6.5 authentication types、6.6 Ansible & Terraform、6.7 JSON） | WebSearch 查詢 Cisco Learning Network 與 CCNA v1.1 考綱摘要（官方頁面未直接開啟，開考前請再核對） |
-| Data / Control / Management plane 分類（NAT、ACL 屬 data plane；OSPF、ARP、STP、MAC learning 屬 control plane；SSH、SNMP、Syslog、NTP 屬 management plane）與 ASIC／TCAM | WebSearch 查詢 Cisco 技術文件與 Cisco Live 簡報摘要 |
-| SDN SBI／NBI：OpenFlow、OpFlex、NETCONF（RFC 6241）、RESTCONF（RFC 8040）；Cisco onePK 已 End-of-Life | WebSearch 查詢 Cisco 官方文件與自動化教材摘要 |
-| Cisco Catalyst Center（前身 DNA Center）四大流程（Design、Policy、Provision、Assurance）與 AI 功能（AI Network Analytics、MRE、AI Endpoint Analytics、AI-Enhanced RRM） | WebSearch 查詢 Cisco Catalyst Center 文件與 Cisco Live 簡報摘要 |
-| Cisco SD-Access：underlay（實體網路，常用 IS-IS）、overlay（VXLAN UDP 4789、LISP EID/RLOC、TrustSec SGT）、fabric 節點角色（Edge、Control Plane、Border、Intermediate） | WebSearch 查詢 Cisco SD-Access Solution Design Guide 摘要 |
-| Ansible（agentless、push、YAML playbook）、Terraform（agentless、API push、HCL `.tf`、IaC）、Puppet（agent、pull、Puppet DSL manifest）、Chef（agent、pull、Ruby recipe/cookbook） | WebSearch 查詢 Ansible／HashiCorp 文件與 CCNA 學習資源摘要 |
-| JSON 語法與六種型態（RFC 8259：ordered array vs unordered object、雙引號 key/string、禁單引號、禁尾端逗號、UTF-8） | WebSearch 查詢 RFC 8259 摘要，並以 `python3 -I` `json.loads` 驗證本章全部 JSON 範例 |
-| YAML 1.2 規則（縮排有語法意義、禁 Tab 縮排、`---` 單一文件選用）與 Cisco IOS-XE `show ... \| format` | WebSearch 查詢 YAML 1.2 規範摘要與 Cisco IOS-XE model-driven CLI 摘要 |
-| REST 六大架構限制（Roy Fielding）、URI 五段結構（RFC 3986：scheme/authority/path/query/fragment）、HTTP 狀態碼（RFC 9110：100/101、200/201/204、301/302、400/401/403/404、500/503）與 401 vs 403 區別 | WebSearch 查詢 RFC 9110、RFC 3986 與 REST 文獻摘要 |
-| Cisco Catalyst Center REST API：`POST /dna/system/api/v1/auth/token`（Basic Auth，回傳 `Token`，約 1 小時過期）與 `GET /dna/intent/api/v1/network-device`（`X-Auth-Token` header） | WebSearch 查詢 Cisco DevNet Catalyst Center API 文件摘要 |
-| Packet Tracer 8.x Network Controller（2911/2960 探索與北向 REST API `/api/v1/ticket`、`/api/v1/network-device`）與 IP 規劃 `192.168.13.0/24`、`10.13.0.1/32` | WebSearch 查詢 NetAcad Packet Tracer 8.x 教學摘要；IP 規劃以 `python3 -I` `ipaddress` 驗算 |
-
-**本次查核修正摘要（共修正 9 處事實與內容錯誤）**
-
-1. `boss.md` 關卡 2：原稿聲稱 SW2 的 `ip` 缺少雙引號（應有 2 處錯誤），但題目區實際上保留了雙引號導致題答不符；已修正題目為 `"ip": 10.0.0.12` 並用 `python3 -I` 驗證破檔失敗、修後成功。
-2. `README.md` 考綱條目：原稿遺漏 6.5 的 `authentication types` 與 6.3.a/b 細項，且 6.7 仍用舊版措辭；已補齊對齊 CCNA 200-301 v1.1 措辭。
-3. `lesson 02`：原稿將已停產的 Cisco onePK 與 OpenFlow／OpFlex 並列為常見 SBI 且未提 RESTCONF；已註明 onePK 為 EOL 並補上 RESTCONF（RFC 8040）。
-4. `lesson 04`：原稿籠統將 SD-Access 控制平面全歸給 Catalyst Center；已釐清 Catalyst Center 為集中編排與管理控制器，fabric 內的 LISP 端點對應資料庫實際運行於 Control Plane Node，並補上 underlay IS-IS、VXLAN UDP 4789、SGT 與 Intermediate Node。
-5. `lesson 05`：原稿未明確標示 Terraform 為 push（API 驅動）及 `.tf` 檔，且未凸顯 v1.1 考綱 6.6 以 Ansible／Terraform 為主；已修正補齊。
-6. `lesson 06`：原稿未區分 array 為**有序（ordered）**、object 為無序，也漏掉 RFC 8259 禁止單引號字串／八進位與十六進位數字；已補齊。
-7. `lesson 07`：原稿無條件宣稱「IOS 可用 `show ... | format` 輸出 XML」且稱 YAML 檔案必然以 `---` 開頭；已修正為依 IOS／IOS-XE 平台版本而異（如 IOS-XE `| format netconf-xml`），並註明 `---` 單一文件選用與元素文字內空白保留細節。
-8. `lesson 08`：原稿將 URI 簡化為三段（遺漏 RFC 3986 的選用 `query` 與 `fragment`）、將 WebDAV 擴充碼 `102 Processing` 當作標準 1xx 範例、且遺漏考綱 6.5 要求的 **authentication types** 教學；已全數修正並補寫驗證類型對照表。
-9. 全章規格補齊：清除玩家可見文本中的「逐字稿」「編寫備註」字樣；將全部 9 課 Check-in、15 題 quiz、4 關 boss 改為英文題目選項 + 繁中解析附中文大意；為 5 個挑戰補上英文任務句與英文驗收詞，並新增 `06-packet-tracer-network-controller-lab`（`pt-lab`）。
-
-**仍未能直接開啟官方原文驗證的項目**
-
-1. CCNA 200-301 v1.1 官方 Exam Topics PDF 逐字條文（僅依 WebSearch 摘要核對，無法直接開啟 cisco.com）。
-2. RFC 8259、RFC 9110、RFC 3986、RFC 6241、RFC 8040 與 YAML 1.2.2 規範原文（皆依 WebSearch 摘要確認）。
-3. Cisco Catalyst Center 官方 UI 實機畫面與最新 DevNet sandbox 連線網址／測試帳號（`sandboxdnac.cisco.com` 可能隨 DevNet 維護異動，請以 DevNet 官網當下公告為準）。
-4. Cisco IOS／IOS-XE 各版本對 `show ... | format` 指令的確切輸出排版。
-5. Packet Tracer 8.x Network Controller 實作（`challenges/06`）：未在實機 Packet Tracer 執行驗證，各 PT 小版本的 GUI 選單文字、API 端點路徑（`/api/v1/ticket` 等）與 JSON 回應欄位可能略有差異。
 
 ## 來源
 
