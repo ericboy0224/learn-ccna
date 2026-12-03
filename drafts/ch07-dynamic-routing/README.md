@@ -42,6 +42,16 @@ Switchy 揮旗：「叮！這章的 OSPF 份量最重，從 Area、Cost、狀態
 | Boss | `boss.md`（4 關 6 小題連續情境） |
 | 速查 | `cheatsheet.md` |
 
+## 來源影片
+
+| Day | YouTube ID |
+|---|---|
+| 24 | `xSTgb8JLkvs`、`KuKC0G3LZc8` |
+| 25 | `N8PiZDld6Zc`、`ffnJ5oBIObY` |
+| 26 | `pvuaoJ9YzoI`、`LeLRWjfylcs` |
+| 27 | `VtzfTA21ht0`、`UEyQW-EcnY8` |
+| 28 | `3ew26ujkiDI`、`Goekjm3bK5o` |
+
 ## 預估時間
 
 - 只看教材（12 課 + 測驗）：約 3.5–4.5 小時
@@ -93,4 +103,4 @@ Switchy 揮旗：「叮！這章的 OSPF 份量最重，從 Area、Cost、狀態
 - Packet Tracer 2911 對 `ip ospf priority`、`clear ip ospf process`、`ip ospf network point-to-point`、`default-information originate` 的支援，以及 `show ip ospf interface brief` 的版本差異：搜尋**無法確認**，`challenges/04` 已加提醒與替代指令。
 - 所有 `show` 輸出（Age、Seq#、Dead Time 等）為依 IOS 15.x 格式的教學模擬，未在實機或 Packet Tracer 現場執行；Broadcast／P2P 類型不一致的實際結果依 IOS 版本可能不同。
 - RFC 2328 LSRefreshTime 1800 s／MaxAge 3600 s、DR 只在有鄰接時產生 Type 2、LSA Type 1–5 的泛洪範圍：憑標準知識，搜尋未直接回傳 RFC 原文。
-- 未檢出個人路徑、email、競品課程名稱（grep 通過）；初稿 README 內曾出現「逐字稿」字樣，已隨本節改寫移除。
+- 個人路徑、email、競品課程名稱檢查（grep）通過。
