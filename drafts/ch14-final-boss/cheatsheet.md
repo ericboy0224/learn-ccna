@@ -78,7 +78,7 @@ OSPF neighbor 必須一致：area、hello／dead、subnet、authentication、MTU
 | /27 | 255.255.255.224 | 30 | /31 | 255.255.255.254 | point-to-point |
 
 - **Wildcard** = 反轉 mask（/26 → `0.0.0.63`）。VLSM：由大到小配置。
-- **IPv6**：global unicast `2000::/3`、link-local `fe80::/10`、unique local `fc00::/7`、multicast `ff00::/8`、solicited-node `ff02::1:ffXX:XXXX`。**EUI-64**：中間插 `FFFE`，翻轉第一 byte 的 bit 7。IPv6 無 broadcast，用 NDP 取代 ARP。
+- **IPv6**：global unicast `2000::/3`、link-local `fe80::/10`、unique local `fc00::/7`、multicast `ff00::/8`、solicited-node `ff02::1:ffXX:XXXX`。**EUI-64**：中間插 `FFFE`，翻轉第一 byte 的 U/L bit（由左數第 7 個 bit，即 XOR `0x02`，例 `0C` → `0E`）。IPv6 無 broadcast，用 NDP 取代 ARP。
 
 ## 5. IP Services 速查
 
@@ -138,4 +138,6 @@ OSPF neighbor 必須一致：area、hello／dead、subnet、authentication、MTU
 
 ## 事實查核與來源
 
-整合自各章速查表，未新增外部事實。第 1 至 9 節的數值（AD、timer、port、DSCP、private range）皆為 CCNA 常考的標準值，對照各章速查表一致；未在實機驗證。OSPF／EIGRP／HSRP 的預設 timer 與 multicast 位址依 Cisco 文件與既有章節。細節與出處見各章 `## 來源`。
+整合自各章速查表，未新增外部事實。第 1 至 9 節的數值（AD、timer、port、DSCP、private range）已逐項對照 ch06、ch07、ch08、ch10 速查表一致；CAPWAP UDP 5246／5247 已查 RFC 5415。
+
+> 考綱版本提醒：Cisco 公告 v1.1 最後考試日為 2027-02-02，v2.0 自 2027-02-03 起（領域由六個減為五個、條目縮減）。本表依 v1.1；報考前請核對 Cisco Learning Network 當時公布的考綱。OSPF／EIGRP／HSRP 的預設 timer 與 multicast 位址依 Cisco 文件與既有章節。細節與出處見各章 `## 來源`。

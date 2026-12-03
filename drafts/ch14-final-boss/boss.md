@@ -151,7 +151,7 @@ SW2(config-if-range)# channel-group 1 mode active
 ```
 `passive` 也可。`on` 對 LACP 不行。修好後 `Po1(SU)`，`Fa0/23(P) Fa0/24(P)`。
 
-1-4. 因 EtherChannel 沒成立，兩條線是獨立鏈路，形成 SW1–SW2 之間的迴圈；SW1 不是 root，所以 Fa0/23（root port，最低 cost／port ID）Forwarding，Fa0/24 是 **Alternate**（Altn BLK，備援 root port）。修正：
+1-4. 因 EtherChannel 沒成立，兩條線是獨立鏈路，形成 SW1–SW2 之間的迴圈；SW1 不是 root，所以 Fa0/23 是 root port（兩條 cost 相同的鏈路，比較上游 SW2 的 port ID，較低者勝）而 Forwarding，Fa0/24 是 **Alternate**（Altn BLK，備援 root port）。修正：
 ```
 SW1(config)# spanning-tree vlan 10,20,30,99 priority 4096
 SW2(config)# spanning-tree vlan 10,20,30,99 priority 28672
@@ -199,7 +199,7 @@ R2# show ip route
 Gateway of last resort is 10.0.12.1 to network 0.0.0.0
 
 O*E2  0.0.0.0/0 [110/1] via 10.0.12.1, 00:02:41, GigabitEthernet0/0
-      10.0.0.0/8 is variably subnetted, 6 subnets, 4 masks
+      10.0.0.0/8 is variably subnetted, 5 subnets, 4 masks
 C        10.0.12.0/30 is directly connected, GigabitEthernet0/0
 L        10.0.12.2/32 is directly connected, GigabitEthernet0/0
 C        10.60.0.0/26 is directly connected, GigabitEthernet0/1
@@ -244,7 +244,7 @@ ip route 0.0.0.0 0.0.0.0 10.0.12.1 120
 2-3. (a) 表中是 OSPF `O*E2 ... [110/1]`：AD 110 < static 120，所以 OSPF 勝。(b) OSPF 預設路由消失，AD 120 的 static default 被安裝，這就是 floating static（AD 必須大於主協定 110，否則會搶先）。(c) R1：`router ospf 1` → `default-information originate`（R1 本身需要有預設路由，例如 `ip route 0.0.0.0 0.0.0.0 203.0.113.2`）。外部 Type 2 的 metric 預設 1（`default-information originate` 預設值）。
 
 2-4. 第一個 byte `0C` = `0000 1100`，翻轉 bit 7（U/L）→ `0000 1110` = `0E`。EUI-64 = `0E1A:2BFF:FE3C:4D01`。
-- (a) `2001:db8:12:0:e1a:2bff:fe3c:4d01`（寫成 `2001:db8:12::e1a:2bff:fe3c:4d01`）
+- (a) `2001:db8:12::e1a:2bff:fe3c:4d01`（考試與 IOS 顯示的最短形式；RFC 5952 的建議寫法不用 `::` 縮單一個 0 欄位，即 `2001:db8:12:0:e1a:2bff:fe3c:4d01`，兩者都接受）
 - (b) `fe80::e1a:2bff:fe3c:4d01`
 - (c) `ff02::1:ff3c:4d01`（`ff02::1:ff` + 位址最後 24 bits `3c:4d01`）
 
@@ -277,7 +277,7 @@ interface GigabitEthernet0/1
 **3-1.** Explain why BR-PC self-assigned `169.254.77.18` and give the single configuration fix on R2. What is the maximum number of addresses R1 can lease from the `BRANCH` pool?
 
 ```text
-R1# show running-config | section nat|access-list 1|GigabitEthernet0/[0-2]
+R1# show running-config | section nat|access-list 1|GigabitEthernet0/0.10|GigabitEthernet0/0.20|GigabitEthernet0/2
 access-list 1 permit 10.50.0.0 0.0.0.255
 ip nat inside source list 1 interface GigabitEthernet0/2 overload
 interface GigabitEthernet0/0.10
@@ -389,7 +389,7 @@ Security Violation Count   : 1
 **4-4.** Configure SSH on SW1 only (no Telnet) with domain `packetcity.local`, user `admin`, 2048-bit key and SSH version 2. The first attempt fails:
 
 ```text
-SW1(config)# crypto key generate rsa modulus 2048
+Switch(config)# crypto key generate rsa modulus 2048
 % Please define a hostname other than Switch.
 ```
 
@@ -437,7 +437,7 @@ SW2(config-if)# ip dhcp snooping trust
 
 4-4.
 ```
-SW1(config)# hostname SW1                       ! (already; previously "Switch")
+Switch(config)# hostname SW1
 SW1(config)# ip domain-name packetcity.local
 SW1(config)# crypto key generate rsa modulus 2048
 SW1(config)# ip ssh version 2
@@ -528,7 +528,12 @@ Final Gauntlet：
 
 ## 來源
 
-- 既有知識，對照各章 lesson 與 `cheatsheet.md`；IOS 輸出為教學用的合理示意，**未在實機執行**。
+- 對照各章 lesson 與 `cheatsheet.md`；IOS 輸出為教學用的合理示意（部分行節錄），**未在實機執行**。
 - Cisco IOS／IOS XE 文件（OSPF、DHCP relay、NAT、Port Security、DHCP Snooping、DAI、SSH）：https://www.cisco.com/c/en/us/support/index.html （未能開啟，依既有知識）
 - IETF RFC 8259（JSON）、RFC 9110（HTTP Semantics，401／403／201）：https://www.rfc-editor.org/rfc/rfc8259 、https://www.rfc-editor.org/rfc/rfc9110 （依既有知識與 ch13 查核結果）
-- CAPWAP RFC 5415（UDP 5246／5247）：https://www.rfc-editor.org/rfc/rfc5415 （既有知識，未開啟）
+- CAPWAP RFC 5415（控制 UDP 5246、資料 UDP 5247；本輪已搜尋確認）：https://www.rfc-editor.org/rfc/rfc5415
+- RFC 5952（IPv6 文字表示法，`::` 不縮單一 0 欄位；本輪已搜尋確認）：https://www.rfc-editor.org/rfc/rfc5952
+- Cisco Catalyst Port Security 設定指南（protect 不送 syslog／SNMP、不增加 violation counter；restrict 會；shutdown 為預設）：https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst2960l/software/15-2_7_e/configuration_guide/sec/b_1527e_security_2960l_cg/port_security.html （本輪搜尋確認）
+- EtherChannel：PAgP 與 LACP 不互通（Cisco EtherChannel 設定指南，本輪搜尋確認）：https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst6500/ios/15-4SY/config_guide/sup6T/15_3_sy_swcg_6T/etherchannel.pdf
+- OSPF `default-information originate` 預設產生 E2、metric 1（社群與教學文章對照，非 Cisco 官方頁）：https://study-ccna.com/ospf-default-information-originate/
+- 其餘（DHCP relay、NAT、DHCP Snooping、DAI、SSH 的 IOS 輸出與錯誤訊息、HSRP、DSCP、SAE）依既有知識與各章查核結果，本輪未逐條在 Cisco 文件驗證。

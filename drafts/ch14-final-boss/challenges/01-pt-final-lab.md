@@ -86,7 +86,7 @@ DHCP 保留：VLAN 10 排除 `10.10.0.1`–`10.10.0.10`（可發 116 個）；VL
 1. **R1 `show ip interface brief`**：`GigabitEthernet0/0.10  10.10.0.1`、`GigabitEthernet0/0.20  10.10.0.129`、`GigabitEthernet0/0.99  10.10.0.193`、`GigabitEthernet0/1  10.0.12.1`、`GigabitEthernet0/2  203.0.113.1` 全部 `up up`。
 2. **SW1 `show interfaces trunk`**：`Gi0/1` 為 `trunking`、`Native vlan` 為 `99`，allowed 清單為 `10,20,99`。
 3. **SW1 `show vlan brief`**：VLAN 10 含 `Fa0/1`、VLAN 20 含 `Fa0/2`、VLAN 99 存在；SW1 `ping 10.20.0.10` 成功（驗證管理 SVI 與全網路由）。
-4. **R1 `show ip ospf neighbor`**：出現 neighbor ID `2.2.2.2`、狀態 `FULL/-`（point-to-point 的 `-` 或 `FULL/DR`／`FULL/BDR`，依 PT 版本；重點是 `FULL`）。
+4. **R1 `show ip ospf neighbor`**：出現 neighbor ID `2.2.2.2`、狀態 `FULL/DR`（Ethernet 預設為 broadcast network，R2 的 router-id 較大而當選 DR；若有手動設 point-to-point 才會顯示 `FULL/-`；重點是 `FULL`）。
 5. **R2 `show ip route ospf`**：有 `O 10.10.0.0/25 [110/2] via 10.0.12.1`、`O 10.10.0.128/26 [110/2] via 10.0.12.1`、`O 10.10.0.192/28 [110/2] via 10.0.12.1`，以及 `O*E2 0.0.0.0/0 [110/1] via 10.0.12.1`。
 6. **R1 `show ip dhcp binding`**：PC1 取得 `10.10.0.11`、PC2 取得 `10.10.0.139`；PC `ipconfig /all` 顯示對應 gateway。
 7. **PAT**：PC1 `ping 198.51.100.100` 成功；R1 `show ip nat translations` 的 Inside global 為 `203.0.113.1:<id>`、Inside local 為 `10.10.0.11:<id>`。
@@ -251,7 +251,7 @@ Extended IP access list ENG-IN
     20 permit ip any any (12 match(es))
 ```
 
-（match 計數、時間與 ICMP identifier 依實際操作而異；PT 版本輸出格式可能略有不同。PC2 對 `10.20.0.10` 的 ping 在 PT 常顯示 `Destination host unreachable`，也可能顯示逾時，兩者都代表被 ACL 擋下。）
+（match 計數、時間與 ICMP identifier 依實際操作而異；每次 ping 的第一個封包常因 ARP 而逾時（`.!!!!`），屬正常；PT 版本輸出格式可能略有不同。PC2 對 `10.20.0.10` 的 ping 在 PT 常顯示 `Destination host unreachable`，也可能顯示逾時，兩者都代表被 ACL 擋下。）
 
 ### 常見錯誤輸出與診斷方向
 
@@ -280,6 +280,7 @@ Extended IP access list ENG-IN
 
 ## 來源
 
+- 搜尋確認：Packet Tracer 的 OSPF `default-information originate` 可用，但不支援 `always` 關鍵字，本關刻意不用 `always`，改用靜態預設路由。
 - Packet Tracer 的指令支援範圍無官方完整清單；本關使用的指令（`encapsulation dot1Q N native`、`ip dhcp pool`、`router ospf`、`default-information originate`、`ip access-list extended`、`ip nat inside source list ... overload`）為 PT 教學實驗常見指令，與前面章節 PT Lab 的做法一致，但**未在 Packet Tracer 實測**。玩家若遇到不支援的指令請回報。
 - Cisco IOS Software Configuration Guides（Inter-VLAN routing、OSPF、DHCP、NAT、Access Lists）：https://www.cisco.com/c/en/us/support/index.html （未能開啟，依既有知識）
 - Cisco CCNA 200-301 v1.1 Exam Topics（2.1、2.2、3.1、3.4、4.1、4.3、5.6）：https://learningnetwork.cisco.com/s/ccna-exam-topics

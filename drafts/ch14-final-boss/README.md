@@ -50,7 +50,7 @@
 | 5.1–5.10 安全概念、ACL、Layer 2 security、AAA、VPN、無線安全 | ch09、ch11、ch12 | Boss 關卡 4、PT Lab |
 | 6.1–6.7 自動化、controller、AI／ML、REST、Ansible／Terraform、JSON | ch13 | Boss 關卡 5、題庫 |
 
-> 注意：Cisco 公告 CCNA 200-301 將由 v1.1 改版為 v2.0（二手來源：v1.1 最後考試日 2027-02-02、v2.0 自 2027-02-03 起），條目編號與措辭可能變動。報考前請以 Cisco Learning Network 公告為準。本章沿用 v1.1 編號。
+> 注意：Cisco 公告 CCNA 200-301 將由 v1.1 改版為 v2.0（v1.1 最後考試日 2027-02-02、v2.0 自 2027-02-03 起，無重疊期；v2.0 領域由六個減為五個、條目縮減，權重與編號會變動）。報考前請以 Cisco Learning Network 公告為準。本章沿用 v1.1 的六大領域與編號。
 
 ## 章節內容
 
@@ -68,7 +68,7 @@
 1. **抽題**：從 `exam-a.md` 與 `exam-b.md` 合併後依權重抽 **50 題**：Fundamentals 10、Network Access 10、IP Connectivity 13、IP Services 5、Security 7、Automation 5。兩個題庫在每個領域盡量各取一半，不重複；題號順序依領域打散，模擬真實考試的混合出題。
 2. **題型**：題幹、選項、CLI 輸出為英文；「Choose two.」題全對才算對。同一場不重複出題；重考時優先抽上次答錯與沒抽過的題。
 3. **作答方式**：一次出一題，玩家答完才出下一題；答題當下不給解析，不給提示（考試模式）。玩家可說「標記」稍後回頭檢查，全部作答完再統一公布。
-4. **計時與節奏**：真實 CCNA 為 120 分鐘（以 Cisco 公告為準），實際題數會變動。50 題縮小版建議用 **60 分鐘**（約每題 70 秒，與真考節奏等比例）；想要放寬可用上限 **90 分鐘**（`engine/validation.md` 的舊設定）。節奏建議：
+4. **計時與節奏**：真實 CCNA 為 120 分鐘，實際題數會變動。本遊戲 50 題縮小版**預設 90 分鐘**（與 `engine/validation.md`、題庫 `time_limit_min: 90` 一致）；想貼近真考節奏（約每題 70 秒）可自選 **60 分鐘**。節奏建議：
    - 第一輪：每題最多 75 秒，卡住就標記跳過；CLI 輸出題先看 `show` 指令與最關鍵的一行再讀選項。
    - 第二輪：回頭處理標記題，保留最後 5 分鐘檢查「Choose two.」題是否選滿兩個。
    - 真考的 simlet／拖曳等互動題型佔時間較多，真考時要多留緩衝。
@@ -103,32 +103,39 @@
 
 ## 來源教材
 
-本章無對應 YouTube 教材（見 `content/CHAPTER-MAP.md`），內容整合 ch01–ch13。
+本章為整合章，不新增主題，內容整合 ch01–ch13（見 `content/CHAPTER-MAP.md`）。
 
 ## 預估時間與前置
 
-- Boss 約 1.5～2.5 小時；PT Lab 約 1～2 小時；模擬考一場約 60～90 分鐘加報告 20 分鐘；建議留足時間做至少 2 場模擬考。
+- Boss 約 1.5～2.5 小時；PT Lab 約 1～2 小時；模擬考一場約 90 分鐘（或自選 60 分鐘）加報告 20 分鐘；建議留足時間做至少 2 場模擬考。
 - **前置章節：ch01–ch13 全部**。建議安裝 Cisco Packet Tracer 8.0 以上。
 
 ## 事實查核紀錄
 
-本章為整合章，不引入新技術概念。本輪（草稿）查核範圍：
+本章為整合章，不引入新技術概念。本輪（第二次，獨立複查）查核結果：
 
 | 項目 | 依據 | 狀態 |
 |---|---|---|
-| 六大領域權重 20／20／25／10／15／10 | `content/CHAPTER-MAP.md`（來自既有章節），與 Cisco 考綱公開資訊一致 | 沿用既有章節查核結果 |
-| 抽題 50 題的進位（13／7） | 純算術（12.5、7.5） | 已驗算 |
-| 真考 120 分鐘、題數會變動 | 既有知識；Cisco 官網頁面無法在本環境開啟 | 未能親自驗證，請以 Cisco 公告為準 |
-| 約 825／1000 通過分數 | 常見二手說法；Cisco 不公開、會變動 | 標示 varies，check Cisco |
-| v1.1 → v2.0 改版日期 | ch13 README 的二手來源 | 未驗證，請查 Cisco Learning Network |
-| `boss.md`、PT Lab 的 IP 計畫（VLSM、mask、wildcard、DHCP 租約數、EUI-64、solicited-node） | 以 `python3 -I`（`ipaddress`）驗算通過（腳本未放入專案） | 已驗算 |
+| 六大領域權重 20／20／25／10／15／10 | `content/CHAPTER-MAP.md` 與 Cisco 考綱（v1.1） | 沿用既有章節查核結果 |
+| 抽題 50 題的進位（10＋10＋13＋5＋7＋5） | 純算術（12.5、7.5），`python3 -I` 驗算合計 50 | 已驗算 |
+| 真考 120 分鐘（v1.1 與 v2.0 皆同）、v1.1 最後考試日 2027-02-02、v2.0 自 2027-02-03 起、v2.0 領域減為五個 | Cisco Learning Network 考綱頁（搜尋結果引述） | 已查證 |
+| 約 825／1000 通過分數 | 常見二手說法；Cisco 不公開、會變動 | 標示 varies，check Cisco，未驗證 |
+| 模擬考時間與通過線 | `engine/validation.md`：90 分鐘、約 50 題、≥ 82% | 本檔已改為預設 90 分鐘（可自選 60），與之一致 |
+| `boss.md`、PT Lab 的 IP 計畫（VLSM、mask、wildcard、DHCP 可發數 116／52／57、EUI-64、solicited-node） | `python3 -I`（`ipaddress`）重新驗算，無重疊、位址皆在範圍內 | 已驗算（腳本在暫存區，未放入專案） |
+| Port security 三種 violation mode（protect 不記 log、不加計數） | Cisco Catalyst port security 設定指南 | 已查證 |
+| PAgP／LACP 不互通；`SD`＋`(I)` 為協定不合的典型徵兆 | Cisco EtherChannel 設定指南與教學文章 | 已查證 |
+| CAPWAP UDP 5246／5247 | RFC 5415 | 已查證 |
+| IPv6 縮寫：`::` 不縮單一 0 欄位（RFC 5952 建議，與 IOS／考試的最短形式不同） | RFC 5952 | 已查證，答案兩種寫法都接受 |
+| OSPF default 為 `O*E2 [110/1]`；PT 不支援 `default-information originate always` | 教學文章與社群，非 Cisco 官方頁 | 部分查證 |
 | IOS 輸出與 PT 指令支援 | 依既有知識與前面章節 PT Lab 的做法；**未在實機或 Packet Tracer 執行** | 未能驗證 |
-| 題庫 `exam-a.md`、`exam-b.md` 的事實 | 由其他人另行查核，本檔未編輯 | 不在本次範圍 |
+| 題庫 `exam-a.md`、`exam-b.md` 的事實 | 另行查核，本輪未編輯 | 不在本次範圍 |
 
-與既有設定的差異（需編輯者決定）：`engine/validation.md` 仍寫「模擬考 90 分鐘、約 50 題、≥ 82%」；題庫 frontmatter 為 `time_limit_min: 90`；本章建議 60 分鐘（等比例）並保留 90 分鐘上限。
+本輪修正：boss 4-4 提示符（hostname 尚為 Switch）、2-3 路由表 subnet 數量與列出行數不符、3-2 exhibit 的 section regex 會多帶出 G0/1 卻未顯示、1-4 root port 比較說明、2-4 IPv6 寫法說明、PT Lab 的 OSPF neighbor 狀態（Ethernet 預設為 `FULL/DR`）、README 計時與 `engine/validation.md` 的差異、移除 YouTube 字樣。
 
 ## 來源
 
-- Cisco Learning Network, CCNA 200-301 Exam Topics：https://learningnetwork.cisco.com/s/ccna-exam-topics （本環境無法直接開啟，權重與條目依既有章節查核結果）
-- Cisco, CCNA Certification overview：https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccna/index.html （未能開啟；120 分鐘與分數說法為既有知識）
-- 各章 README「事實查核紀錄」與 `## 來源`。
+- Cisco Learning Network, CCNA 200-301 Exam Topics（v1.1／v2.0 日期、120 分鐘）：https://learningnetwork.cisco.com/s/ccna-exam-topics
+- Cisco, Catalyst 2960-L Port Security：https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst2960l/software/15-2_7_e/configuration_guide/sec/b_1527e_security_2960l_cg/port_security.html
+- Cisco, EtherChannels（Catalyst 6500 15.4SY）：https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst6500/ios/15-4SY/config_guide/sup6T/15_3_sy_swcg_6T/etherchannel.pdf
+- IETF RFC 5415（CAPWAP）：https://www.rfc-editor.org/rfc/rfc5415 ；RFC 5952（IPv6 文字表示法）：https://www.rfc-editor.org/rfc/rfc5952
+- 各章 README「事實查核紀錄」與 `## 來源`；`boss.md`、`cheatsheet.md`、PT Lab 各有自己的 `## 來源`／查核段。
