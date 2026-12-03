@@ -137,22 +137,42 @@ policy-map WAN-OUT
 
 ## Check-in
 
-**Q1.** 路由器出口預設的轉送機制是什麼？它對語音有什麼影響？
+**Q1.** What is the default queuing mechanism on most high-speed Cisco router interfaces (above E1), and why is it problematic for voice traffic during congestion?
+- A. LLQ; it drops voice packets first
+- B. FIFO; voice packets wait behind large bulk data transfers, causing high delay and jitter
+- C. CBWFQ; it cannot guarantee bandwidth
+- D. WRED; it rearranges packet order
 
-**Q2.** 哪個機制設有「只要有封包就永遠先送」的佇列？它的主要風險是什麼？怎麼緩解？
+**Q2.** Which queuing mechanism adds a strict priority queue to CBWFQ, and what mechanism prevents the priority queue from starving lower-priority queues during congestion?
+- A. WFQ; tail drop
+- B. LLQ; built-in policing (rate limiting the priority queue)
+- C. FIFO; traffic shaping
+- D. RED; weighted round-robin
 
-**Q3.** MQC 設定三個步驟依序是哪三個指令？
+**Q3.** What is the correct three-step order of Cisco MQC (Modular QoS CLI) configuration?
+- A. `service-policy` → `policy-map` → `class-map`
+- B. `policy-map` → `class-map` → `service-policy`
+- C. `class-map` → `policy-map` → `service-policy`
+- D. `class-map` → `service-policy` → `policy-map`
 
 <!-- AI-ONLY -->
-**A1.** FIFO（先進先出）。所有流量排同一條隊，語音不會被優先處理，會被大檔案流量拖慢，造成延遲與 jitter。
+**Q1 答案：B。**
+中文大意：多數高速 Cisco 路由器介面預設的排隊機制是什麼？為何在壅塞時不利語音？
+預設是 **FIFO**（先進先出）；沒有優先權區分，語音封包被迫排在大檔案下載後面，造成嚴重延遲與 jitter。
 
-**A2.** LLQ（Low Latency Queuing）的 strict priority queue。風險：優先佇列一直有封包時，其他佇列被「餓死」。緩解：用 policing（`priority percent` 自帶上限）限制優先佇列可用的頻寬。
+**Q2 答案：B。**
+中文大意：哪種排隊機制在 CBWFQ 上加入嚴格優先佇列？靠什麼防止其他低優先佇列被餓死？
+**LLQ（Low Latency Queuing）** 加入 strict priority queue，並透過內建的 **policing（限速）** 在壅塞時限制優先佇列最高頻寬，避免餓死（starvation）其他佇列。
 
-**A3.** `class-map`（分類）→ `policy-map`（對類別設定動作，如 priority / bandwidth）→ `service-policy`（套用到介面方向，如 `output`）。
+**Q3 答案：C。**
+中文大意：Cisco MQC 設定的正確三步驟順序為何？
+依序為：`class-map`（定義分類條件）→ `policy-map`（對各類別指定動作如 `priority`/`bandwidth`）→ `service-policy`（套用到介面入/出方向）。
+
+**答錯引導：** Q2 若忘記怎麼防餓死，提醒「救護車通道如果無限放行會怎樣？要替它設上限，超過就丟——這叫 policing。」
 <!-- /AI-ONLY -->
 
 ## 來源
 
-- 逐字稿：4vurfhVjcMM（分類 → 佇列 → 排程 → 傳送、FIFO、weighted round-robin、CBWFQ、LLQ、starvation）。QoS Lab 影片 63tD4t8189k 沒有逐字稿，MQC 指令範例（class-map / policy-map / service-policy、`priority percent`、`bandwidth percent`）依 Cisco 文件撰寫。
-- Cisco QoS Congestion Management Overview（預設 FIFO/WFQ、CBWFQ、LLQ 壅塞時才 police）：https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/qos_conmgt/configuration/xe-3s/qos-conmgt-xe-3s-book/qos-conmgt-oview.html
-- RFC 2475（PHB 定義）：https://www.rfc-editor.org/rfc/rfc2475.html
+- RFC 2475 — An Architecture for Differentiated Services（PHB 與 DiffServ 定義）：https://datatracker.ietf.org/doc/html/rfc2475
+- Cisco IOS XE QoS Congestion Management Configuration Guide（預設 FIFO/WFQ、MQC `class-map` / `policy-map` / `service-policy`、CBWFQ、LLQ `priority percent` 內建壅塞 policer）：https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/qos_conmgt/configuration/xe-3s/qos-conmgt-xe-3s-book/qos-conmgt-oview.html
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 4.7）：https://learningnetwork.cisco.com/s/ccna-exam-topics

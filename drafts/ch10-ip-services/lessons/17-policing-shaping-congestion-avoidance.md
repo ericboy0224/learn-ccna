@@ -148,21 +148,42 @@ R1(config-pmap-c)# random-detect dscp-based
 
 ## Check-in
 
-**Q1.** Tail drop 引發哪個 TCP 現象？一句話描述它。
+**Q1.** Which performance problem is commonly caused by tail drop on congested router queues?
+- A. Queue starvation of LLQ traffic
+- B. TCP global synchronization
+- C. Broadcast storms
+- D. Asymmetric routing
 
-**Q2.** 客戶跟 ISP 簽 300 Mbps，ISP 在入口把超過的流量直接丟掉。這是 policing 還是 shaping？客戶端為了避免被丟，該在出口做什麼？
+**Q2.** An enterprise subscribes to a 300 Mbps WAN link over a 1 Gbps Ethernet handoff. The ISP drops any inbound traffic exceeding 300 Mbps. Which QoS tool is the ISP using, and which tool should the enterprise apply outbound to avoid those drops?
+- A. ISP uses shaping; enterprise uses policing
+- B. ISP uses policing; enterprise uses shaping
+- C. ISP uses WRED; enterprise uses FIFO
+- D. ISP uses LLQ; enterprise uses policing
 
-**Q3.** 選擇：RED 與 WRED 的差別是？A. WRED 把重要封包放到嚴格優先佇列　B. WRED 依流量類別設定不同的丟棄門檻　C. RED 會 buffer 超額流量　D. RED 只用在 UDP
+**Q3.** What is the key advantage of WRED over standard RED?
+- A. WRED places voice traffic into a strict priority queue
+- B. WRED applies different drop thresholds to different traffic classes (such as DSCP values)
+- C. WRED buffers excess traffic instead of dropping it
+- D. WRED works only on UDP flows
 
 <!-- AI-ONLY -->
-**A1.** TCP global synchronization：佇列滿 → 所有 TCP 連線同時掉包、同時減速，之後又同時加速，使用率呈波浪（過載/閒置交替）。
+**Q1 答案：B。**
+中文大意：出口佇列滿溢發生 tail drop 時，常引發哪種效能問題？
+**TCP global synchronization**：所有 TCP 連線同時掉包、同時減速，空出頻寬後又同時加速，造成頻寬使用率劇烈波浪起伏。
 
-**A2.** ISP：policing（超過就 drop）。客戶：在出口做 shaping（超過 300 Mbps 的流量先緩衝而不是被丟，代價是增加延遲）。
+**Q2 答案：B。**
+中文大意：企業買 300 Mbps 電路（實體 1 Gbps），ISP 在入口直接丟棄超額流量，ISP 用的是哪種工具？企業出口該做什麼避免被丟？
+超過速率直接丟棄是 **policing**（ISP 入口）；企業在出口改做 **shaping**（超過 300 Mbps 先暫存緩衝再平滑送出，代價是略增延遲）。
 
-**A3.** B。A 是 LLQ 的描述；C 是 shaping；D 錯，RED 的設計目的正是讓 TCP 連線提早減速，並不是只用在 UDP。
+**Q3 答案：B。**
+中文大意：WRED 相較於標準 RED 的主要優勢是什麼？
+WRED 會依流量類別（如 DSCP / AF drop precedence）設定不同丟棄門檻，先丟低優先封包、保護高優先流量。A 是 LLQ；C 是 shaping；D 錯，RED/WRED 正是為了讓 TCP 連線錯開減速而設計。
+
+**答錯引導：** Q2 若把 policing 與 shaping 搞反，提醒口訣「P 丟（Policing Punish）、S 存（Shaping Store）」。
 <!-- /AI-ONLY -->
 
 ## 來源
 
-- 逐字稿：H6FKJMiiL6E（tail drop、TCP global synchronization、RED/WRED）、4vurfhVjcMM（AF drop precedence、policing vs shaping、300 Mbps 範例）。
-- Cisco QoS Congestion Management Overview（CBWFQ 預設 tail drop、LLQ 壅塞時 police）：https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/qos_conmgt/configuration/xe-3s/qos-conmgt-xe-3s-book/qos-conmgt-oview.html
+- Cisco IOS XE QoS Congestion Avoidance Configuration Guide（Tail drop、TCP global synchronization、WRED `random-detect dscp-based`）：https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/qos_conavd/configuration/xe-3s/qos-conavd-xe-3s-book/qos-conavd-wred.html
+- Cisco IOS XE QoS Policing and Shaping Configuration Guide（`police cir`、`shape average`）：https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/qos_plcshp/configuration/xe-3s/qos-plcshp-xe-3s-book/qos-plcshp-oview.html
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 4.7）：https://learningnetwork.cisco.com/s/ccna-exam-topics

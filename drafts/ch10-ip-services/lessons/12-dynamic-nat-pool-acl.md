@@ -56,7 +56,7 @@ xp: 10
 
 > 補充：Static NAT 其實是**雙向**的，外部主機能直接連 inside global（例如 `100.0.0.1`），路由器會翻成 `192.168.0.167`。Dynamic NAT 的對應要等內部先發起流量才會產生。
 
-**Dynamic mapping 的壽命：** 簡單對應（inside local ↔ inside global）預設約 **24 小時**，每次用到會重新計時；底下的 ICMP/UDP 之類的「流量條目」很短命（影片說約一分鐘；Cisco 指令參考的預設值：ICMP 60 秒、DNS 60 秒、一般 UDP 300 秒）。調整計時器不在 CCNA 範圍。
+**Dynamic mapping 的壽命：** 依 Cisco IOS 預設值，一般動態對應與 TCP 條目為 **86400 秒（24 小時）**，每次用到會重新計時；底下的短命協定條目預設為 **UDP 300 秒（5 分鐘）**、**DNS 60 秒**、**ICMP 60 秒**、**TCP FIN/RST 60 秒**。調整計時器不在 CCNA 範圍。
 
 ## 指令與輸出
 
@@ -136,21 +136,42 @@ Dynamic mappings:
 
 ## Check-in
 
-**Q1.** 路由器設定 `access-list 1 permit 192.168.0.0 0.0.0.255`，用在 dynamic NAT。來自 `192.168.1.5` 的封包（不在 ACL 內）會發生什麼事？
+**Q1.** A router is configured with `access-list 1 permit 192.168.0.0 0.0.0.255` bound to a dynamic NAT pool (not applied to any interface with `ip access-group`). What does the router do with a packet arriving from `192.168.1.5`?
+- A. Drops the packet immediately because of the implicit deny
+- B. Translates the packet using the router's outside interface IP
+- C. Forwards the packet according to the routing table without translating its source IP
+- D. Sends an ICMP Destination Unreachable message to `192.168.1.5`
 
-**Q2.** Pool 有 10 個位址，目前全被佔滿，第 11 台主機要上網，路由器怎麼處理它的封包？怎麼讓它出得去？（至少說一種方法）
+**Q2.** A dynamic NAT pool contains 10 public IP addresses, and all 10 are currently allocated to active inside hosts. What happens when an 11th inside host sends traffic destined for the Internet?
+- A. The router automatically enables PAT overload on the 10th address
+- B. The router drops the packet until a pool address becomes available
+- C. The router queues the packet in RAM until a translation times out
+- D. The router overwrites the oldest translation entry immediately
 
-**Q3.** 哪個指令真的把 ACL 與 NAT pool「綁」在一起？
+**Q3.** Which global configuration command binds ACL 1 to NAT pool `POOL1` for dynamic NAT?
+- A. `ip nat pool POOL1 list 1`
+- B. `ip nat inside source list 1 pool POOL1`
+- C. `ip nat outside source list 1 pool POOL1`
+- D. `ip access-group 1 pool POOL1`
 
 <!-- AI-ONLY -->
-**A1.** 不會被翻譯，但也**不會被丟棄**，路由器照常依路由表轉送（來源仍是私有 IP）。ACL 在這裡只是「要不要翻譯」的選擇器，不是防火牆。
+**Q1 答案：C。**
+中文大意：路由器用 `access-list 1 permit 192.168.0.0 0.0.0.255` 綁定 dynamic NAT pool（沒套用 `ip access-group`），來自 `192.168.1.5` 的封包會怎麼處理？
+ACL 用在 NAT 時只是「挑選哪些流量要翻譯」：不符合條件（隱含 deny）代表**不翻譯、但照常依路由表轉送**，不會在此被 NAT 丟棄。
 
-**A2.** 路由器**丟棄**該封包。解法：等其他對應過期、`clear ip nat translation *` 手動清除、擴充 pool，或改用 PAT（`overload`）。
+**Q2 答案：B。**
+中文大意：Dynamic NAT pool 有 10 個公開 IP 且全被佔用，第 11 台主機送封包上網會發生什麼事？
+發生 **pool exhaustion（位址池耗盡）**，路由器會**丟棄該封包**，直到有對應逾時、`clear ip nat translation *` 清除，或改設成 PAT（`overload`）。
 
-**A3.** `ip nat inside source list <ACL> pool <POOL名>`。若玩家只答 `ip nat pool` 或 `access-list`，請指出那只是各自定義，沒有綁定。
+**Q3 答案：B。**
+中文大意：哪個全域設定指令把 ACL 1 與 `POOL1` 綁在一起啟用 dynamic NAT？
+`ip nat inside source list 1 pool POOL1`。A、D 語法不存在；C 是 outside source NAT。
+
+**答錯引導：** Q1 若選 A，提醒玩家「這條 ACL 有套在介面上的 `ip access-group` 嗎？沒有的話它只是點名名單，不是警衛！」
 <!-- /AI-ONLY -->
 
 ## 來源
 
-- 逐字稿：kILDNs4KjYE（ACL + pool、pool exhaustion、24 小時與約一分鐘）。
-- Cisco IOS IP Addressing Services Command Reference（`ip nat translation` 各 timeout 預設值）：https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/ipaddr/command/ipaddr-cr-book/ipaddr-i4.html
+- Cisco IOS IP Addressing Services Command Reference（`ip nat translation` 各 timeout 預設值：86400s / UDP 300s / DNS 60s / ICMP 60s）：https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/ipaddr/command/ipaddr-cr-book/ipaddr-i4.html
+- Cisco IOS IP Addressing Services Configuration Guide — Configuring Dynamic NAT：https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/ipaddr_nat/configuration/15-mt/nat-15-mt-book/iadnat-addr-consv.html
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 4.1）：https://learningnetwork.cisco.com/s/ccna-exam-topics

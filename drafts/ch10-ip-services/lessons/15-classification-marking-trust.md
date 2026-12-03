@@ -88,7 +88,7 @@ DSCP 6 bit 的結構：`[ x(3 bit) ][ y(2 bit) ][ 0 ]`，所以：
 - 沒有 AF5x、AF6x；EF 與 CS 是另外兩組。
 - **CS**：CS0=0、CS1=8、CS2=16、CS3=24、CS4=32、CS5=40、CS6=48、CS7=56（CS0 就是 DF）。
 
-常見建議（RFC 4594，作者群含 Cisco 的 F. Baker；影片字幕誤念成 RFC 4954）：語音＝EF、互動視訊（multimedia conferencing）＝AF4x、串流視訊＝AF3x、高優先資料（low-latency data）＝AF2x、一般資料＝DF；另外信令＝CS5、網路控制＝CS6。**真正用什麼值，由設計 QoS 的工程師決定**，這些只是業界慣例。
+常見建議（**RFC 4594**）：語音＝**EF（46）**、互動視訊（multimedia conferencing）＝**AF4x**、串流視訊＝**AF3x**、高優先資料（low-latency data）＝**AF2x**、一般資料＝**DF（0）**、網路控制＝**CS6（48）**。補充細節：呼叫信令（Call Signaling）在 **RFC 4594** 建議標記為 **CS5（40）**，但 **Cisco Enterprise QoS SRND** 與傳統 Cisco 企業設計常將 Call Signaling 標記為 **CS3（24）**——兩者都是常見考點或實務寫法，認得差異即可。**真正用什麼值，由設計 QoS 的工程師決定**，這些只是業界慣例。
 
 > 與 ToS 位元組的換算：ToS 位元組 = DSCP 左移 2 bit（× 4，ECN 為 0 時）。EF＝46×4＝**184（0xB8）**；AF41＝34×4＝136（0x88）。抓封包時 Wireshark 看到 `0xb8` 就是 EF。
 
@@ -182,23 +182,44 @@ SW1(config-if)# mls qos trust cos
 
 ## Check-in
 
-**Q1.** 一個 access 埠設了 `switchport access vlan 10` 與 `switchport voice vlan 20`。PC 與 IP 電話的流量各有沒有 802.1Q 標籤？這個埠是 trunk 嗎？
+**Q1.** A switch port is configured with `switchport mode access`, `switchport access vlan 10`, and `switchport voice vlan 20`. Which statement is true about frames on this port?
+- A. Both PC and IP phone frames are sent untagged, and the port operates as a trunk
+- B. PC frames are untagged (VLAN 10), IP phone frames carry an 802.1Q tag (VLAN 20), and the port remains an access port
+- C. PC frames carry an 802.1Q tag (VLAN 10), and IP phone frames are untagged
+- D. The port appears in the output of `show interfaces trunk`
 
-**Q2.** `AF32` 的 DSCP 十進位值是多少？二進位是什麼？
+**Q2.** What are the decimal and 6-bit binary DSCP values for `AF32`?
+- A. Decimal `26`, binary `011010`
+- B. Decimal `28`, binary `011100`
+- C. Decimal `30`, binary `011110`
+- D. Decimal `34`, binary `100010`
 
-**Q3.** 哪一個標記方式在路由器與 ISP 之間的鏈路仍然可以使用：CoS 還是 DSCP？為什麼？
+**Q3.** Which QoS marking field can be preserved across Layer 3 routed links between an enterprise router and an ISP, and why?
+- A. CoS (PCP), because every Layer 3 WAN link carries an 802.1Q header
+- B. DSCP, because it resides in the IP header rather than the Layer 2 802.1Q tag
+- C. CoS (PCP), because routers never inspect Layer 3 headers
+- D. Neither CoS nor DSCP can cross a router
 
 <!-- AI-ONLY -->
-**A1.** PC：無標籤（untagged，屬 VLAN 10）；電話：有標籤，VLAN 20。不是 trunk，仍是 access 埠（`show interfaces g1/0/2 switchport` 的 Operational Mode 是 static access，`show interfaces trunk` 不會列出）。
+**Q1 答案：B。**
+中文大意：交換器埠設了 `switchport mode access`、`access vlan 10`、`voice vlan 20`，關於此埠訊框與模式的敘述何者正確？
+PC 流量不帶標籤（untagged，屬 VLAN 10），IP 電話流量帶 802.1Q 標籤（VLAN 20），且該埠的 Operational Mode 仍是 **static access**，不會出現在 `show interfaces trunk`。
 
-**A2.** 8×3 + 2×2 = 28，二進位 011100。
+**Q2 答案：B。**
+中文大意：`AF32` 的 DSCP 十進位與 6-bit 二進位值為何？
+套公式 `8x + 2y`：`8×3 + 2×2 = 28`；二進位為 `x=3 (011)` + `y=2 (10)` + `0` = `011100`。（A 是 AF31=26；C 是 AF33=30；D 是 AF41=34。）
 
-**A3.** DSCP。CoS 位於 802.1Q 標籤內，路由器之間（及到 ISP）的鏈路沒有 VLAN 標籤；DSCP 在 IP 標頭裡，不受 VLAN 標籤限制，所以跨路由器、跨 ISP 都能攜帶（但途中任何設備仍可能依政策改寫）。
+**Q3 答案：B。**
+中文大意：哪個 QoS 標記欄位能跨過企業路由器與 ISP 之間的 Layer 3 路由鏈路，原因為何？
+**DSCP** 位於 IP 標頭內，跨 Layer 3 鏈路不會像 Layer 2 的 802.1Q 標籤（CoS/PCP）被剝除（雖然沿途 ISP 仍可能依政策重寫）。
+
+**答錯引導：** Q2 若算錯，帶玩家重套 `[ x(3 bit) ][ y(2 bit) ][ 0 ]` 與 `8x + 2y`。
 <!-- /AI-ONLY -->
 
 ## 來源
 
-- 逐字稿：kGX76QNIjsE（voice VLAN Lab、TCI 0014 = VLAN 20）、4vurfhVjcMM（CoS、IPP、DSCP、AF/CS/EF、trust boundary）。
-- RFC 4594（DiffServ 服務類別建議值）：https://www.rfc-editor.org/rfc/rfc4594.html
-- RFC 2474（DSCP 欄位定義）：https://www.rfc-editor.org/rfc/rfc2474.html
-- IEEE 802.1p / 802.1Q PCP 八個值（Background、Best effort、Excellent effort、Critical applications、Video、Voice、Internetwork control、Network control）：https://en.wikipedia.org/wiki/IEEE_P802.1p
+- RFC 2474 — Definition of the Differentiated Services Field (DS Field) in the IPv4 and IPv6 Headers：https://datatracker.ietf.org/doc/html/rfc2474
+- RFC 2597 — Assured Forwarding PHB Group (AFxy)：https://datatracker.ietf.org/doc/html/rfc2597
+- RFC 4594 — Configuration Guidelines for DiffServ Service Classes（Call Signaling = CS5）：https://datatracker.ietf.org/doc/html/rfc4594
+- Cisco Enterprise QoS Solution Reference Network Design (SRND) Guide（Call Signaling = CS3）：https://www.cisco.com/c/en/us/td/docs/solutions/Enterprise/WAN_and_MAN/QoS_SRND/QoS-SRND-Book.html
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 4.7）：https://learningnetwork.cisco.com/s/ccna-exam-topics

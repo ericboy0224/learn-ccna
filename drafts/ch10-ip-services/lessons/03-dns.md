@@ -29,7 +29,7 @@ xp: 10
 
 - DNS 把**名字解析（resolve）成 IP 位址**。Client 送 **DNS query** 給 DNS server，server 回 **response**。
 - Client 的 DNS server 位址可以手動設定，也可以由 **DHCP**（下一課會教）自動給。
-- 預設用 **UDP port 53**；回應超過 **512 bytes** 時改用 **TCP**，port 同樣是 53。
+- 預設用 **UDP port 53**；依經典 **RFC 1035**（也是 CCNA 考試基準），傳統 DNS 回應超過 **512 bytes** 時會改用 **TCP port 53**（此外 DNS 區域傳輸 zone transfer 亦用 TCP 53；現代網路則常搭配 EDNS0／RFC 6891 讓 UDP 承載更大封包）。
 - 記錄類型（只需知道這三個）：
 
 | 記錄 | 意思 |
@@ -150,19 +150,43 @@ Translating "R9"...domain server (255.255.255.255)
 
 ## Check-in
 
-**Q1.** PC1 的 DNS server 設成 `8.8.8.8`，中間有一台 R1 負責路由。R1 需要什麼 DNS 指令才能讓 PC1 解析名字？
+**Q1.** PC1 is configured to use `8.8.8.8` as its DNS server, and Router R1 routes traffic between PC1 and the Internet. Which DNS configuration command is required on R1 so PC1 can resolve domain names?
+- A. `ip dns server`
+- B. `ip name-server 8.8.8.8`
+- C. `ip domain lookup`
+- D. No DNS configuration is required on R1
 
-**Q2.** 哪個 IOS 指令會顯示路由器上手動設定與從 DNS 學到的名稱對應？
-A. `show dns`　B. `show hosts`　C. `show ip dns`　D. `ipconfig /displaydns`
+**Q2.** Which Cisco IOS command displays both static host entries and dynamically cached DNS entries on a router?
+- A. `show dns`
+- B. `show hosts`
+- C. `show ip dns`
+- D. `ipconfig /displaydns`
 
-**Q3.** 要查詢名字對應的 **IPv6** 位址，DNS 會用哪種記錄？
+**Q3.** Which DNS record type maps a hostname to an IPv6 address?
+- A. A
+- B. AAAA
+- C. CNAME
+- D. PTR
 
 <!-- AI-ONLY -->
-**Q1 答案：不需要任何 DNS 指令。** 路由器只是轉發 UDP 53 封包（前提是有路由到 8.8.8.8）。
+**Q1 答案：D。**
+中文大意：PC1 將 DNS server 設為 `8.8.8.8`，R1 負責路由，R1 需要下什麼 DNS 指令才能讓 PC1 解析網域名稱？
+不需要任何 DNS 指令！R1 只要有到 `8.8.8.8` 的路由，就能把 UDP 53 封包原封不動轉發出去。
 
-**Q2 答案：B。** A、C 不存在；D 是 Windows 指令且只顯示 PC 的 cache。
+**Q2 答案：B。**
+中文大意：哪個 Cisco IOS 指令可同時查看路由器上的靜態主機對應與動態 DNS 快取？
+`show hosts`（靜態標 `perm`，動態學到標 `temp`）。A、C 不存在；D 是 Windows PC 的指令。
 
-**Q3 答案：AAAA（quad-A）記錄。** A 是 IPv4；CNAME 是別名。
+**Q3 答案：B。**
+中文大意：哪種 DNS 記錄類型把主機名稱對應到 IPv6 位址？
+`AAAA`（quad-A）記錄對應 IPv6；A 記錄對應 IPv4；CNAME 是別名；PTR 是反解（IP 查名稱）。
 
-**答錯引導：** Q1 若答 `ip name-server`，問他「R1 自己有要查名字嗎？」引導他理解路由器只是郵差。
+**答錯引導：** Q1 若選 B（`ip name-server`），問玩家「是 R1 自己要查名字，還是 PC1 要查名字？」引導他理解路由器只是轉發封包的郵差。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- RFC 1035 — Domain Names - Implementation and Specification：https://datatracker.ietf.org/doc/html/rfc1035
+- RFC 6891 — Extension Mechanisms for DNS (EDNS(0))：https://datatracker.ietf.org/doc/html/rfc6891
+- Cisco IOS IP Addressing Services Configuration Guide — Configuring DNS：https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/ipaddr_dns/configuration/15-mt/dns-15-mt-book/dns-config-dns.html
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 4.3）：https://learningnetwork.cisco.com/s/ccna-exam-topics

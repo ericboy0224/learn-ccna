@@ -9,6 +9,8 @@ topics: [dhcp-server, dhcp-relay, ntp, dns, ip-helper-address]
 
 ## 任務
 
+**English task:** Configure R1 as a DHCP server (for LAN10 and LAN20 with `.1`–`.10` excluded), an authoritative NTP master (stratum 5 with MD5 authentication), and a DNS server; configure R2 as a DHCP relay (`ip helper-address`), authenticated NTP client, and DNS client.
+
 **Rooty 出題。**
 
 「實習生，服務中心今天開幕。兩層樓：一樓（LAN10）和二樓（LAN20）都有新同事要上線，但**我不准任何人手動打 IP**。還有，一樓的伺服器 SRV1 的名字要查得到，兩台路由器的時間要對齊，**而且對時要有密碼**。IP 位址我都先設好了，剩下的服務你自己搞定。路徑，永遠要先問下一跳在哪。」
@@ -60,6 +62,8 @@ NTP 規格：stratum 5；key 編號 1；密碼自訂（要用 md5）；時區名
 DNS 規格：`SRV1` = 192.168.10.5、`R2` = 10.0.12.2。
 
 ## 驗收條件
+
+**English check:** Verify with `ipconfig /renew`, `ipconfig /all`, `show ip dhcp binding`, `show ntp status`, `show ntp associations`, and `ping SRV1` from R2.
 
 玩家要用以下指令自行驗證，並向 Rooty 報告結果（Rooty 只會確認，不給答案）：
 

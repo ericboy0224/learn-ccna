@@ -52,7 +52,7 @@ xp: 10
 |---|---|---|---|
 | **D**iscover | client -> server | **一定 broadcast** | 來源 IP `0.0.0.0`，目的 `255.255.255.255`：「有 DHCP server 嗎？」 |
 | **O**ffer | server -> client | broadcast **或** unicast | 提供一個位址與其他參數 |
-| **R**equest | client -> server | **一定 broadcast** | 「我要接受 X 的 offer」。**用 broadcast 是因為網路上可能有多台 server**，要讓沒被選中的 server 也知道，並用 option 54 指明選的是哪一台 |
+| **R**equest | client -> server | **初次 DORA 必為 broadcast**（續約 T1 時改為 unicast） | 「我要接受 X 的 offer」。**初次取得 IP 時用 broadcast 是因為網路上可能有多台 server**，要讓沒被選中的 server 也知道，並用 option 54 指明選的是哪一台；拿到租約後，租期過半（**T1 = 50%**）續約時會改用 **unicast** 直接問原 server，若無回應到了 **T2 = 87.5%**（rebinding）才改回 broadcast |
 | **A**ck | server -> client | broadcast **或** unicast | 確認，client 這時才設定 IP |
 | Release | client -> server | unicast | 提前歸還位址（Windows：`ipconfig /release`） |
 
@@ -83,8 +83,8 @@ C:\> ipconfig /all          <-- 看 DHCP Enabled、租約取得與到期時間�
 ## 考試會怎麼考
 
 1. **順序**：Discover -> Offer -> Request -> Ack（DORA）。
-2. **哪個訊息一定廣播？** Discover 與 Request。**陷阱：很多人以為 Request 是 unicast。**
-3. **哪個可以 unicast？** Offer、Ack、Release。
+2. **DORA 初次租約中哪兩個訊息必為廣播？** Discover 與初次 Request（注意：若題目特別問到**續約 T1 = 50%**，那時的 Request 是 **unicast**，直到 **T2 = 87.5%** 沒回應才改回 broadcast；但 CCNA 談 DORA 初始流程時，Request 是 broadcast）。
+3. **哪個可以 unicast？** Offer、Ack、Release，以及 T1 續約時的 Request。
 4. **Port**：server UDP 67、client UDP 68。
 5. **何時需要 relay？** 路由器**不是** DHCP server、本地子網有 DHCP client、且本地**沒有**其他 DHCP server。
 6. `ipconfig /renew` 會觸發 Discover；`/release` 發的是 Release 訊息。
@@ -112,19 +112,43 @@ C:\> ipconfig /all          <-- 看 DHCP Enabled、租約取得與到期時間�
 
 ## Check-in
 
-**Q1.** 下列哪些 DHCP 訊息「一定」是 broadcast？（選兩個）
-A. Discover　B. Offer　C. Request　D. Ack　E. Release
+**Q1.** During the initial DHCP DORA exchange, which two messages are always sent as broadcasts by the client? (Choose two.)
+- A. DHCP Discover
+- B. DHCP Offer
+- C. DHCP Request
+- D. DHCP Ack
+- E. DHCP Release
 
-**Q2.** DHCP server 與 client 使用的 UDP port 分別是多少？
+**Q2.** Which UDP ports are used by the DHCP server and DHCP client, respectively?
+- A. Server UDP 68, Client UDP 67
+- B. Server UDP 67, Client UDP 68
+- C. Server TCP 67, Client TCP 68
+- D. Server UDP 53, Client UDP 68
 
-**Q3.** PC 開機後拿到 `169.254.37.8` 的位址，最可能代表什麼？
+**Q3.** After booting up, a Windows PC displays the IPv4 address `169.254.37.8/16`. What does this most likely indicate?
+- A. The PC successfully renewed its DHCP lease at T1
+- B. The PC could not reach a DHCP server and self-assigned an APIPA address
+- C. The DHCP server assigned a public IPv4 address from a backup pool
+- D. The router configured `ip helper-address` twice on the same interface
 
 <!-- AI-ONLY -->
-**Q1 答案：A、C。** Discover 與 Request 一定廣播；Offer/Ack 取決於 client 的 broadcast flag；Release 是 unicast。
+**Q1 答案：A、C。**
+中文大意：在初次 DHCP DORA 交換過程中，client 哪兩個訊息一定以廣播送出？（複選兩項）
+初次 DORA 時 Discover 與 Request 一定廣播（Request 需用 option 54 通知未被選中的 server）；Offer/Ack 視 broadcast flag 而定；Release 是 unicast。（補充：租約過半 T1 = 50% 續約時的 Request 會改用 unicast。）
 
-**Q2 答案：server 為 UDP 67、client 為 UDP 68。**
+**Q2 答案：B。**
+中文大意：DHCP server 與 DHCP client 分別使用哪個 UDP port？
+DHCP server 監聽 UDP 67，DHCP client 使用 UDP 68。
 
-**Q3 答案：** 找不到 DHCP server，PC 使用 APIPA 自動私有位址。可檢查 DHCP server 是否運作、是否需要 relay、網線/VLAN 是否正確。
+**Q3 答案：B。**
+中文大意：Windows PC 開機後顯示 `169.254.37.8/16`，最可能代表什麼？
+`169.254.0.0/16` 是 APIPA（Automatic Private IP Addressing），代表 PC 找不到 DHCP server；應檢查 DHCP server 狀態、是否缺少 relay（`ip helper-address`）、連線或 VLAN 設定。
 
-**答錯引導：** Q1 若選 B/D，問「這時候 PC 已經有 IP 了嗎？server 要把訊息送到哪？」引導他理解 broadcast flag。
+**答錯引導：** Q1 若選 B/D，問玩家「這時候 PC 已經有 IP 了嗎？server 怎麼決定用 unicast 還是 broadcast？」引導他回想 broadcast flag。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- RFC 2131 — Dynamic Host Configuration Protocol：https://datatracker.ietf.org/doc/html/rfc2131
+- RFC 3927 — Dynamic Configuration of IPv4 Link-Local Addresses (169.254.0.0/16)：https://datatracker.ietf.org/doc/html/rfc3927
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 4.3, 4.6）：https://learningnetwork.cisco.com/s/ccna-exam-topics

@@ -34,7 +34,7 @@ R1 的作業系統（IOS）太舊，有個漏洞被點名了。Rooty 遞給你�
 |---|---|---|
 | 年代 | 1971 | 1981 |
 | 傳輸層 | **TCP** | **UDP** |
-| 埠號 | **TCP 21（控制）＋ TCP 20（資料）** | **UDP 69** |
+| 埠號 | **TCP 21（控制）＋ TCP 20（Active 模式資料）** | **UDP 69** |
 | 驗證 | 帳號 + 密碼 | **沒有** |
 | 加密 | 沒有（明碼） | 沒有（明碼） |
 | 功能 | 複製檔案、列目錄、建/刪目錄… | 只能複製檔案 |
@@ -48,15 +48,15 @@ UDP 本身不重送，但 TFTP 自己在應用層補了功能：**每一個資�
 
 ### FTP 的兩條連線
 
-- **控制連線（control）**：TCP 21，client 發 FTP 指令，server 回覆，整個過程一直開著。
-- **資料連線（data）**：TCP 20，需要傳檔時才建立、傳完就關。
+- **控制連線（control）**：**TCP 21**，client 發 FTP 指令，server 回覆，整個過程一直開著。
+- **資料連線（data）**：需要傳檔時才建立、傳完就關。在 **Active 模式** 下由 server 從 **TCP 20** 主動連向 client；在 **Passive 模式（`PASV`）** 下由 server 在控制連線回報一個 **臨時高埠（ephemeral port > 1023）**，再由 client 主動連向該埠（**不是**連 TCP 20）。
 
-資料連線有兩種模式（只管資料連線，控制連線永遠是 client 主動發起）：
+資料連線有兩種模式（只管資料連線，控制連線永遠是 client 主動發起連向 TCP 21）：
 
-| 模式 | 誰發起資料連線 | 什麼時候用 |
-|---|---|---|
-| **Active（主動，預設）** | **Server** 發起 | 一般情況 |
-| **Passive（被動）** | **Client** 發起 | client 在防火牆後面時（防火牆通常擋掉外面主動打進來的連線） |
+| 模式 | 誰發起資料連線 | 伺服器端資料埠 | 什麼時候用 |
+|---|---|---|---|
+| **Active（主動，預設）** | **Server** 發起 | **TCP 20** | 一般沒有嚴格入站防火牆的環境 |
+| **Passive（被動）** | **Client** 發起 | 協商的 **臨時高埠（> 1023）** | client 在防火牆／NAT 後面時（防火牆通常擋掉外面主動打進來的連線） |
 
 ### 更安全的選擇
 
@@ -133,7 +133,7 @@ Destination filename [r4-confg]? r4config
 
 ## 考試會怎麼考
 
-1. **埠號**：FTP 控制 TCP 21、資料 TCP 20；TFTP UDP 69。
+1. **埠號**：FTP 控制 TCP 21、Active 資料連線 TCP 20（Passive 模式用協商的臨時高埠 > 1023）；TFTP UDP 69。
 2. **TFTP 做不到的事（選兩個）**：列出檔案清單、建立目錄、驗證使用者。它只會複製檔案。
 3. **防火牆後的 client** 要用 FTP **passive** 模式（client 發起資料連線）。
 4. **`copy tftp: flash:`** 方向是「來源 → 目的」。
@@ -164,21 +164,43 @@ Destination filename [r4-confg]? r4config
 
 ## Check-in
 
-**Q1.** 下列哪些功能 TFTP **做不到**（選兩個）？ A. 把檔案從 server 複製到 client B. 在 server 上建立新目錄 C. 列出 server 上的檔案清單 D. 把檔案上傳到 server
+**Q1.** Which two operations are NOT supported by TFTP? (Choose two.)
+- A. Copying a file from a TFTP server to a router
+- B. Creating a new directory on the server
+- C. Listing the files stored on the server
+- D. Uploading a running configuration to a TFTP server
 
-**Q2.** R1 在防火牆後面，要連到外部的 FTP server。FTP 資料連線應該用 active 還是 passive 模式？由誰發起？
+**Q2.** Router R1 sits behind a stateful firewall and must download an image from an external FTP server. Which FTP mode should be used, and which device initiates the data connection?
+- A. Active mode; the server initiates from TCP port 20
+- B. Passive mode; the client initiates to an ephemeral port provided by the server
+- C. Passive mode; the server initiates to TCP port 21
+- D. Active mode; the client initiates to TCP port 20
 
-**Q3.** 你要把 flash 裡的新映像檔設為下次開機使用，哪個指令要下？下完之後，在 `reload` 之前還必須做什麼？
+**Q3.** You want a router to boot from a new IOS image stored in flash on the next reload. Which command sets the boot image, and what step must you perform before issuing `reload`?
+- A. `copy flash: startup-config`, then `erase nvram:`
+- B. `boot system flash:<filename>` in global config, then save with `write memory` (or `copy running-config startup-config`)
+- C. `boot system flash:<filename>` in privileged EXEC, no save needed
+- D. `ip ftp boot flash:<filename>`, then `reload`
 
 <!-- AI-ONLY -->
-**A1.** B 和 C。TFTP 只能複製檔案（下載或上傳），不能建目錄、列清單、驗證使用者。
+**Q1 答案：B、C。**
+中文大意：哪兩項操作是 TFTP 不支援的？（複選兩項）
+TFTP 只支援上傳與下載檔案（複製檔案），不支援建立目錄、列出伺服器檔案清單或帳號密碼驗證。
 
-**A2.** Passive。由 client（R1）發起資料連線，因為防火牆通常會擋掉外部 server 主動打進來的連線。
+**Q2 答案：B。**
+中文大意：R1 在狀態防火牆後方要向外部 FTP server 下載映像檔，該用哪種 FTP 模式、由誰發起資料連線？
+防火牆通常會阻擋外部 server 主動連入，因此要用 **Passive（被動）模式**，由 **client（R1）** 主動連向 server 透過控制連線告知的**臨時高埠（ephemeral port > 1023）**。
 
-**A3.** `boot system flash:<檔名>`（global config）。`reload` 前必須 `write memory`（copy running-config startup-config）存檔，否則 `boot system` 不會生效。
+**Q3 答案：B。**
+中文大意：要讓路由器下次重開機載入 flash 裡的新映像檔，需下哪個指令，且 `reload` 前必做哪一步？
+在 global config 下 `boot system flash:<檔名>`，並在 `reload` 前執行 `write memory`（或 `copy running-config startup-config`）存進 NVRAM，否則重開後設定會遺失。
+
+**答錯引導：** Q2 若誤以為 Passive 模式也連 TCP 20，提醒「Passive 是由 server 開一個高埠給 client 連；TCP 20 是 Active 模式下 server 主動連出來的來源埠。」
 <!-- /AI-ONLY -->
 
 ## 來源
 
-- 逐字稿 50hcfsoBf4Q、W9PLvA2wZ28（port、active/passive、lock-step、copy 指令、startup-config 覆蓋 vs running-config 合併）。
-- `copy ... running-config` 為合併、不移除原有指令：https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9500/software/release/16-11/configuration_guide/sys_mgmt/b_1611_sys_mgmt_9500_cg/configuration_replace_and_configuration_rollback.html
+- RFC 959 — File Transfer Protocol (FTP)（Active TCP 20 vs Passive `PASV` 臨時埠）：https://datatracker.ietf.org/doc/html/rfc959
+- RFC 1350 — The TFTP Protocol (Revision 2)（UDP 69 與 TID / lock-step）：https://datatracker.ietf.org/doc/html/rfc1350
+- Cisco Catalyst 9500 System Management Configuration Guide（`copy ... running-config` 合併行為）：https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9500/software/release/16-11/configuration_guide/sys_mgmt/b_1611_sys_mgmt_9500_cg/configuration_replace_and_configuration_rollback.html
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 4.9）：https://learningnetwork.cisco.com/s/ccna-exam-topics

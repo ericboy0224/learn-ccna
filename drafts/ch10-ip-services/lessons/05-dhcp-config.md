@@ -157,25 +157,42 @@ GigabitEthernet0/0     192.168.30.55   YES DHCP   up                    up
 
 ## Check-in
 
-**Q1.** PC1 接在 R1 的 g0/1，DHCP server 在遠端 192.168.20.10。`ip helper-address 192.168.20.10` 應該設在哪裡？
-A. R1 的 global config　B. R1 的 g0/1　C. 面向 server 的介面　D. PC1
+**Q1.** Host PC1 is connected to Router R1's `G0/1` interface, and the remote DHCP server is at `192.168.20.10`. Where must `ip helper-address 192.168.20.10` be configured?
+- A. In R1 global configuration mode
+- B. On R1's `G0/1` interface (facing PC1)
+- C. On R1's WAN interface facing the DHCP server
+- D. On PC1's network adapter settings
 
-**Q2.** pool 設 `network 10.10.30.0 255.255.255.0`，並有 `ip dhcp excluded-address 10.10.30.1 10.10.30.9`。第一個被發給 client 的位址是多少？
+**Q2.** A Cisco router DHCP pool is configured with `network 10.10.30.0 255.255.255.0` and `ip dhcp excluded-address 10.10.30.1 10.10.30.9`. Assuming no conflicts, what is the first IPv4 address the router will lease to a client?
+- A. `10.10.30.1`
+- B. `10.10.30.9`
+- C. `10.10.30.10`
+- D. `10.10.30.11`
 
-**Q3.** 在路由器介面上要讓它自動向 DHCP server 要 IP，應該下什麼指令？
+**Q3.** Which interface configuration command enables a Cisco router interface to obtain its IPv4 address dynamically from an upstream DHCP server?
+- A. `ip dhcp client`
+- B. `ip helper-address dhcp`
+- C. `ip address dhcp`
+- D. `service dhcp client`
 
 <!-- AI-ONLY -->
-**Q1 答案：B。** helper-address 設在面向 client 的介面（g0/1）。
+**Q1 答案：B。**
+中文大意：PC1 接在 R1 的 `G0/1`，遠端 DHCP server 在 `192.168.20.10`，`ip helper-address 192.168.20.10` 要設在哪裡？
+`ip helper-address` 必須設在**面向 DHCP client 的介面（`G0/1`）**，才能攔截 PC1 發出的廣播並轉成單播送到 server。
 
-**Q2 答案：10.10.30.10。** 主機位址從 .1 開始，.1～.9 被排除（已用 python3 -I 驗算：可用 254、排除 9、剩 245，首個 10.10.30.10）。
+**Q2 答案：C。**
+中文大意：DHCP pool 設 `network 10.10.30.0 255.255.255.0`，並排除 `.1` 到 `.9`，第一個發出的位址是多少？
+可用主機從 `.1` 開始，`.1`～`.9` 被排除（可用 254 − 排除 9 = 剩 245 個），所以第一個發給 client 的是 `10.10.30.10`。
 
-**Q3 答案：** 在介面配置模式下 `ip address dhcp`。
+**Q3 答案：C。**
+中文大意：哪個介面模式指令能讓路由器介面透過 DHCP 動態取得 IPv4 位址？
+介面下 `ip address dhcp`（之後用 `show ip interface brief` 會看到 Method 欄為 `DHCP`）。其他三個指令皆不存在。
 
-**答錯引導：** Q1 若選 C，問「廣播是在哪個子網裡發出來的？路由器在哪個介面上收到它？」
+**答錯引導：** Q1 若選 C，問玩家「PC1 的 Discover 廣播是在哪個介面進到 R1 的？」
 <!-- /AI-ONLY -->
 
 ## 來源
 
-- 逐字稿 hzkleGAC2_Y、cgMsoIQB9Wk（指令、`service dhcp` 排錯、lab 步驟）。
-- 預設租期 1 天、`lease` 語法：https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/ipaddr_dhcp/configuration/15-s/dhcp-15-s-book/config-dhcp-server.html
-- `ip helper-address` 預設轉發的 UDP port：https://www.cisco.com/en/US/docs/ios-xml/ios/ipapp/configuration/15-1sy/iap-bph.html
+- Cisco IOS IP Addressing Services Configuration Guide — Configuring the Cisco IOS DHCP Server（預設租期 1 天、`lease` 語法、`service dhcp`）：https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/ipaddr_dhcp/configuration/15-s/dhcp-15-s-book/config-dhcp-server.html
+- Cisco IOS IP Application Services Configuration Guide — Configuring the Cisco IOS DHCP Relay Agent（`ip helper-address` 預設轉發的 UDP ports）：https://www.cisco.com/c/en/US/docs/ios-xml/ios/ipapp/configuration/15-1sy/iap-bph.html
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 4.3, 4.6）：https://learningnetwork.cisco.com/s/ccna-exam-topics

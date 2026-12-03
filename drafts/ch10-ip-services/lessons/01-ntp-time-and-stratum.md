@@ -129,19 +129,40 @@ R1(config)#clock summer-time EDT recurring 2 Sunday March 2:00 1 Sunday November
 
 ## Check-in
 
-**Q1.** 路由器的軟體時鐘慢了 3 小時，但硬體 calendar 是正確的，要用哪個指令修正？
-A. `clock update-calendar`　B. `clock read-calendar`　C. `calendar set`　D. `clock timezone`
+**Q1.** A router's software clock is 3 hours behind, while its hardware calendar has the correct time. Which command updates the software clock from the hardware calendar?
+- A. `clock update-calendar`
+- B. `clock read-calendar`
+- C. `calendar set`
+- D. `clock timezone`
 
-**Q2.** 一台 NTP client 向 stratum 2 的 server 對時成功，這台 client 的 stratum 是多少？
+**Q2.** An NTP client successfully synchronizes its clock with an NTP server that operates at stratum 2. What stratum value will the client advertise?
+- A. 1
+- B. 2
+- C. 3
+- D. 15
 
-**Q3.** 判斷對錯：因為設備用 NTP 對時，所以不需要再設定 `clock timezone`。
+**Q3.** True or False: Once a Cisco router synchronizes its clock using NTP, configuring `clock timezone` is no longer necessary to display accurate local time.
+- A. True
+- B. False
 
 <!-- AI-ONLY -->
-**Q1 答案：B。** `clock read-calendar` 是軟體時鐘 ← 硬體 calendar。A 方向相反；C 是設定 calendar 本身；D 是設時區。
+**Q1 答案：B。**
+中文大意：路由器軟體時鐘慢 3 小時，但硬體 calendar 正確，該用哪個指令從硬體 calendar 更新軟體時鐘？
+`clock read-calendar` 是把硬體 calendar 讀進軟體時鐘（軟體 ← 硬體）。A 方向相反（硬體 ← 軟體）；C 是手動設定 calendar 本身；D 是設定時區。
 
-**Q2 答案：3。** client 的 stratum = 上游 server stratum + 1。
+**Q2 答案：C。**
+中文大意：NTP client 成功向 stratum 2 的 server 對時，這台 client 會宣告自己的 stratum 是多少？
+Client 的 stratum = 上游 server stratum + 1，因此 2 + 1 = 3。
 
-**Q3 答案：錯。** NTP 只用 UTC；每台設備仍要用 `clock timezone` 設定本地時區才會顯示正確的當地時間。
+**Q3 答案：B（False）。**
+中文大意：是非題——一旦路由器用 NTP 對時，就不再需要設 `clock timezone` 來顯示當地時間。
+錯！NTP 傳輸的永遠是 UTC 時間，每台設備仍須在 global config 模式用 `clock timezone` 設本地時區。
 
-**答錯引導：** Q1 若選 A，問玩家「update-calendar 是更新誰？」引導他把「被更新的對象」說出來。
+**答錯引導：** Q1 若選 A，問玩家「`update-calendar` 是更新誰？」引導他說出被更新的對象是硬體日曆而非軟體時鐘。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- RFC 5905 — Network Time Protocol Version 4: Protocol and Algorithms Specification：https://datatracker.ietf.org/doc/html/rfc5905
+- Cisco IOS Network Management Configuration Guide — Configuring NTP：https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/bsm/configuration/15-mt/bsm-15-mt-book/bsm-time-calendar-set.html
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 4.2）：https://learningnetwork.cisco.com/s/ccna-exam-topics

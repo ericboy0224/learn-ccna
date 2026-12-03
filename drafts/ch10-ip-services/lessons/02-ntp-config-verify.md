@@ -30,7 +30,7 @@ xp: 10
 
 | 指令 | 角色 | 重點 |
 |---|---|---|
-| `ntp server <ip>` | client 模式 | 可設多台，IOS 自動挑最好的；`prefer` 可指定優先 |
+| `ntp server <ip>` | client 模式 | 可設多台，IOS 自動挑最好的；`prefer` 在多台健康且 stratum 相近的 server 中作為優先加權（平手決勝），但不會硬把不健康或 stratum 明顯較差者拉成主時源 |
 | `ntp master [stratum]` | server 模式（無上游） | 自己當時間來源；預設 stratum **8** |
 | `ntp peer <ip>` | symmetric active | 同層級互相對時並互相備援 |
 | `ntp update-calendar` | 同時更新硬體時鐘 | NTP 預設**不會**更新 calendar |
@@ -137,20 +137,43 @@ R2(config)#ntp server 10.1.1.1 key 1
 
 ## Check-in
 
-**Q1.** 要讓路由器成為 NTP client，應該設哪個指令？
-A. `ntp client`　B. `ntp master`　C. `ntp server 203.0.113.10`　D. `ntp peer 203.0.113.10`
+**Q1.** Which command configures a Cisco router to operate as an NTP client synchronizing with an upstream NTP server?
+- A. `ntp client 203.0.113.10`
+- B. `ntp master 203.0.113.10`
+- C. `ntp server 203.0.113.10`
+- D. `ntp peer 203.0.113.10`
 
-**Q2.** R1 設了 `ntp master`（沒帶參數），R2 以 R1 為 server 並成功同步。R2 的 stratum 是多少？
+**Q2.** Router R1 is configured with `ntp master` using default parameters. Router R2 is configured with `ntp server <R1-IP>` and successfully synchronizes. What stratum does R2 report in `show ntp status`?
+- A. 7
+- B. 8
+- C. 9
+- D. 10
 
-**Q3.** 在 NTP client 上啟用認證，必須設下列哪些？（選三個）
-A. `ntp authenticate`　B. `ntp authentication-key 1 md5 ...`　C. `ntp trusted-key 1`　D. `ntp master`　E. `ntp update-calendar`
+**Q3.** Which three commands must be configured on an NTP client to enable NTP authentication before binding the key to the server statement? (Choose three.)
+- A. `ntp authenticate`
+- B. `ntp authentication-key 1 md5 Pa55w0rd`
+- C. `ntp trusted-key 1`
+- D. `ntp master`
+- E. `ntp update-calendar`
 
 <!-- AI-ONLY -->
-**Q1 答案：C。** A 不存在；B 是 server 模式；D 是 symmetric active。
+**Q1 答案：C。**
+中文大意：哪個指令讓 Cisco 路由器作為 NTP client 向上游 NTP server 同步？
+`ntp server <ip>` 就是 client 模式。A 不存在；B 是把本機當時間來源（server 模式）；D 是 symmetric active（peer 模式）。
 
-**Q2 答案：9。** `ntp master` 預設 R1 stratum 8，R2 = 8 + 1 = 9。
+**Q2 答案：C。**
+中文大意：R1 下預設的 `ntp master`，R2 向 R1 同步成功，R2 在 `show ntp status` 顯示的 stratum 是多少？
+`ntp master` 預設讓 R1 為 stratum 8（參考內部 `127.127.1.1` 的 stratum 7），因此下游 R2 = 8 + 1 = 9。
 
-**Q3 答案：A、B、C。**（另外還要在 `ntp server ... key 1` 指定 key，這題未列入選項。）D 讓設備當 server，E 只是更新硬體時鐘。
+**Q3 答案：A、B、C。**
+中文大意：在把金鑰套用到 `ntp server` 敘述前，NTP client 必須先設哪三個指令來啟用 NTP 認證？（複選三項）
+認證四件套是 `ntp authenticate`、`ntp authentication-key`、`ntp trusted-key`，以及 `ntp server <ip> key <n>`。D 是啟用 master，E 是更新硬體日曆。
 
-**答錯引導：** Q2 若答 8 或 7，請玩家回想 association 顯示的 7 是誰的 stratum。
+**答錯引導：** Q2 若答 B（8）或 A（7），請玩家回想 `show ntp associations` 看到的 `7` 是 `127.127.1.1` 的 stratum，R1 自己已經是 `8`。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- Cisco IOS Network Management Command Reference — NTP Commands：https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/bsm/command/bsm-cr-book/bsm-cr-n1.html
+- Cisco IOS Network Management Configuration Guide — Configuring NTP：https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/bsm/configuration/15-mt/bsm-15-mt-book/bsm-time-ntp-basic.html
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 4.2）：https://learningnetwork.cisco.com/s/ccna-exam-topics

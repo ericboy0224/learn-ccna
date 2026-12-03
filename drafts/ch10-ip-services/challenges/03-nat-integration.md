@@ -11,6 +11,8 @@ topics: [NAT, static-nat, dynamic-nat, pat, overload, troubleshooting]
 
 ## 任務
 
+**English task:** Configure NAT inside/outside interfaces on R1, static NAT for the internal Web server (`192.168.10.10` ↔ `203.0.113.3`), dynamic NAT with an address pool for Managers (`192.168.20.0/24`), and interface-based PAT (`overload`) for Staff (`192.168.30.0/24`), then resolve a pool exhaustion incident when a third manager comes online.
+
 Rooty 把一張便條紙拍在你桌上：
 
 > 「ISP 只給了我們一小塊公開位址 `203.0.113.0/28`。三組人要用：
@@ -46,6 +48,8 @@ Rooty 把一張便條紙拍在你桌上：
 - 公開位址規劃（`203.0.113.0/28`，可用 `.1`–`.14`）：`.1` ISP、`.2` R1 外網介面、**`.3` 給 Web（static）**、**`.4`–`.5` 給經理（pool）**，其餘保留。
 
 ## 驗收條件
+
+**English check:** Verify inside/outside interfaces, active translations, and pool exhaustion recovery using `show ip nat statistics`, `show ip nat translations`, `show access-lists`, and end-to-end `ping` tests.
 
 用 show 指令證明，不要口頭宣稱：
 
@@ -179,7 +183,7 @@ Standard IP access list 30
 |---|---|
 | 漏了某介面的 `ip nat inside`（如 Gi0/3） | 該網段主機 ping 逾時；`show ip nat statistics` 的 Inside interfaces 少一個；translations 沒有該網段條目 |
 | 方向設反（Gi0/0 `inside`、Gi0/1 `outside`） | 全部 ping 逾時；statistics 的 Outside/Inside 清單剛好顛倒；INET-SRV 也連不到 `203.0.113.3` |
-| ACL 用 subnet mask：`access-list 20 permit 192.168.20.0 255.255.255.0` | IOS 接受（當成 wildcard），但比對幾乎不到經理的位址（`192.168.20.0` + wildcard `255.255.255.0` 只比對前 8 bit 之外的位元，行為怪異）。簡單處理：ACL 命中 0 次、經理不通；`show access-lists` 顯示 `wildcard bits 255.255.255.0 (0 matches)` |
+| ACL 用 subnet mask：`access-list 20 permit 192.168.20.0 255.255.255.0` | IOS 接受（當成 wildcard），但 wildcard `255.255.255.0`（前 24 bit 全為 1、後 8 bit 全為 0）代表**忽略前三個位元組、只強制最後一個位元組必須為 `.0`**，因此像 `.21`/`.22`/`.23` 等主機位址完全無法比對到。ACL 命中 0 次、經理不通；`show access-lists` 顯示 `wildcard bits 255.255.255.0 (0 matches)` |
 | ACL 打錯網段（如 `192.168.3.0 0.0.0.255`） | `show access-lists 30` 命中 0 次，員工不通，translations 沒有條目 |
 | 員工 PAT 漏了 `overload` | IOS 接受，視為一對一動態翻譯，只有 `203.0.113.2` 一個位址：STF-PC1 通、STF-PC2 逾時（`misses` 增加） |
 | pool 起訖不在同一個 `prefix-length` 子網內 | 指令被拒絕，錯誤訊息類似 `% Start and end addresses on different subnets`（精確字串見 notes） |

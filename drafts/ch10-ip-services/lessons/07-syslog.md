@@ -172,22 +172,44 @@ Log Buffer (8192 bytes):
 
 ## Check-in
 
-**Q1.** `%LINK-3-UPDOWN: Interface GigabitEthernet0/0, changed state to up` 這行訊息的 facility、severity、mnemonic 各是什麼？
+**Q1.** Consider the following Syslog message:
+`%LINK-3-UPDOWN: Interface GigabitEthernet0/0, changed state to up`
+Which option correctly identifies the facility, severity level, and mnemonic?
+- A. Facility `UPDOWN`, Severity `3` (Error), Mnemonic `LINK`
+- B. Facility `LINK`, Severity `3` (Error), Mnemonic `UPDOWN`
+- C. Facility `LINK`, Severity `3` (Critical), Mnemonic `UPDOWN`
+- D. Facility `SYS`, Severity `3` (Warning), Mnemonic `UPDOWN`
 
-**Q2.** R1 設定了 `logging buffered 4`，下列哪些 level 的訊息會被存進 buffer？
+**Q2.** Router R1 is configured with `logging buffered 4`. Which Syslog severity levels are stored in the RAM log buffer?
+- A. Level 4 only
+- B. Levels 4, 5, 6, and 7
+- C. Levels 0, 1, 2, 3, and 4
+- D. Levels 0 through 6
 
-**Q3.** 你用 SSH 連進 R1，shutdown 一個介面，卻沒看到任何 log。除了 `logging monitor`，你還要在 privileged EXEC 輸入哪個指令？Syslog server 收訊息的 port 是多少？
+**Q3.** An administrator connects to R1 via SSH and shuts down an interface, but no Syslog messages appear in the SSH session even though `logging monitor` is enabled. Which EXEC command enables live log display for the current VTY session, and what UDP port does an external Syslog server listen on?
+- A. `logging synchronous`; UDP 514
+- B. `terminal monitor`; UDP 514
+- C. `logging trap debugging`; UDP 162
+- D. `terminal monitor`; TCP 514
 
 <!-- AI-ONLY -->
-**A1.** facility = `LINK`；severity = `3`（Error）；mnemonic = `UPDOWN`。
+**Q1 答案：B。**
+中文大意：在 `%LINK-3-UPDOWN: ...` 訊息中，何者正確指出 facility、severity 與 mnemonic？
+`%` 後面的格式是 `facility-severity-mnemonic`：facility = `LINK`、severity = `3`（Error，2 才是 Critical，4 是 Warning）、mnemonic = `UPDOWN`。
 
-**A2.** level 0、1、2、3、4（Emergency 到 Warning）。指定 4 代表 4 以及更嚴重的（數字更小）都收，5、6、7 不收。
+**Q2 答案：C。**
+中文大意：R1 設定了 `logging buffered 4`，哪些嚴重度等級會存入 RAM buffer？
+指定某個 severity level 時，代表「該級及更嚴重（數字更小）」都收，所以 `4` 收 **0–4**（Emergency 到 Warning），不含 5–7。
 
-**A3.** `terminal monitor`（每次新的 SSH/Telnet session 都要再輸入一次）。Syslog server 聽 **UDP 514**。
+**Q3 答案：B。**
+中文大意：SSH 連進 R1 看不到即時 log（已有 `logging monitor`），需在目前連線補哪個 EXEC 指令？外部 Syslog server 監聽哪個 port？
+每次新開 SSH/Telnet 連線都必須在 privileged EXEC 下 `terminal monitor`；傳統 Syslog server 監聽 **UDP 514**。
+
+**答錯引導：** Q2 若選 B（4–7），提醒「數字越小越嚴重，0 是最緊急的 Emergency，警報系統怎麼可能漏掉 0？」
 <!-- /AI-ONLY -->
 
 ## 來源
 
-- 逐字稿 RaQPSKQ4J5A、-R_CYM6Wm-Y（格式、level、預設目的地、port 514、logging 指令、Packet Tracer 行為）。
-- `logging trap` 預設 informational、console 預設 debugging：https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-6/configuration_guide/sys_mgmt/b_176_sys_mgmt_9300_cg/configuring_system_message_logs.html
-- RFC 5424（facility 0–23、severity 0–7）：https://www.rfc-editor.org/rfc/rfc5424
+- RFC 5424 — The Syslog Protocol（facility 0–23、severity 0–7）：https://datatracker.ietf.org/doc/html/rfc5424
+- Cisco Catalyst 9300 System Management Configuration Guide — Configuring System Message Logs (`logging trap` 預設 informational、console 預設 debugging)：https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-6/configuration_guide/sys_mgmt/b_176_sys_mgmt_9300_cg/configuring_system_message_logs.html
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 4.5）：https://learningnetwork.cisco.com/s/ccna-exam-topics

@@ -11,6 +11,8 @@ topics: [qos, dscp, phb, queuing, policing, shaping, 4.7]
 
 ## 任務
 
+**English task:** Complete three QoS mastery rounds: (1) match DSCP names (`EF`, `AFxy`, `CSn`, `DF`) to decimal values and roles, (2) match queuing, congestion-avoidance, policing, and shaping tools to CCNA exam descriptions, and (3) convert between DSCP, 6-bit binary, ToS byte (decimal/hex), and IP Precedence.
+
 Rooty 把三疊卡片拍在桌上。
 
 「客服部的電話又卡了。我不要你背設定，QoS 設定不在 CCNA 範圍。**我要你證明你懂概念**：哪個標記代表什麼、哪個工具做什麼、哪個數字怎麼換算。三關，每關都要全對才算過。」
@@ -36,6 +38,8 @@ Rooty 把三疊卡片拍在桌上。
 - 塞車時，語音要最先走、視訊其次、其他平分。
 
 ## 驗收條件
+
+**English check:** Achieve 100% accuracy across all 8 DSCP markings, all 9 QoS tool descriptions, and 3 randomized DSCP-to-ToS/IPP conversions.
 
 ### 第一關：標記配對（共 8 組，全對才過）
 
@@ -195,7 +199,7 @@ AI 依下方「題目產生規則」隨機出 3 題。玩家要寫出：二進�
 
 ## 來源
 
-- RFC 2597（Assured Forwarding PHB Group）：<https://datatracker.ietf.org/doc/html/rfc2597>（AF 的 DSCP 值）
-- RFC 3246（Expedited Forwarding PHB）：EF = 101110（46）
-- Cisco IOS Interface and Hardware Component Command Reference（`show policy-map interface` 輸出範例，含 `Match: dscp ef (46)` 與 `Priority:`）
-- 對照逐字稿：`4vurfhVjcMM`（DSCP、AF、EF、LLQ、policing / shaping）
+- RFC 2597（Assured Forwarding PHB Group，AF 的 DSCP 值）：<https://datatracker.ietf.org/doc/html/rfc2597>
+- RFC 3246（Expedited Forwarding PHB，EF = 101110 / 46）：<https://datatracker.ietf.org/doc/html/rfc3246>
+- Cisco IOS Interface and Hardware Component Command Reference（`show policy-map interface` 輸出格式）：<https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/qos_conmgt/configuration/xe-3s/qos-conmgt-xe-3s-book/qos-conmgt-oview.html>
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 4.7）：<https://learningnetwork.cisco.com/s/ccna-exam-topics>

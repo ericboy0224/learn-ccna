@@ -11,6 +11,8 @@ topics: [dhcp-relay, dhcp-pool, dns, ntp-auth, nat-direction, troubleshooting]
 
 ## 任務
 
+**English task:** Diagnose and remediate five layered IP services faults across R1 and R2 involving DHCP relay (`ip helper-address`), DHCP pool subnet mismatch, DNS `ip name-server`, NTP authentication (`ntp trusted-key`), and reversed `ip nat inside`/`outside` interface assignments without altering working configurations.
+
 週一早上，Rooty 把一份值班交接單丟到你桌上：
 
 > 「週末前任值班員改了一堆東西就請假了。現在一共有五個客訴：
@@ -53,6 +55,8 @@ topics: [dhcp-relay, dhcp-pool, dns, ntp-auth, nat-direction, troubleshooting]
 - 路由：R1 有 `ip route 192.168.20.0 255.255.255.0 10.0.12.2` 與 `ip route 0.0.0.0 0.0.0.0 203.0.113.1`；R2 有 `ip route 0.0.0.0 0.0.0.0 10.0.12.1`。**路由本身沒有問題。**
 
 ## 驗收條件
+
+**English check:** Confirm all five fixes using `ipconfig /renew`, `show ip dhcp binding`, `show hosts`, `ping SRV1`, `show ntp status`, `show ip nat statistics`, and `show ip nat translations`, and state the root cause of each fault.
 
 全部用指令證明：
 
@@ -340,7 +344,7 @@ Rooty 盯著那個來源位址：「……我們沒有 203.0.113.77。先別動�
 
 ## 來源
 
-- Cisco IOS NAT 官方文件，`show ip nat statistics` 欄位範例：<https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/ipaddr_nat/configuration/12-4t/nat-12-4t-book/iadnat-monmain.html>
-- Cisco：開啟 `ntp authenticate` 後，只同步帶有 `ntp trusted-key` 所列 key 的來源；未同步時 `show ntp status` 顯示 stratum 16：<https://www.cisco.com/c/en/us/support/docs/ip/syslog/222538-loss-of-network-time-impacts-pki.html>
+- Cisco IOS NAT 官方文件（`show ip nat statistics` 欄位範例）：<https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/ipaddr_nat/configuration/12-4t/nat-12-4t-book/iadnat-monmain.html>
+- Cisco 官方技術文件（開啟 `ntp authenticate` 後須搭配 `ntp trusted-key`；未同步時 `show ntp status` 顯示 stratum 16）：<https://www.cisco.com/c/en/us/support/docs/ip/syslog/222538-loss-of-network-time-impacts-pki.html>
 - RFC 3927（Windows 找不到 DHCP server 時使用的 169.254.0.0/16 link-local 位址）：<https://datatracker.ietf.org/doc/html/rfc3927>
-- 對照逐字稿：`cgMsoIQB9Wk`（helper-address）、`hzkleGAC2_Y`（DHCP relay 概念）、`7D_FapNrRUM`（ip name-server）、`Miys7Ft9wWI`（NTP 認證）、`kILDNs4KjYE` 與 `vNs1xxiwGJs`（NAT）
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 4.1, 4.2, 4.3, 4.6）：<https://learningnetwork.cisco.com/s/ccna-exam-topics>

@@ -45,10 +45,10 @@ Syslog 把日記寄到了總部，可是 Rooty 皺著眉：「日記有了，現
 
 1. 設非預設的 **hostname**（不能是 `Router` / `Switch`）。
 2. 設 **`ip domain-name`**（hostname + domain name = FQDN，Fully Qualified Domain Name，RSA 金鑰用它命名）。
-3. **`crypto key generate rsa`** 產生金鑰（要用 SSH v2，key 長度至少 **768 bits**，建議 2048）。
+3. **`crypto key generate rsa`** 產生金鑰（舊版 IOS 啟用 SSH v2 的最低門檻為 **768 bits**；實務與現代安全基準強烈建議至少 **2048 bits**）。
 4. 設 `enable secret` 與本機帳號 `username ... secret ...`。
 5. （建議）`ip ssh version 2`。
-6. 設 VTY 線路（Virtual Teletype，虛擬終端線，最多 16 條，0–15）：`login local`、`transport input ssh`、可加 `exec-timeout`。
+6. 設 VTY 線路（Virtual Teletype，虛擬終端線；常見交換器與較新 IOS/IOS-XE 有 16 條 `0 15`，部分較舊路由器僅有 5 條 `0 4`，實作時可用 `line vty 0 ?` 確認）：`login local`、`transport input ssh`、可加 `exec-timeout`。
 7. （選用）用 ACL + `access-class` 限制誰能連 VTY。
 
 沒設 `enable secret` 的話，Telnet/SSH 連進來後進不了 privileged EXEC（`enable` 會被拒），所以遠端管理前一定要設。
@@ -168,16 +168,42 @@ SW1> enable
 
 ## Check-in
 
-**Q1.** 你在全新的路由器上輸入 `crypto key generate rsa`，得到 `% Please define a hostname other than Router.`。補完 hostname 之後又出現 `% Please define a domain-name first.`。需要補哪個指令？
+**Q1.** On a newly booted Cisco router, entering `crypto key generate rsa` returns `% Please define a hostname other than Router.` After setting the hostname, running the command again returns `% Please define a domain-name first.` Which command resolves this error?
+- A. `ip ssh version 2`
+- B. `ip domain-name ccna.example`
+- C. `ip name-server 8.8.8.8`
+- D. `hostname R1.ccna.example`
 
-**Q2.** 哪一條設定讓 VTY 線路**只**接受 SSH？Telnet 與 SSH 各用什麼 TCP port？
+**Q2.** Which VTY line command restricts remote CLI access strictly to SSH, and what TCP ports are used by SSH and Telnet respectively?
+- A. `transport input ssh`; SSH TCP 22, Telnet TCP 23
+- B. `transport input ssh`; SSH TCP 23, Telnet TCP 22
+- C. `transport output ssh`; SSH TCP 22, Telnet TCP 23
+- D. `login ssh`; SSH TCP 22, Telnet TCP 23
 
-**Q3.** 想讓 L2 交換器 SW1 被另一個網段的 PC 用 SSH 連到，SVI 設好 IP 後，還要補哪個指令？為什麼不用 `ip route`？
+**Q3.** An administrator configures an IP address and `no shutdown` on `interface vlan 99` of Layer 2 switch SW1, but hosts on a different subnet still cannot SSH to SW1. Which command must be added on SW1?
+- A. `ip route 0.0.0.0 0.0.0.0 192.168.99.1`
+- B. `ip default-gateway 192.168.99.1`
+- C. `ip routing`
+- D. `ip helper-address 192.168.99.1`
 
 <!-- AI-ONLY -->
-**A1.** `ip domain-name <name>`（例如 `ip domain-name ccna.example`）。RSA 金鑰以 FQDN（hostname + domain name）命名，所以兩者都要先有。
+**Q1 答案：B。**
+中文大意：新路由器下 `crypto key generate rsa` 先要求改 hostname，改完又提示需先定義 domain-name，要補哪個指令？
+RSA 金鑰會以 FQDN（`hostname.domain-name`）命名，因此必須先下 `ip domain-name <name>`（新版也接受 `ip domain name`）。
 
-**A2.** `line vty 0 15` 下 `transport input ssh`。Telnet = TCP 23，SSH = TCP 22。
+**Q2 答案：A。**
+中文大意：哪個 VTY 指令限制只接受 SSH 連入？SSH 與 Telnet 各用什麼 TCP port？
+`transport input ssh` 控制連入協定；SSH 用 **TCP 22**，Telnet 用 **TCP 23**。`transport output` 控制的是從設備往外連的協定。
 
-**A3.** `ip default-gateway <路由器IP>`。L2 交換器不路由、沒有路由表，所以用這個指令指定預設閘道，不是 `ip route`。
+**Q3 答案：B。**
+中文大意：L2 交換器 SW1 設好 `interface vlan 99` 的 IP 與 `no shutdown`，但跨網段仍無法 SSH 連入，須補哪個指令？
+L2 交換器沒有路由表，必須用 `ip default-gateway <路由器IP>` 指定預設閘道，才能把跨網段回程封包送回路由器。
+
+**答錯引導：** Q3 若選 A，提醒玩家「SW1 是 Layer 2 交換器，預設沒有路由表，該用哪個專給 L2 交換器的閘道指令？」
 <!-- /AI-ONLY -->
+
+## 來源
+
+- RFC 4251 / RFC 4253 — The Secure Shell (SSH) Protocol Architecture & Transport Layer Protocol：https://datatracker.ietf.org/doc/html/rfc4251
+- Cisco IOS Security Configuration Guide — Configuring Secure Shell (SSH)：https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/sec_usr_ssh/configuration/15-s/sec-usr-ssh-15-s-book/sec-secure-shell-v2.html
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 4.8, 5.3）：https://learningnetwork.cisco.com/s/ccna-exam-topics

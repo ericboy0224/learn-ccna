@@ -143,16 +143,42 @@ Pro  Inside global      Inside local       Outside local      Outside global
 
 ## Check-in
 
-**Q1.** 寫出把 192.168.10.12 固定翻成 203.0.113.12 的指令，並指出 inside local 與 inside global。
+**Q1.** Which global configuration command creates a static NAT mapping so that inside host `192.168.10.12` is translated to public IP `203.0.113.12`?
+- A. `ip nat inside source static 203.0.113.12 192.168.10.12`
+- B. `ip nat inside source static 192.168.10.12 203.0.113.12`
+- C. `ip nat outside source static 192.168.10.12 203.0.113.12`
+- D. `ip nat pool static 192.168.10.12 203.0.113.12`
 
-**Q2.** R1 的 NAT 表有 3 筆 static、2 筆 dynamic，下 `clear ip nat translation *` 之後，`show ip nat statistics` 的 Total active translations 是多少？
+**Q2.** Router R1 currently has 3 static NAT entries and 2 dynamic translation entries. After an administrator runs `clear ip nat translation *`, what value does `show ip nat statistics` report for Total active translations?
+- A. 0
+- B. 2
+- C. 3
+- D. 5
 
-**Q3.** 你已設好 static NAT，但 PC 還是出不去。`show ip nat translations` 只看到 static 項目、沒有動態項目。最可能漏了哪個設定？
+**Q3.** Static NAT is configured on R1, and `show ip nat translations` displays the static entries, but traffic from inside PCs is never translated and no dynamic extended entries appear. What is the most likely missing configuration?
+- A. `ip dhcp pool` on R1
+- B. `ip nat inside` and/or `ip nat outside` on the router interfaces
+- C. `ip nat translation timeout`
+- D. `overload` at the end of the static NAT statement
 
 <!-- AI-ONLY -->
-**A1.** `ip nat inside source static 192.168.10.12 203.0.113.12`（global config）。inside local = 192.168.10.12；inside global = 203.0.113.12。
+**Q1 答案：B。**
+中文大意：哪個全域設定指令把內部主機 `192.168.10.12` 靜態對應到公有 IP `203.0.113.12`？
+語法為 `ip nat inside source static <inside local> <inside global>`，先私有（local）後公有（global），與 `show ip nat translations` 表格顯示順序相反。
 
-**A2.** 3（只清除動態項目，static 保留）。
+**Q2 答案：C。**
+中文大意：R1 有 3 筆 static 與 2 筆 dynamic NAT 項目，執行 `clear ip nat translation *` 後還剩幾筆？
+`clear ip nat translation *` 只會清除動態翻譯條目，靜態對應不受影響，因此剩下 3 筆。
 
-**A3.** 沒有在對應介面設 `ip nat inside`（連內網）或 `ip nat outside`（連外網），或設反了。沒有流量被 NAT 處理，所以不會產生動態項目。
+**Q3 答案：B。**
+中文大意：已設 static NAT 且表裡看得到靜態項目，但內網封包完全沒有被翻譯，最可能漏了什麼設定？
+最常見原因是漏設或設反了介面上的 `ip nat inside`（內網介面）與 `ip nat outside`（外網介面），路由器不知何時觸發翻譯。
+
+**答錯引導：** Q1 若選 A，提醒口訣「指令先本（local）後公（global），表格才先公後本！」
 <!-- /AI-ONLY -->
+
+## 來源
+
+- RFC 3022 — Traditional IP Network Address Translator (Traditional NAT)：https://datatracker.ietf.org/doc/html/rfc3022
+- Cisco IOS IP Addressing Services Configuration Guide — Configuring NAT for IP Address Conservation：https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/ipaddr_nat/configuration/15-mt/nat-15-mt-book/iadnat-addr-consv.html
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 4.1）：https://learningnetwork.cisco.com/s/ccna-exam-topics

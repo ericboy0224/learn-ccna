@@ -106,16 +106,45 @@ PC1 192.168.10.11 ──► R1 ──► Internet ──► Server 198.51.100.53
 
 ## Check-in
 
-**Q1.** 下列哪些是 RFC 1918 私有位址（選三個）？ A. 172.15.0.1 B. 172.31.255.254 C. 192.169.1.1 D. 10.200.1.5 E. 192.168.255.1 F. 100.64.0.1
+**Q1.** Which three IPv4 addresses belong to the RFC 1918 private address ranges? (Choose three.)
+- A. `172.15.0.1`
+- B. `172.31.255.254`
+- C. `192.169.1.1`
+- D. `10.200.1.5`
+- E. `192.168.255.1`
+- F. `100.64.0.1`
 
-**Q2.** PC1（192.168.10.11）經由 R1 存取伺服器 198.51.100.53，R1 把來源翻成 203.0.113.11。請指出 inside local、inside global、outside local、outside global。
+**Q2.** Inside host PC1 (`192.168.10.11`) connects through NAT router R1 to Internet server `198.51.100.53`. R1 translates PC1's source IP to `203.0.113.11`. Which NAT term describes `203.0.113.11`?
+- A. Inside local
+- B. Inside global
+- C. Outside local
+- D. Outside global
 
-**Q3.** 私有位址為什麼不能直接上 Internet？Static NAT 為什麼對「節省公有位址」沒有幫助？
+**Q3.** Why does static NAT NOT conserve public IPv4 addresses?
+- A. It uses TCP ports instead of IP addresses
+- B. It requires a dedicated one-to-one public IP address for each inside host
+- C. It drops packets when more than one host accesses the Internet
+- D. It only translates destination IP addresses
 
 <!-- AI-ONLY -->
-**A1.** B、D、E。172.15.0.1 在 172.16.0.0/12 範圍外（172.16–172.31 才是）；192.169.1.1 不在 192.168.0.0/16；100.64.0.1 是 CGNAT 共享位址空間，不是 RFC 1918。
+**Q1 答案：B、D、E。**
+中文大意：下列哪三個 IPv4 位址屬於 RFC 1918 私有位址範圍？（複選三項）
+RFC 1918 三段是 `10.0.0.0/8`、`172.16.0.0/12`（`172.16`–`172.31`）、`192.168.0.0/16`。`172.15.0.1` 與 `192.169.1.1` 在範圍外；`100.64.0.1` 是 RFC 6598 的 CGNAT 共享位址空間，不是 RFC 1918。
 
-**A2.** inside local = 192.168.10.11；inside global = 203.0.113.11；outside local = 198.51.100.53；outside global = 198.51.100.53（沒有 destination NAT，所以兩者相同）。
+**Q2 答案：B。**
+中文大意：內網主機 PC1（`192.168.10.11`）經 R1 存取外部伺服器 `198.51.100.53`，來源被翻成 `203.0.113.11`，哪個 NAT 名稱代表 `203.0.113.11`？
+`203.0.113.11` 是內網主機在外部世界被看到的位址 → **inside global**。（inside local = `192.168.10.11`；outside local = outside global = `198.51.100.53`。）
 
-**A3.** ISP 會丟棄來源或目的為私有位址的封包，且私有位址不是全球唯一，回程無法正確送回。Static NAT 是一對一，每台內部主機都要佔用一個公有位址，所以不省位址。
+**Q3 答案：B。**
+中文大意：為什麼 Static NAT 不能節省公有 IPv4 位址？
+Static NAT 是手動一對一對應，每台內部主機都需要佔用一個專屬公有 IP。
+
+**答錯引導：** Q2 若混淆 local 與 global，提醒「inside/outside 看主機住哪裡，local/global 看誰的視角（翻譯前 local、翻譯後 global）。」
 <!-- /AI-ONLY -->
+
+## 來源
+
+- RFC 1918 — Address Allocation for Private Internets：https://datatracker.ietf.org/doc/html/rfc1918
+- RFC 3022 — Traditional IP Network Address Translator (Traditional NAT)：https://datatracker.ietf.org/doc/html/rfc3022
+- Cisco IOS IP Addressing Services Configuration Guide — NAT Overview：https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/ipaddr_nat/configuration/15-mt/nat-15-mt-book/iadnat-addr-consv.html
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 4.1）：https://learningnetwork.cisco.com/s/ccna-exam-topics

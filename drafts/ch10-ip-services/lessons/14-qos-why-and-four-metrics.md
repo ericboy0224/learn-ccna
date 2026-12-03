@@ -65,13 +65,13 @@ IP 電話需要電，但桌面不一定有插座，所以用 **PoE（Power over 
 - **PD（Powered Device）**：受電設備，如 IP 電話、IP 攝影機、無線 AP。
 - 供電前，PSE 會先送很微弱的訊號偵測對方要不要電、要多少，避免燒掉不需要供電的設備；**power policing** 則防止 PD 吃超過協商的電力。
 
-| 標準 | 別名 | 最大功率（約） |
+| 標準 | 別名 | PSE 最大輸出 / PD 可得功率 |
 |---|---|---|
-| Cisco ILP | Cisco 私有（inline power） | 約 7 W |
-| 802.3af | PoE（Type 1） | 15.4 W |
-| 802.3at | PoE+（Type 2） | 30 W |
-| 802.3bt | Type 3 / Type 4 | 60 W / 約 90 W（影片說 100 W；Cisco 文件寫 90 W，以官方為準） |
-| UPoE | Cisco 私有 | 約 60 W |
+| Cisco ILP | Cisco 私有（inline power） | 約 7 W（PSE） |
+| 802.3af | PoE（Type 1） | 15.4 W（PSE）／ 12.95 W（PD） |
+| 802.3at | PoE+（Type 2） | 30 W（PSE）／ 25.5 W（PD） |
+| 802.3bt | Type 3 / Type 4 | Type 3：60 W（PSE）／ 51 W（PD）；Type 4：90 W（PSE）／ 71.3 W（PD） |
+| UPoE / UPoE+ | Cisco 私有 | 60 W（UPoE）／ 90 W（UPoE+） |
 
 > PoE 的表不用死背，要懂**概念**：誰供電（PSE）、誰收電（PD）、同一條線傳資料與電力。
 
@@ -123,21 +123,44 @@ SW1# show power inline police g0/0
 
 ## Check-in
 
-**Q1.** 下列哪三個是互動式語音的建議標準？A. delay ≤ 30 ms　B. delay ≤ 150 ms　C. jitter ≤ 30 ms　D. jitter ≤ 150 ms　E. loss ≤ 1 %　F. loss ≤ 10 %
+**Q1.** Which three performance thresholds are recommended for interactive VoIP voice traffic? (Choose three.)
+- A. One-way delay ≤ 30 ms
+- B. One-way delay ≤ 150 ms
+- C. Jitter ≤ 30 ms
+- D. Jitter ≤ 150 ms
+- E. Packet loss ≤ 1%
+- F. Packet loss ≤ 10%
 
-**Q2.** 用自己的話解釋：封包 A 花 10 ms、封包 B 花 100 ms 到達，哪個指標很糟？
+**Q2.** Two consecutive packets from the same voice call arrive with one-way delays of 10 ms and 100 ms. Which QoS metric is experiencing severe degradation?
+- A. Bandwidth
+- B. Jitter
+- C. Throughput
+- D. Duplex
 
-**Q3.** 路由器 `G0/2` 的出口佇列滿了，新封包放不下被丟掉，這影響 bandwidth、delay、jitter、loss 中的哪一項？
+**Q3.** The egress queue on router interface `G0/2` fills up during congestion and drops newly arriving packets. Which QoS characteristic is directly impacted by these drops?
+- A. Loss
+- B. Bandwidth capacity
+- C. MTU
+- D. Serialization speed
 
 <!-- AI-ONLY -->
-**A1.** B、C、E（delay 150 ms、jitter 30 ms、loss 1 %）。
+**Q1 答案：B、C、E。**
+中文大意：互動式 VoIP 語音流量建議符合哪三個效能門檻？（複選三項）
+記憶口訣「1-30-150」：loss ≤ 1%、jitter ≤ 30 ms、one-way delay ≤ 150 ms。
 
-**A2.** Jitter（延遲的變化量）很糟：同一個應用的封包單程延遲忽大忽小，IP 電話的 jitter buffer 可能被撐爆，聲音就會斷續。
+**Q2 答案：B。**
+中文大意：同通電話的連續兩個封包單程延遲分別為 10 ms 與 100 ms，哪個 QoS 指標嚴重惡化？
+延遲的「變化量」忽大忽小就是 **jitter（抖動）**；jitter 太大會撐爆 IP 電話的 jitter buffer，造成語音斷續。
 
-**A3.** Loss（遺失）。同時佇列等待也會增加 delay 與 jitter，但丟棄直接對應到 loss。
+**Q3 答案：A。**
+中文大意：介面 `G0/2` 出口佇列滿溢而丟棄新封包，直接影響哪一項 QoS 特性？
+佇列滿溢導致封包被丟棄（tail drop），直接造成 **loss（封包遺失）**。（排隊本身也會增加 delay 與 jitter，但丟棄直接對應 loss。）
+
+**答錯引導：** Q1 若把 30 ms 跟 150 ms 記反，提醒口訣「1-30-150：loss、jitter、delay，數字由小到大！」
 <!-- /AI-ONLY -->
 
 ## 來源
 
-- 逐字稿：H6FKJMiiL6E（QoS 四特性、語音 150 ms / 30 ms / 1%、voice VLAN、PoE、power inline police）。
-- Cisco PoE 設定與標準對照（802.3af 15.4 W、802.3at 30 W、802.3bt 60 W / 90 W、UPOE 60 W）：https://www.cisco.com/c/en/us/td/docs/switches/lan/c9000/infra/poe/poe-configuration-guide/g-poe/c-poe.html
+- IEEE 802.3af / 802.3at / 802.3bt Power over Ethernet Standards & Cisco Catalyst 9000 PoE Configuration Guide（802.3af 15.4 W / 12.95 W、802.3at 30 W / 25.5 W、802.3bt 60 W / 51 W 與 90 W / 71.3 W）：https://www.cisco.com/c/en/us/td/docs/switches/lan/c9000/infra/poe/poe-configuration-guide/g-poe/c-poe.html
+- Cisco Enterprise QoS Solution Reference Network Design (SRND) Guide（VoIP 門檻：one-way delay ≤ 150 ms、jitter ≤ 30 ms、loss ≤ 1%）：https://www.cisco.com/c/en/us/td/docs/solutions/Enterprise/WAN_and_MAN/QoS_SRND/QoS-SRND-Book.html
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 4.7）：https://learningnetwork.cisco.com/s/ccna-exam-topics

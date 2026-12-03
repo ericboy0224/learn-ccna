@@ -119,7 +119,7 @@ Dynamic mappings:
 
 1. **哪種 NAT 最省公開 IP？** NAT overload（PAT）。
 2. **Overload 的設定：** pool 版是 `... pool NAME overload`，介面版是 `... interface g0/0 overload`。看到少了 `overload` 就是 dynamic NAT（一對一）。
-3. **Inside global 該是哪個 IP？** 用介面版 PAT 時是**外網（outside）介面**的 IP，不是內網介面。（Boson 題：`203.0.113.62` 對，`10.1.7.1` 錯。）
+3. **Inside global 該是哪個 IP？** 用介面版 PAT 時是**外網（outside）介面**的 IP，不是內網介面（例如選 `203.0.113.62`，而不是內網的 `10.1.7.1`）。
 4. **讀 translation 表：** inside local = 內網主機真實 IP；outside local/global = 目的主機 IP；inside global = 對外那個 IP。
 5. **ACL 用 wildcard，且 deny 只代表不翻譯。** `/27` → `0.0.0.31`，`/24` → `0.0.0.255`。
 6. 陷阱：PAT 的表裡**沒有** `---` 簡單對應；只出現 tcp/udp/icmp 條目。
@@ -145,16 +145,42 @@ Dynamic mappings:
 
 ## Check-in
 
-**Q1.** 下列設定要讓 `10.0.1.0/27` 都使用路由器 `G0/1`（外網介面）的 IP 上網。哪一行 NAT 指令正確？ACL 的 wildcard 應該是多少？
+**Q1.** You want all hosts in `10.0.1.0/27` to share the IP address of outside interface `G0/1` using PAT. Which pair of commands is correct?
+- A. `access-list 1 permit 10.0.1.0 255.255.255.224` and `ip nat inside source list 1 interface g0/1 overload`
+- B. `access-list 1 permit 10.0.1.0 0.0.0.31` and `ip nat inside source list 1 interface g0/1 overload`
+- C. `access-list 1 permit 10.0.1.0 0.0.0.31` and `ip nat inside source list 1 interface g0/1`
+- D. `access-list 1 permit 10.0.1.0 0.0.0.255` and `ip nat outside source list 1 interface g0/1 overload`
 
-**Q2.** `show ip nat translations` 輸出中，有三筆 inside global 都是 `203.0.113.1`，但 port 分別是 1024、1025、1026，inside local 是三台不同 PC。這是哪一種 NAT？
+**Q2.** In `show ip nat translations`, three active entries share the same inside global IP `203.0.113.1` with ports `1024`, `1025`, and `1026`, mapped to three different inside local PCs. Which type of NAT is in use?
+- A. Static NAT
+- B. Dynamic NAT (one-to-one)
+- C. PAT (NAT overload)
+- D. Destination NAT
 
-**Q3.** 管理員設完 PAT，PC 完全上不了網，`show ip nat translations` 是空的。請列出至少兩個要檢查的地方。
+**Q3.** After configuring PAT on R1, inside PCs still cannot reach the Internet and `show ip nat translations` is completely empty. Which two issues are the most likely root causes? (Choose two.)
+- A. `ip nat inside` and `ip nat outside` are missing or reversed on the interfaces
+- B. The ACL referenced by NAT does not match the inside subnet or uses a wrong wildcard mask
+- C. The PAT pool is exhausted after 10 hosts
+- D. `clear ip nat translation *` deleted the PAT configuration from running-config
 
 <!-- AI-ONLY -->
-**A1.** `ip nat inside source list <ACL> interface g0/1 overload`；ACL wildcard `0.0.0.31`（/27 → 32 個位址 → 0.0.0.31）。若玩家寫 `255.255.255.224` 要提醒是 subnet mask 不是 wildcard。
+**Q1 答案：B。**
+中文大意：要讓 `10.0.1.0/27` 透過外網介面 `G0/1` 做 PAT，哪組指令正確？
+`/27`（遮罩 `255.255.255.224`）的 wildcard 是 `0.0.0.31`，且介面版 PAT 必須加 `overload` 關鍵字（C 少了 `overload`；A 寫成 subnet mask）。
 
-**A2.** PAT（NAT overload）：多個 inside local 共用一個 inside global IP，靠 port 區分。
+**Q2 答案：C。**
+中文大意：`show ip nat translations` 顯示三台不同內網 PC 共用同一個 inside global `203.0.113.1` 並靠不同 port 區分，這是哪種 NAT？
+多對一共用單一公有 IP 並以 Layer 4 port 區分，就是 **PAT（NAT overload）**。
 
-**A3.** (1) `ip nat inside` / `ip nat outside` 是否漏設或設反（`show ip nat statistics` 或 `show run int`）；(2) ACL 是否涵蓋來源網段、wildcard 是否正確；(3) NAT 指令引用的 ACL 編號或介面是否打錯（漏掉 `overload` 則通常只有第一台能出去，不會是完全空白）；(4) 路由（default route）是否存在。答出任兩項即可。
+**Q3 答案：A、B。**
+中文大意：設完 PAT 但 PC 上不了網且 `show ip nat translations` 完全空白，最可能是哪兩個原因？（複選兩項）
+完全沒任何翻譯條目，最常見就是 `ip nat inside/outside` 漏設或設反（A），或 ACL 沒比對到來源網段／wildcard 寫錯（B）。C 在介面版 PAT 不會因 10 台主機就耗盡；D 只清動態條目不刪設定。
+
+**答錯引導：** Q1 若選 A，提醒「ACL 要用 wildcard mask（反遮罩），`255.255.255.255 - 255.255.255.224 = 0.0.0.31`。」
 <!-- /AI-ONLY -->
+
+## 來源
+
+- RFC 3022 — Traditional IP Network Address Translator (NAPT / PAT)：https://datatracker.ietf.org/doc/html/rfc3022
+- Cisco IOS IP Addressing Services Configuration Guide — Configuring NAT for IP Address Conservation (PAT / Overload)：https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/ipaddr_nat/configuration/15-mt/nat-15-mt-book/iadnat-addr-consv.html
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 4.1）：https://learningnetwork.cisco.com/s/ccna-exam-topics

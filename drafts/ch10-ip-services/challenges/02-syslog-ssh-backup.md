@@ -9,6 +9,8 @@ topics: [syslog, ssh, tftp, 4.5, 4.8, 4.9]
 
 ## 任務
 
+**English task:** Configure R1 for secure SSHv2-only remote access (hostname, domain name, 2048-bit RSA key, local user, `transport input ssh`, 5-minute exec-timeout), Syslog logging (millisecond datetime timestamps, remote `logging host` at warnings level, 16384-byte informational RAM buffer, console `logging synchronous`), and back up running-config to a TFTP server.
+
 Rooty 把一台剛從箱子拿出來的路由器丟到你桌上，標籤寫著 **R1**，是新分公司的出口路由器。
 
 「今天有三件事，」他豎起三根手指，「第一，我不想再開車去分公司，所以要能**用 SSH 遠端登入**。第二，我要這台設備發生什麼事都有紀錄，**日記要寄到總部的 Syslog 伺服器**，而且我只想看警告以上，別讓我被 6 級的雜訊淹沒。第三，設定全部弄好之後，**備份到 TFTP 伺服器**，不然哪天它燒掉，我們又要從零開始。」
@@ -35,6 +37,8 @@ Rooty 把一台剛從箱子拿出來的路由器丟到你桌上，標籤寫著 *
 - 可 ping 通 Admin PC 與 SRV1
 
 ## 驗收條件
+
+**English check:** Verify with `show ip ssh`, `show running-config | section line vty`, `show logging`, `copy running-config tftp:`, successful `ssh -l admin 10.10.10.1`, and rejected `telnet 10.10.10.1`.
 
 玩家要做到（驗收時由 Rooty 逐條用指令檢查）：
 
