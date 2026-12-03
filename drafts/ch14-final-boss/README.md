@@ -101,6 +101,10 @@
 - PT Lab：玩家貼回指定 `show` 與 `ping` 輸出，逐項比對關鍵行。
 - 模擬考：見上方評分；沒有 Packet Tracer 時，PT Lab 改由 AI 扮演設備做 `cli-sim`（XP 減半）。
 
+## 來源教材
+
+本章無對應 YouTube 教材（見 `content/CHAPTER-MAP.md`），內容整合 ch01–ch13。
+
 ## 預估時間與前置
 
 - Boss 約 1.5～2.5 小時；PT Lab 約 1～2 小時；模擬考一場約 60～90 分鐘加報告 20 分鐘；建議留足時間做至少 2 場模擬考。
