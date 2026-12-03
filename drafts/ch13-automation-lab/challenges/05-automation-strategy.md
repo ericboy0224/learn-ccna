@@ -9,6 +9,8 @@ topics: [automation-benefits, sdn, ansible, puppet, chef, terraform, config-mana
 
 封包城要在三個月內做三件事。Rooty 把三張工單丟給你：「每一張，告訴我你會選哪種做法、為什麼，並指出它屬於 SDN 還是設定管理。」
 
+English task: *Select the most appropriate automation or controller-based solution for each of the three tickets, classify each as an SDN controller or configuration management tool, and compare Ansible against Puppet/Chef.*
+
 ## 拓樸（資料）
 
 ```
@@ -24,10 +26,12 @@ topics: [automation-benefits, sdn, ansible, puppet, chef, terraform, config-mana
 
 ## 驗收條件
 
-- 為三張工單各選出最適合的方案並寫理由。
-- 說出每個方案屬 SDN controller 還是設定管理工具。
-- 指出 Ansible 與 Puppet/Chef 在 agent 與 push/pull 上的差異。
-- 列出至少三個「自動化相較於手動逐台設定」的好處。
+- 為三張工單各選出最適合的方案並說明理由。
+- 正確分類每個方案屬 **SDN controller** 還是 **configuration management tool**。
+- 指出 **Ansible** 與 **Puppet / Chef** 在 **agentless vs agent-based** 與 **push vs pull** 上的差異。
+- 列出至少三個網路自動化相較於手動逐台 CLI 的好處（例如減少人為錯誤、policy compliance、降低 OpEx、scalability）。
+
+English check: *Tickets 1–3 are matched to Catalyst Center, Ansible, and Puppet/Chef respectively, with accurate SDN vs configuration management classification and push/pull comparisons.*
 
 ## 提示
 
@@ -49,4 +53,4 @@ topics: [automation-benefits, sdn, ansible, puppet, chef, terraform, config-mana
 - 以為只有 SDN 才算自動化：Python script 與設定管理工具也是自動化。
 - 把工單 3 選成 Ansible：題目明講「常駐 agent、定期拉取」。
 
-**備註**：本題的工具特性依 CCNA 常見知識，逐字稿僅點名 SDN、Ansible、Puppet、Python script。
+**備註**：Terraform（agentless、HCL、IaC provisioning）亦為 CCNA v1.1 考綱 6.6 重點，若玩家額外比較 Terraform 用途可給予口頭肯定。

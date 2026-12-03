@@ -9,6 +9,8 @@ topics: [json, data-types, interpretation]
 
 Switchy 從 controller 拿到一份設備盤點 JSON。Rooty：「不准用程式跑。用眼睛讀，回答我五個問題。」
 
+English task: *Interpret the JSON inventory payload below without running a script. Extract the requested values, state their JSON data types (string, number, boolean, null, object, array), and describe the access path.*
+
 ## 拓樸（資料）
 
 ```json
@@ -34,8 +36,10 @@ Switchy 從 controller 拿到一份設備盤點 JSON。Rooty：「不准用程�
 
 ## 驗收條件
 
-- 5 題全對，且第 1 題要能口述路徑（`devices` → 第 2 個元素 → `mgmt` → `ip`）。
-- 說得出每個值的 JSON 資料型態。
+- 5 題全對，且第 1 題要能寫出或口述完整路徑（`devices[1].mgmt.ip`：`devices` → 第 2 個元素 → `mgmt` → `ip`）。
+- 正確指出每個值的 JSON **data type**（`string`、`number`、`boolean`、`null`、`object`、`array`）。
+
+English check: *All five answers, data types, and the path `devices[1].mgmt.ip` are accurately identified.*
 
 ## 提示
 

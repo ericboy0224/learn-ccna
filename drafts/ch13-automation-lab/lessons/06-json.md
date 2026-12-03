@@ -47,12 +47,13 @@ netmask         →  "255.255.255.0"
 | 基本型 | **布林（boolean）** | `true` / `false`，**全小寫、不加引號** | `true` |
 | 基本型 | **空值（null）** | `null`，小寫、不加引號，代表「刻意沒有值」 | `null` |
 | 結構型 | **物件（object，又稱 dictionary）** | 大括號 `{ }`，裡面是**無順序**的鍵值對（key-value pair） | `{"a": 1}` |
-| 結構型 | **陣列（array）** | 方括號 `[ ]`，值之間用逗號分隔，型態可混合 | `["Gi1/1", 5]` |
+| 結構型 | **陣列（array）** | 方括號 `[ ]`，**有順序**的值清單，值之間用逗號分隔，型態可混合 | `["Gi1/1", 5]` |
 
-規則：
-- **key 一定是 string**（要雙引號）；value 可以是任何合法 JSON 型態（含 object、array）。
-- key 與 value 之間用 **冒號 `:`**；多組 pair 之間用 **逗號 `,`**，**最後一組後面不能有逗號**。
+規則（依 RFC 8259）：
+- **key 一定是 string**（必須用**雙引號 `"`**，不可用單引號 `'`）；value 可以是任何合法 JSON 型態（含 object、array）。
+- key 與 value 之間用 **冒號 `:`**；多組 pair 之間用 **逗號 `,`**，**最後一組後面不能有逗號（不可 trailing comma）**。
 - 括號必須成對：每個 `{` 要有 `}`，每個 `[` 要有 `]`。
+- 數字支援正負十進位數、小數與科學記號，**不支援八進位或十六進位**；JSON 標準編碼為 UTF-8。
 
 ### 範例一：簡單 object
 
@@ -99,7 +100,7 @@ netmask         →  "255.255.255.0"
    - key 後面該用冒號卻用逗號
    - 兩個 array 元素間少逗號
    - 少了 `}` 或 `]`
-   - 該有雙引號卻沒加（key 或 string value）
+   - 該有雙引號卻沒加（key 或 string value），或誤用**單引號 `'...'`**（JSON 只接受雙引號）
 3. **判讀 value 是什麼型態**：用 `[ ]` 包的就是 array（就算裡面裝的是很多 object）；用 `{ }` 包的是 object。
 4. **JSON 的 key 不是一種資料型態**（key 必須是 string）。
 5. 陷阱：JSON 中空白不重要，所以「縮排不整齊」不構成錯誤；一整行擠在一起也合法。
@@ -112,7 +113,7 @@ netmask         →  "255.255.255.0"
 | JSON | JSON | JavaScript Object Notation: an open-standard, human-readable data interchange format (RFC 8259) with four primitive types and two structured types. |
 | key-value pair | 鍵值對 | A key, which must be a string, and its value, separated by a colon. |
 | object (dictionary) | 物件（字典） | An unordered set of key-value pairs enclosed in curly brackets { }. |
-| array | 陣列 | A list of values enclosed in square brackets [ ] and separated by commas; the values can be of different types. |
+| array | 陣列 | An ordered list of values enclosed in square brackets [ ] and separated by commas; the values can be of different types. |
 | string | 字串 | A text value enclosed in double quotes, so "5" and "true" are strings. |
 | boolean | 布林值 | The value true or false, written in lowercase without quotes. |
 | null | 空值 | The intentional absence of a value, written as null in lowercase without quotes. |
@@ -123,22 +124,34 @@ netmask         →  "255.255.255.0"
 
 ## Check-in
 
-**Q1.** 下列哪些是合法的 JSON boolean？  `true`、`"true"`、`True`、`false`
+**Q1.** Which two values are valid JSON booleans? (Choose two.)
+A. `true`　B. `"true"`　C. `True`　D. `false`
 
-**Q2.** 對下面資料，`vendor` 的值是什麼？
+**Q2.** Refer to the JSON snippet below. What is the value and data type of `vendor`?
 ```json
 {"device": {"name": "R1", "vendor": "Cisco"}, "count": 2}
 ```
+A. `"Cisco"` (string), accessed via `device` → `vendor`
+B. `"R1"` (string), accessed via `device` → `vendor`
+C. `2` (number), accessed via `count`
+D. `Cisco` (boolean), accessed via `vendor`
 
-**Q3.** 下面這段有什麼語法錯誤？
+**Q3.** Why is the following JSON snippet invalid?
 ```text
 { "interfaces": ["Gi1/1", "Gi1/2",], "up": true }
 ```
+A. `true` must be enclosed in double quotes
+B. There is a trailing comma after `"Gi1/2"` inside the array
+C. Whitespace is forbidden inside JSON objects
+D. Arrays cannot contain strings
 
 <!-- AI-ONLY -->
-**A1.** `true` 與 `false`。`"true"` 是 string；`True` 大小寫錯誤。
-
-**A2.** `"Cisco"`（string），路徑 `device` → `vendor`。
-
-**A3.** array 最後一個元素 `"Gi1/2"` 後面多了逗號（trailing comma），JSON 不允許。
+**Q1 答案：A、D。** 中文大意：哪兩個是合法的 JSON 布林值？（選兩個）RFC 8259 規定布林值為小寫且無引號的 `true` 與 `false`。`"true"` 是 string；`True` 大小寫錯誤（那是 Python 語法，不是 JSON）。
+**Q2 答案：A。** 中文大意：參考上述 JSON，`vendor` 的值與型態是什麼？路徑為 `device` → `vendor`，值為 `"Cisco"`（有雙引號，屬 string）。
+**Q3 答案：B。** 中文大意：為何這段 JSON 不合法？陣列最後一個元素 `"Gi1/2"` 後面多了逗號（trailing comma），RFC 8259 禁止尾端逗號。A 錯（boolean 不加引號）；C 錯（JSON 空白不影響語法）；D 錯（陣列可含字串）。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- IETF RFC 8259：The JavaScript Object Notation (JSON) Data Interchange Format（六種型態、ordered array vs unordered object、UTF-8、禁止尾端逗號與單引號）— https://www.rfc-editor.org/rfc/rfc8259 （經 WebSearch 摘要確認，原文未直接開啟）
+- CCNA 200-301 v1.1 考綱 6.7（Recognize components of JSON-encoded data）— https://learningnetwork.cisco.com/s/ccna-exam-topics （經 WebSearch 摘要確認）。

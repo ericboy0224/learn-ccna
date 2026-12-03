@@ -29,10 +29,10 @@ Switchy 抱著三份文件衝進來：「叮！我同時收到三份一模一樣
 | | JSON | XML | YAML |
 |---|---|---|---|
 | 全名 | JavaScript Object Notation | eXtensible Markup Language | YAML Ain't Markup Language（遞迴縮寫，原為 Yet Another Markup Language） |
-| 長相 | `{ }` `[ ]` `"key": value` | 類似 HTML（HyperText Markup Language）的**標籤（tag）**：`<key>value</key>` | 縮排 + `key: value`，檔案常以 `---` 開頭，`-` 表示清單項目 |
-| **空白是否有意義** | **否** | **否** | **是**（縮排很重要） |
+| 長相 | `{ }` `[ ]` `"key": value` | 類似 HTML（HyperText Markup Language）的**標籤（tag）**：`<key>value</key>` | 縮排 + `key: value`，常見以 `---` 標示文件開頭（單一文件可省略），`-` 表示清單項目 |
+| **空白是否有意義** | **否** | **否**（標籤間的排版縮排不影響結構，但元素文字內容內的空白會被保留） | **是**（縮排是語法一部分，**不可用 Tab 縮排**） |
 | 人類可讀性 | 不錯 | 相對較差，但不難讀 | 很好 |
-| 常見用途 | **REST API** | **REST API**；IOS 可用 `show ... \| format` 輸出 XML | **Ansible** |
+| 常見用途 | **REST API**、RESTCONF | **REST API**、NETCONF；部分 IOS／IOS-XE 平台可用 `show ... \| format`（例如 IOS-XE 的 `\| format netconf-xml`）輸出 XML（視版本與平台支援而定） | **Ansible** playbook |
 
 標記語言（markup language）是用標籤描述文字格式的語言（例如 HTML）；XML 最初是標記語言，現在也被當成一般的資料序列化語言使用。
 
@@ -83,7 +83,7 @@ interfaces:
 1. **空白有意義的是誰？** YAML（JSON、XML 都不在乎）。
 2. **認格式**：看到 `<key>value</key>` = XML（類似 HTML）；看到 `{ }` 與 `[ ]` = JSON；縮排 + `-` = YAML。
 3. **Ansible 用 YAML**（playbook）；REST API 常用 JSON 或 XML。
-4. 陷阱：YAML 的 `-` 代表「清單項目」，不是減號；YAML 的縮排**不要用 Tab**（YAML 規範縮排用空格；此點為 CCNA 通用知識補充，逐字稿未提）。
+4. 陷阱：YAML 的 `-` 代表「清單項目」，不是減號；依 YAML 1.2 規範，縮排**必須使用空格，禁止使用 Tab**。
 5. 陷阱：YAML 名稱是「Ain't Markup Language」，強調它是資料序列化而不是標記語言；XML 本來才是 markup language。
 
 ## Exam Keywords
@@ -96,7 +96,7 @@ interfaces:
 | markup language | 標記語言 | A language that uses tags to format text, for example HTML. |
 | tag | 標籤 | The opening and closing markers, such as `<key>` and `</key>`, that surround a value in XML. |
 | list item (hyphen) | 清單項目（連字號） | In YAML, a hyphen at the start of a line marks one item in a list. |
-| document start marker (---) | 文件起始標記 | A YAML file starts with three hyphens. |
+| document start marker (---) | 文件起始標記 | Three hyphens commonly used to mark the start of a YAML document (optional for a single-document file, required when separating multiple documents). |
 
 ## 記憶口訣
 
@@ -104,16 +104,22 @@ interfaces:
 
 ## Check-in
 
-**Q1.** 哪一種格式「空白（縮排）有意義」？
+**Q1.** In which data serialization format is whitespace (indentation) syntactically significant?
+A. JSON　B. XML　C. YAML　D. All three require strict indentation
 
-**Q2.** 看到 `<status>up</status>`，這是哪種格式？
+**Q2.** Which data format is represented by the snippet `<status>up</status>`?
+A. JSON　B. XML　C. YAML　D. HCL
 
-**Q3.** 哪種格式與 Ansible 關係最深？
+**Q3.** Which data serialization format is used to write Ansible playbooks?
+A. XML　B. YAML　C. HTML　D. CSV
 
 <!-- AI-ONLY -->
-**A1.** YAML。
-
-**A2.** XML（標籤格式）。
-
-**A3.** YAML（Ansible playbook 用 YAML 撰寫）。
+**Q1 答案：C。** 中文大意：哪一種資料序列化格式的空白（縮排）具有語法意義？YAML 的縮排決定資料層級，且規範禁止使用 Tab 縮排；JSON 與 XML 的結構排版縮排不影響語法。
+**Q2 答案：B。** 中文大意：`<status>up</status>` 屬於哪種格式？使用成對開始／結束標籤（tag）的是 XML。
+**Q3 答案：B。** 中文大意：Ansible playbook 使用哪種資料序列化格式撰寫？YAML。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- YAML 1.2 規範（縮排為語法一部分、禁止 Tab 縮排、`---` 文件起始標記）— https://yaml.org/spec/1.2.2/ （經 WebSearch 摘要確認，原文未直接開啟）
+- Cisco IOS-XE `show ... | format` 輸出 XML／JSON（model-driven CLI）— 經 WebSearch 查詢 Cisco IOS-XE 官方文件摘要（https://www.cisco.com/ ；不同 IOS／IOS-XE 版本對 `| format` 支援度不同，以實機 `?` 與平台文件為準）。

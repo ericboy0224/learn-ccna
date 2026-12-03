@@ -9,6 +9,8 @@ topics: [json, yaml, syntax, troubleshooting]
 
 自動化腳本一直失敗，Rooty 查了 log：「parse error」。Hex 悄悄改了四份資料檔，每份都藏了語法錯誤。把它們修好，並說出每個錯誤是什麼。
 
+English task: *Troubleshoot and fix the syntax errors in three JSON files (A, B, C) and one YAML file (D), and explain each error.*
+
 ## 拓樸（資料）
 
 **檔案 A（JSON）**
@@ -57,8 +59,10 @@ interfaces:
 
 ## 驗收條件
 
-- 修正後 A、B、C 是合法 JSON；D 是合法 YAML 且結構是「`interfaces` 底下有兩個項目，各有 `name` 與 `ip`」。
-- 每份檔案說出所有錯誤（A 有 2 個、B 有 1 個、C 有 2 個、D 有 1 個）。
+- 修正後 A、B、C 須為合法 **JSON**（符合 RFC 8259）；D 須為合法 **YAML**（空格縮排、無 Tab）且結構是 `interfaces` 底下有兩個清單項目，各有 `name` 與 `ip`。
+- 準確指出每份檔案的所有語法錯誤（A 有 2 個、B 有 1 個、C 有 2 個、D 有 1 個）。
+
+English check: *Files A, B, and C parse as valid JSON; File D parses as valid YAML with two list items under `interfaces`; all 6 syntax errors are explained.*
 
 ## 提示
 
@@ -104,7 +108,7 @@ C：錯誤 1 = key `hostname` 沒有雙引號；錯誤 2 = `"mtu": 1500` 後面�
 }
 ```
 
-D：錯誤 = 第一個項目的 `ip:` 縮排多了一格（3 個空格，與 `name` 的位置不對齊），YAML 縮排有意義，這會導致 parse 失敗。
+D：錯誤 = 第一個項目的 `ip:` 縮排多了一格（3 個空格，與 `name` 的位置不對齊），YAML 縮排有意義，這會導致 parse 失敗。（修正成下方 2 格縮排，或維持 `-` 在第 0 欄而把 `ip:` 改為 2 個空格對齊 `name:`，兩者皆合法。）
 
 ```yaml
 ---

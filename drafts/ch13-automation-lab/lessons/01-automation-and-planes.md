@@ -98,17 +98,29 @@ xp: 10
 
 ## Check-in
 
-**Q1.** 路由器執行 NAT，把來源位址改掉再轉送，這屬於哪個 plane？
+**Q1.** A router performs Network Address Translation (NAT) to change the source IP address of a user packet and forwards it out the WAN interface. Which logical plane does this action belong to?
+A. Control plane　B. Management plane　C. Data plane　D. Application plane
 
-**Q2.** 下列哪兩項是網路自動化的好處？（選兩個）
-A. 降低 OpEx　B. 讓 OSPF 不再需要 neighbor　C. 減少人為錯誤　D. 讓 MAC address table 不再存在
+**Q2.** Which two benefits are provided by network automation? (Choose two.)
+A. Lower operating expenses (OpEx)
+B. Eliminates the need for OSPF neighbors
+C. Fewer human errors such as typos
+D. Removes MAC address tables from switches
 
-**Q3.** 在傳統（非 SDN）網路中，control plane 是集中式還是分散式？NTP 屬於哪個 plane？
+**Q3.** In a traditional (non-SDN) network, how is the control plane deployed, and which plane does NTP belong to?
+A. Centralized; control plane
+B. Distributed; management plane
+C. Distributed; data plane
+D. Centralized; management plane
 
 <!-- AI-ONLY -->
-**A1.** Data plane。NAT 是轉送封包過程的一部分（修改位址後轉送）。
-
-**A2.** A、C。B、D 是無關的捏造選項。
-
-**A3.** 分散式（每台設備各有自己的 control plane 與 data plane）。NTP 屬於 management plane。
+**Q1 答案：C。** 中文大意：路由器執行 NAT 改寫來源 IP 並轉送封包，這屬於哪個平面？NAT 是封包轉送過程的一部分，屬於 data plane（forwarding plane）。A：control plane 負責建表（OSPF、ARP、STP 等）；B：management plane 負責管理設備本身（SSH、NTP、SNMP、Syslog）；D：不是網路設備三大平面之一。
+**Q2 答案：A、C。** 中文大意：哪兩項是網路自動化的好處？（選兩個）自動化可節省人力工時降低 OpEx（A），並減少手動輸入 CLI 的人為錯誤（C）。B、D 是無關的捏造選項。
+**Q3 答案：B。** 中文大意：傳統網路中 control plane 是如何部署的？NTP 屬於哪個平面？傳統網路中每台設備各自運行自己的 control plane 與 data plane（分散式，distributed）；NTP 只負責校準設備時間，不參與封包轉送或建表，屬於 management plane。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- CCNA 200-301 v1.1 考綱 6.1（Explain how automation impacts network management）與 6.2（Compare traditional networks with controller-based networking）— https://learningnetwork.cisco.com/s/ccna-exam-topics （經 WebSearch 摘要確認）
+- Cisco 設備三大平面與 ASIC／TCAM 概念 — 經 WebSearch 彙整 Cisco 官方技術文件摘要與 Cisco Live 簡報（https://www.cisco.com/ ）
+- 說明：MAC learning 在不同交換器平台上可由 ASIC 硬體輔助完成，但在 CCNA 邏輯分層觀念中歸類於建立轉送表的 control plane（依平台實作細節請以官方文件為準）。

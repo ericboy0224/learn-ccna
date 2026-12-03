@@ -63,12 +63,12 @@ xp: 10
 
 ### Cisco Catalyst Center 的 AI 功能
 
-Catalyst Center 前身叫 **DNA Center**（Digital Network Architecture Center）。逐字稿標明：考綱沒說一定要考這些功能，但了解有幫助：
+Catalyst Center 前身叫 **DNA Center**（Digital Network Architecture Center）。以下功能屬於 Cisco 產品的實務應用範例（考綱 6.4 著重 AI／ML 通用概念，了解這些功能有助連結實務）：
 
-- **AI Network Analytics**：用 ML 建立網路的**基準行為（baseline）**，知道什麼叫「正常」，提供優化建議並預測/偵測基準以外的**異常（anomaly）**。
-- **機器推理引擎（Machine Reasoning Engine，MRE）**：用 AI 做**根因分析（root-cause analysis）**，提出解法，甚至自動修復，縮短當機時間。
-- **AI Endpoint Analytics**：辨識並分類連網的終端設備（endpoint），偵測未授權/異常行為，自動 profiling 與 segmentation，讓新設備上線時自動套用合適的安全政策。
-- **AI 強化的無線電資源管理（AI-enhanced RRM，Radio Resource Management）**：Wi-Fi 專用，動態調整 AP 的無線設定：平衡 AP 負載、選擇頻道降低干擾、調整傳輸功率改善覆蓋。
+- **AI Network Analytics**：用雲端 ML 建立網路的動態**基準行為（baseline）**，知道什麼叫「正常」，也能與匿名同業基準比較（peer comparison），提供優化建議並偵測基準以外的**異常（anomaly）**。
+- **機器推理引擎（Machine Reasoning Engine，MRE）**：內建於 Catalyst Center 的專家系統與自動化排錯工具，用 AI 做**根因分析（root-cause analysis）**，提供一鍵修復（remediation）流程，縮短當機時間。
+- **AI Endpoint Analytics**：彙整多重遙測資料並用 ML 分群，辨識與分類連網的終端設備（endpoint，特別是 IoT 設備），可整合 Cisco ISE（Identity Services Engine）做自動 profiling、信任評分與群組安全政策分段。
+- **AI 強化的無線電資源管理（AI-Enhanced RRM，Radio Resource Management）**：Wi-Fi 專用，以全網視角動態模擬並調整 AP 的無線設定：動態頻道分配（DCA）、傳輸功率控制（TPC）、平衡 AP 負載與覆蓋。
 
 ## 考試會怎麼考
 
@@ -98,17 +98,31 @@ Catalyst Center 前身叫 **DNA Center**（Digital Network Architecture Center�
 
 ## Check-in
 
-**Q1.** 模型拿到一堆沒有標籤的網路流量紀錄，自行分成幾個群組，這是哪一種學習方式？
+**Q1.** A machine learning model is given a large set of unlabeled network traffic logs and automatically groups similar traffic patterns into clusters for engineers to inspect. Which type of machine learning is this?
+A. Supervised learning
+B. Unsupervised learning
+C. Reinforcement learning
+D. Rule-based static filtering
 
-**Q2.** 下列哪一項是 generative AI 在網路上的應用？
-A. 預測下週哪條鏈路會壅塞　B. 根據需求草擬路由器設定檔　C. 預測交換器風扇何時故障　D. 偵測異常登入行為
+**Q2.** Which task is an example of generative AI in network operations?
+A. Predicting which uplink will become congested next week based on historical traffic
+B. Drafting a Cisco IOS configuration or Python automation script from a text prompt
+C. Predicting when a switch power supply is likely to fail
+D. Detecting an anomalous login outside normal baseline hours
 
-**Q3.** Catalyst Center 哪個功能負責用 AI 做 root-cause analysis 並可自動修復？
+**Q3.** Which Cisco Catalyst Center feature uses AI to perform root-cause analysis and guide or automate remediation workflows?
+A. AI Endpoint Analytics
+B. AI-Enhanced RRM
+C. Machine Reasoning Engine (MRE)
+D. AI Network Analytics baseline
 
 <!-- AI-ONLY -->
-**A1.** Unsupervised learning（無標籤、自行找分群）。
-
-**A2.** B。A、C（預測性維護）、D 都是預測/偵測，屬 predictive AI。
-
-**A3.** Machine Reasoning Engine（MRE）。
+**Q1 答案：B。** 中文大意：模型收到大量無標籤的流量紀錄並自行分群，屬於哪種機器學習？無標籤、自行尋找模式與分群是 unsupervised learning。A 需要已標記答案的資料；C 是透過與環境互動取得獎勵／懲罰學習；D 不是機器學習。
+**Q2 答案：B。** 中文大意：哪一項是生成式 AI（generative AI）在網路維運中的應用？依提示產生新內容（設定檔、文件、script）屬於 generative AI（上線前務必人工驗證以避免 hallucination）。A、C（預測性維護）、D 皆為依據歷史資料做預測或異常偵測，屬於 predictive AI。
+**Q3 答案：C。** 中文大意：Catalyst Center 哪個功能用 AI 做根因分析並提供修復流程？答案是 Machine Reasoning Engine（MRE）。A 負責終端辨識與分類；B 負責 Wi-Fi 頻道與功率最佳化；D 負責動態 baseline 與異常偵測。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- CCNA 200-301 v1.1 考綱 6.4（Explain AI (generative and predictive) and machine learning in network operations）— https://learningnetwork.cisco.com/s/ccna-exam-topics （經 WebSearch 摘要確認）
+- Cisco Catalyst Center AI 功能（AI Network Analytics、Machine Reasoning Engine、AI Endpoint Analytics、AI-Enhanced RRM）— 經 WebSearch 查詢 Cisco Catalyst Center 官方文件與 Cisco Live 簡報摘要（https://www.cisco.com/c/en/us/products/cloud-systems-management/catalyst-center/index.html ，原始頁面未直接開啟）。

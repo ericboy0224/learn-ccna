@@ -9,6 +9,8 @@ topics: [planes, data-plane, control-plane, management-plane, sdn]
 
 Rooty 在白板上貼了十二張功能卡片：「分類。分錯一張，Hex 就多一個入侵口。」把每張卡片放進 **Data / Control / Management** 三個 plane 之一。接著回答：如果導入 SDN controller，哪些卡片的功能「最可能被集中」？
 
+English task: *Classify each of the 12 network functions into the data plane, control plane, or management plane. Then identify which plane is centralized by an SDN controller and whether a traditional network uses a distributed or centralized control plane.*
+
 ## 拓樸（資料）
 
 ```
@@ -29,10 +31,12 @@ Rooty 在白板上貼了十二張功能卡片：「分類。分錯一張，Hex �
 
 ## 驗收條件
 
-- 12 張卡片全部分到正確的 plane。
-- 說出「SDN 把哪一個 plane 集中到 controller」，並從卡片中指出至少兩張屬於它的功能。
-- 說出傳統網路中 data plane 與 control plane 是「分散式」還是「集中式」。
-- 加分：說出 data plane 使用的專用晶片與表格記憶體名稱（ASIC / TCAM）。
+- 12 張卡片全部分類到正確的 **data plane / control plane / management plane**。
+- 說出 SDN controller 集中的是哪個 plane，並從卡片中指出至少兩項對應功能。
+- 指出傳統網路的 data plane 與 control plane 屬於 **distributed** 還是 **centralized**。
+- 加分：說出 data plane 高速轉送使用的專用晶片與記憶體名稱（**ASIC / TCAM**）。
+
+English check: *All 12 items are correctly mapped to data, control, or management plane; control plane is identified as centralized in SDN and distributed in traditional networks.*
 
 ## 提示
 

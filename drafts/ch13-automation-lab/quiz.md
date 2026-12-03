@@ -1,29 +1,36 @@
 ---
 id: ch13-quiz
-title: 第 13 章測驗：自動化實驗室
+title: 自動化實驗室 章節測驗
+chapter: ch13-automation-lab
 questions: 15
 pass: 80%
 xp: 50
 ---
 
-> Dot 博士：「請閉上嘴，只看螢幕。每題只有最佳答案，除非題目明寫『選兩個』。」
+# 第 13 章測驗：自動化實驗室（Dr. Dot 主考）
+
+> Dr. Dot：「題目與選項一律英文，這是考場的規矩。解析才是中文。標示 Choose two 的題目要兩個都對才算對。」
+> 通過標準：80% 以上（15 題中答對 12 題）。涵蓋考綱 6.1–6.7：自動化效益（Q1）、三大平面與 SDN／SBI／NBI／SD-Access（Q2–Q6）、AI／ML（Q7–Q8）、設定管理 Ansible／Terraform（Q9）、JSON／XML／YAML（Q10–Q13）、REST API CRUD／狀態碼／驗證與無狀態（Q14–Q15）。Choose two 題：Q1、Q3、Q5、Q9、Q13。
+
+---
 
 ### Q1 [automation-benefits] [難度 1]
-下列哪兩項是網路自動化的好處？（選兩個）
+Which two benefits are gained by implementing network automation compared to manual device-by-device CLI configuration? (Choose two.)
 
-A. 降低網路的 OpEx
-B. 讓每台設備不再需要 control plane
-C. 減少 typo 等人為錯誤
-D. 讓 SSH 不再能使用
-E. 讓所有設備自動變成 Layer 3 交換器
+A. Reduced operating expenses (OpEx) by saving engineering time
+B. Elimination of the data plane on network switches
+C. Fewer human errors such as typos and reduced configuration drift
+D. Removal of SSH access from all routers
+E. Automatic conversion of Layer 2 switches into Layer 3 routers
 
 <!-- AI-ONLY -->
 答案：A、C
-解析：自動化減少手動輸入 CLI 的人為錯誤，並縮短作業時間而降低營運費用（OpEx）。B、D、E 是無關的捏造選項。
+中文大意：相較於手動逐台 CLI 設定，導入網路自動化能帶來哪兩項好處？（選兩個）
+解析：網路自動化透過腳本、設定管理工具或控制器統一部署，可節省重複工時進而降低 OpEx（A），並減少人工打字錯誤與 configuration drift、確保全網政策一致（C）。B、D、E 皆為無關的干擾選項。
 <!-- /AI-ONLY -->
 
 ### Q2 [planes] [難度 1]
-NTP 屬於下列哪一個 plane？
+Which logical plane of a network device does Network Time Protocol (NTP) belong to?
 
 A. Data plane
 B. Control plane
@@ -32,105 +39,113 @@ D. Forwarding plane
 
 <!-- AI-ONLY -->
 答案：C
-解析：NTP 用來讓設備時間準確，不參與轉送，也不影響 data plane 如何轉送，屬於 management plane。Forwarding plane 是 data plane 的另一個名稱。
+中文大意：NTP（網路時間協定）屬於網路設備的哪一個邏輯平面？
+解析：NTP 負責校準設備本身時鐘，供日誌時間戳記與憑證驗證等管理用途使用，不直接參與封包轉送也不建立路由或 MAC 表，因此屬於 management plane。Forwarding plane 是 data plane 的別稱。
 <!-- /AI-ONLY -->
 
 ### Q3 [planes] [難度 2]
-下列哪兩項屬於 data plane 的功能？（選兩個）
+Which two operations are performed in the data plane of a router? (Choose two.)
 
-A. OSPF 與鄰居交換路由資訊
-B. NAT 轉換來源 IP 位址後轉送封包
-C. ARP 建立 ARP table
-D. ACL 決定封包放行或丟棄
-E. SNMP 讓監控系統查詢設備
+A. Exchanging OSPF link-state advertisements with neighbors
+B. Translating a source IP address using NAT and forwarding the packet
+C. Building the ARP table from ARP replies
+D. Matching a transit packet against an ACL to permit or drop it
+E. Sending SNMP traps to a network monitoring server
 
 <!-- AI-ONLY -->
 答案：B、D
-解析：NAT 與 ACL 的放行/丟棄都是轉送封包過程的一部分，屬 data plane。A、C 是 control plane（建表）；E 是 management plane。
+中文大意：下列哪兩項操作是在路由器的 data plane 執行？（選兩個）
+解析：NAT 位址轉換（B）與 ACL 檢查放行／丟棄（D）皆發生在使用者封包的實際轉送流程中，屬於 data plane（通常由 ASIC／TCAM 處理）。A（OSPF）與 C（ARP 建表）屬於 control plane；E（SNMP）屬於 management plane。
 <!-- /AI-ONLY -->
 
 ### Q4 [sdn] [難度 1]
-在 SDN 架構中，下列哪個功能最可能被集中到 controller？
+In a controller-based (SDN) network architecture, which function is typically centralized rather than calculated independently on every device?
 
-A. 計算路由
-B. 依目的 MAC 轉送 frame
-C. NAT 轉換位址
-D. 加上 802.1Q VLAN tag
+A. Control plane decisions such as route or policy computation
+B. Forwarding user Ethernet frames based on destination MAC addresses
+C. Adding and removing 802.1Q VLAN tags on transit frames
+D. Performing line-rate NAT translation on user traffic
 
 <!-- AI-ONLY -->
 答案：A
-解析：計算路由是 control plane 功能，SDN 的核心就是把 control plane 集中到 controller。B、C、D 都是轉送過程的 data plane 功能。
+中文大意：在控制器導向（SDN）網路架構中，哪一項功能通常會被集中處理，而非由每台設備各自獨立計算？
+解析：SDN 的核心概念是將 control plane 與 data plane 分離，並將 control plane 功能集中到控制器（實際集中程度依產品架構而異）。B、C、D 皆屬於設備本地高速執行的 data plane 功能。
 <!-- /AI-ONLY -->
 
 ### Q5 [sbi-nbi] [難度 2]
-下列哪兩項是 southbound interface（SBI）的例子？（選兩個）
+Which two interfaces or protocols are commonly classified as southbound interfaces (SBIs) between an SDN controller and managed network devices? (Choose two.)
 
 A. OpenFlow
-B. REST API
-C. Cisco OpFlex
+B. Northbound REST API used by business applications
+C. NETCONF
 D. JSON
-E. HTTP 狀態碼
+E. HTTP status codes
 
 <!-- AI-ONLY -->
 答案：A、C
-解析：OpenFlow、OpFlex（以及 onePK、NETCONF）是 SBI 的例子。REST API 常用於 NBI（App ↔ controller）；JSON 是資料格式；狀態碼是 HTTP 回應的一部分，都不是 SBI。
+中文大意：下列哪兩項常被歸類為 SDN 控制器與被管理設備之間的南向介面（SBI）？（選兩個）
+解析：OpenFlow、NETCONF（以及 OpFlex、RESTCONF）都是控制器對下管理設備的南向介面（SBI）。B 是 App 對控制器的北向介面（NBI）；D（JSON）是資料序列化格式；E 是 HTTP 回應碼，皆非 SBI。
 <!-- /AI-ONLY -->
 
-### Q6 [ai-ml] [難度 2]
-資安團隊把一大批「沒有任何標籤」的網路流量紀錄交給模型，要求它自行找出相似行為的群組，再由工程師替各群組命名。這屬於哪一種機器學習？
+### Q6 [sd-access] [難度 2]
+In Cisco SD-Access, what is the role of the underlay network compared to the overlay network?
+
+A. The underlay is the virtual VXLAN tunnel network, and the overlay is the physical cabling.
+B. The underlay is the physical network providing IP connectivity between fabric nodes, while the overlay is the virtual network carrying user traffic through tunnels.
+C. The underlay only runs on the Catalyst Center server, while the overlay replaces all switches.
+D. Both underlay and overlay refer exclusively to northbound REST APIs.
+
+<!-- AI-ONLY -->
+答案：B
+中文大意：在 Cisco SD-Access 中，underlay 與 overlay 的角色差異為何？
+解析：Underlay 是底層實體設備與線路（通常跑 IGP 如 IS-IS）提供 fabric 節點間的 IP 連線；overlay 是建立在 underlay 之上的虛擬邏輯網路（以 VXLAN 做 data plane 封裝、LISP 做 control plane、TrustSec SGT 做政策分段）；兩者合稱 fabric。A 把兩者講反；C、D 錯誤。
+<!-- /AI-ONLY -->
+
+### Q7 [ai-ml] [難度 2]
+A security team feeds millions of unlabeled network flow records into a machine learning model so it can automatically cluster similar traffic behaviors for engineers to review and label later. Which type of machine learning is being used?
 
 A. Supervised learning
 B. Unsupervised learning
 C. Reinforcement learning
-D. 一定要使用 generative AI
+D. Static rule-based filtering
 
 <!-- AI-ONLY -->
 答案：B
-解析：資料無標籤、由模型自行分群、人類事後解讀命名，是 unsupervised learning。Supervised 需要有標籤；reinforcement 是靠獎勵/懲罰與環境互動。
-<!-- /AI-ONLY -->
-
-### Q7 [catalyst-ai] [難度 2]
-Cisco Catalyst Center 的哪個功能用 AI 對網路問題做 root-cause analysis，並可提出解法或自動修復？
-
-A. AI Endpoint Analytics
-B. AI-enhanced RRM
-C. Machine Reasoning Engine（MRE）
-D. AI Network Analytics 的 baseline 功能
-
-<!-- AI-ONLY -->
-答案：C
-解析：MRE 負責根因分析、建議或自動執行修正。AI Endpoint Analytics 辨識與分類終端；AI-enhanced RRM 調整 Wi-Fi 無線設定；AI Network Analytics 建立 baseline 並偵測異常。
+中文大意：資安團隊把大量無標籤的流量紀錄輸入機器學習模型，讓它自行分群再由工程師檢視命名，這屬於哪一種機器學習？
+解析：使用無標籤資料、由模型自行發現結構與分群的是 unsupervised learning。A（supervised）需要預先標記答案的訓練資料；C（reinforcement）透過 agent 與環境互動取得獎勵／懲罰學習；D 不是機器學習。
 <!-- /AI-ONLY -->
 
 ### Q8 [predictive-vs-generative] [難度 2]
-某公司想「根據過去一年的流量資料預測下個月哪些鏈路會壅塞」，另一個團隊想「輸入需求描述後，自動草擬路由器設定檔」。兩者最適合的 AI 類型依序是？
+One operations team uses historical interface utilization data to forecast which WAN links will become congested next month, while another team uses an AI assistant to draft a Python script from a natural-language prompt. Which AI categories match these two use cases respectively?
 
-A. Generative；Predictive
-B. Predictive；Generative
-C. 兩者都是 Predictive
-D. 兩者都是 Generative
+A. Generative AI; Predictive AI
+B. Predictive AI; Generative AI
+C. Predictive AI; Predictive AI
+D. Generative AI; Generative AI
 
 <!-- AI-ONLY -->
 答案：B
-解析：用歷史資料預測未來趨勢 = predictive AI；依提示產生新內容（設定檔、文字、script）= generative AI。提醒：AI 產生的設定要先驗證再上線（可能 hallucination）。
+中文大意：一個團隊用歷史流量資料預測下個月哪條 WAN 鏈路會壅塞，另一個團隊用自然語言提示讓 AI 草擬 Python 腳本，兩者依序屬於哪種 AI？
+解析：分析歷史資料預測未來趨勢或異常屬於 predictive AI；根據提示創造新內容（程式碼、設定檔、文件）屬於 generative AI（提醒：generative AI 可能出現 hallucination，輸出前務必驗證測試）。
 <!-- /AI-ONLY -->
 
 ### Q9 [config-mgmt] [難度 2]
-下列哪兩項描述 Ansible 的特性？（選兩個）
+Which two statements accurately describe Ansible and Terraform? (Choose two.)
 
-A. 被管設備需要常駐 agent
-B. Agentless
-C. 使用 YAML 撰寫 playbook
-D. 使用 Ruby 撰寫 recipe
-E. 被管設備定期向 server 拉取設定（pull）
+A. Ansible requires a persistent software agent installed on every managed Cisco switch.
+B. Ansible is agentless, uses a push model, and defines automation playbooks in YAML.
+C. Terraform is an agentless Infrastructure as Code (IaC) tool that uses HCL to provision resources through provider APIs.
+D. Terraform uses Ruby recipes pulled by agents on each router.
+E. Ansible replaces the OSPF control plane on every router it manages.
 
 <!-- AI-ONLY -->
 答案：B、C
-解析：Ansible 是 agentless、以 push 方式運作，playbook 用 YAML 撰寫。A、E 比較像 Puppet/Chef 的 agent + pull；D 是 Chef 的 recipe（Ruby）。（逐字稿僅提到 Ansible 使用 YAML；其餘為 CCNA 常見知識補充。）
+中文大意：下列哪兩項正確描述 Ansible 與 Terraform？（選兩個）
+解析：Ansible 為 agentless、push 模式、以 YAML 撰寫 playbook（B）；Terraform 為 agentless IaC 工具，以 HCL（`.tf` 檔）透過 provider API 佈建基礎設施（C）。A 錯（agent-based 是 Puppet／Chef 預設特性）；D 描述的是 Chef；E 錯（設定管理工具不會集中或取代路由器的 control plane）。
 <!-- /AI-ONLY -->
 
 ### Q10 [json] [難度 2]
-閱讀以下 JSON 資料，哪個敘述正確？
+Refer to the JSON payload below. Which statement is correct?
 
 ```json
 {
@@ -141,18 +156,19 @@ E. 被管設備定期向 server 拉取設定（pull）
 }
 ```
 
-A. `is_up` 的值是 string
-B. `interfaces` 的值是 object
-C. `interfaces` 的值是 array，內含兩個 string
-D. `uptime` 的值是字串 "null"
+A. The value of `is_up` is a JSON string.
+B. The value of `interfaces` is a JSON object.
+C. The value of `interfaces` is a JSON array containing two strings.
+D. The value of `uptime` is the string `"null"`.
 
 <!-- AI-ONLY -->
 答案：C
-解析：`[ ]` 代表 array，內含兩個有雙引號的 string。`true` 沒有引號，是 boolean（A 錯）；`null` 沒有引號，是 null 型態而不是 string（D 錯）；B 把 array 說成 object，錯。
+中文大意：參考上述 JSON 資料，哪一個敘述正確？
+解析：方括號 `[ ]` 表示有順序的 array，裡面包含兩個雙引號字串 `"Gi1/1"` 與 `"Gi1/2"`（C 正確）。`true` 沒有引號，是 boolean 而非 string（A 錯）；`interfaces` 是 array 不是 object（B 錯）；`null` 沒有引號，是 null 型態而非字串 `"null"`（D 錯）。
 <!-- /AI-ONLY -->
 
 ### Q11 [json] [難度 2]
-下列資料為什麼不是合法 JSON？
+Why does a JSON parser reject the following data?
 
 ```text
 {
@@ -161,18 +177,19 @@ D. `uptime` 的值是字串 "null"
 }
 ```
 
-A. array 最後一個元素後有多餘逗號
-B. 兩組 key-value pair 之間缺少逗號
-C. array 缺少結尾的方括號
-D. key 沒有使用雙引號
+A. There is a trailing comma inside the `interfaces` array.
+B. A comma is missing between two key-value pairs in the object.
+C. The `interfaces` array is missing a closing square bracket.
+D. One of the keys uses single quotes instead of double quotes.
 
 <!-- AI-ONLY -->
 答案：B
-解析：`"name": "R1"` 後面缺少逗號。array 結尾有 `]`，最後一個元素後也沒有多餘逗號，key 都有雙引號。
+中文大意：為什麼 JSON 解析器會拒絕這段資料？
+解析：`"name": "R1"` 與下一行 `"interfaces": ...` 兩組 key-value pair 之間缺少逗號 `,`（B 正確）。陣列結尾沒有尾端逗號（A 錯）、方括號成對（C 錯）、所有 key 皆使用雙引號（D 錯）。
 <!-- /AI-ONLY -->
 
 ### Q12 [json] [難度 3]
-閱讀以下 controller 回傳資料：
+Refer to the JSON response returned by a network controller. What is the JSON data type of `ip_interfaces`, and what is the `status` of the interface with IP address `10.2.2.1`?
 
 ```json
 {
@@ -184,34 +201,34 @@ D. key 沒有使用雙引號
 }
 ```
 
-`ip_interfaces` 的值是什麼資料型態？IP 為 10.2.2.1 的介面 `status` 是什麼？
-
-A. object；up
-B. array；down
-C. array；up
-D. object；down
+A. Object; `"up"`
+B. Array; `"down"`
+C. Array; `"up"`
+D. Object; `"down"`
 
 <!-- AI-ONLY -->
 答案：B
-解析：`ip_interfaces` 用 `[ ]`，是 array（元素是 object）；IP 為 10.2.2.1 的是第二個元素（Gi0/1），status 為 `"down"`。
+中文大意：參考控制器回傳的 JSON，`ip_interfaces` 是什麼型態？IP 為 `10.2.2.1` 的介面 `status` 為何？
+解析：`ip_interfaces` 由 `[ ]` 包裹，因此是 array（陣列內每個元素是 object）；IP 為 `10.2.2.1` 的是索引 1 的元素（`Gi0/1`），其 `status` 為 `"down"`。（已用 `python3 -I` 驗證此 JSON 結構。）
 <!-- /AI-ONLY -->
 
 ### Q13 [data-formats] [難度 2]
-關於 JSON、XML、YAML，下列哪兩項敘述正確？（選兩個）
+Which two statements accurately compare JSON, XML, and YAML? (Choose two.)
 
-A. JSON 的縮排有語法意義
-B. XML 用類似 HTML 的標籤表示資料，如 `<status>up</status>`
-C. YAML 完全不在乎縮排
-D. Ansible 的 playbook 以 XML 撰寫
-E. YAML 的空白（縮排）有意義
+A. Whitespace indentation is syntactically significant in JSON.
+B. XML represents data using opening and closing tags similar to HTML, such as `<status>up</status>`.
+C. YAML ignores indentation and allows tabs freely for nesting.
+D. Ansible playbooks are written in XML.
+E. Whitespace indentation is syntactically significant in YAML, and spaces (not tabs) must be used.
 
 <!-- AI-ONLY -->
 答案：B、E
-解析：XML 用標籤；YAML 的空白有意義。JSON 與 XML 的空白不重要；Ansible 使用 YAML。
+中文大意：下列哪兩項正確比較 JSON、XML 與 YAML？（選兩個）
+解析：XML 使用成對標籤（B）；YAML 的空白縮排是語法一部分，依 YAML 1.2 規範須使用空格且禁止使用 Tab 縮排（E）。A 錯（JSON 不在乎縮排）；C 錯（YAML 嚴格看縮排且禁 Tab）；D 錯（Ansible 使用 YAML）。
 <!-- /AI-ONLY -->
 
 ### Q14 [rest] [難度 2]
-一個 client 送出下列請求並收到回應：
+Refer to the HTTP REST API exchange below. Which statement is correct?
 
 ```http
 PUT /api/v1/devices/7 HTTP/1.1
@@ -227,27 +244,27 @@ HTTP/1.1 200 OK
 Content-Type: application/json
 ```
 
-下列敘述哪個正確？
-
-A. 這是 Create 操作，回應屬於 2xx 成功類別
-B. 這是 Update 操作，回應屬於 2xx 成功類別
-C. 這是 Update 操作，回應屬於 4xx client error
-D. 這是 Read 操作，回應屬於 2xx 成功類別
+A. The request performs a CRUD Create operation, and the response is in the 2xx success class.
+B. The request performs a CRUD Update operation, and the response is in the 2xx success class.
+C. The request performs a CRUD Update operation, and the response is in the 4xx client error class.
+D. The request performs a CRUD Read operation, and the response is in the 2xx success class.
 
 <!-- AI-ONLY -->
 答案：B
-解析：PUT（與 PATCH）對應 CRUD 的 Update；200 OK 屬 2xx（成功）。Create 用 POST；Read 用 GET；4xx 是 client error。
+中文大意：參考上述 HTTP REST 請求與回應，哪個敘述正確？
+解析：`PUT`（以及 `PATCH`）在 CCNA 考點對應 CRUD 的 **Update** 操作；回應碼 `200 OK` 屬於 **2xx** 成功類別。Create 對應 `POST`；Read 對應 `GET`；4xx 為 client error。
 <!-- /AI-ONLY -->
 
 ### Q15 [rest-stateless] [難度 3]
-工程師用腳本對 controller 的 REST API 送 GET，得到 `401 Unauthorized`。之後他確認前一個請求已經成功登入過，但下一個請求都沒有帶 token。哪個 REST 特性最能解釋為什麼仍被拒絕？
+An engineer runs a Python script that successfully authenticates to Cisco Catalyst Center with Basic Auth and obtains an `X-Auth-Token`, but the script forgets to include the `X-Auth-Token` header on the next `GET` request. The server responds with `401 Unauthorized`. Which REST architectural constraint explains why the request was rejected?
 
-A. REST 是 stateful，所以 server 會記得上一次登入
-B. REST 是 stateless，每個請求都必須自帶驗證資訊
-C. REST 使用 UDP，所以請求會遺失
-D. REST 規定 GET 一定要回 404
+A. REST is stateful, so the server expected a persistent telnet session.
+B. REST is stateless, meaning the server does not retain client session state and every request must carry its own authentication credentials.
+C. REST uses UDP, so the authentication token was dropped in transit.
+D. HTTP 401 means the requested URI path does not exist on the server.
 
 <!-- AI-ONLY -->
 答案：B
-解析：REST 是 stateless：每個請求都是獨立事件，server 不保存先前請求的狀態，因此每次都要帶驗證資訊（如 token）。HTTP 雖然常跑在 TCP 上，但 REST/HTTP 本身仍是 stateless。
+中文大意：腳本成功取得 `X-Auth-Token` 後，在下一次 GET 請求忘記附上該 header 而收到 `401 Unauthorized`，哪個 REST 架構限制解釋了此現象？
+解析：REST 具備 **stateless（無狀態）** 特性：每個請求都是獨立事件，伺服器不保存前一次請求的登入狀態，因此每次呼叫都必須自帶憑證（如 token 或 Basic Auth）；依 RFC 9110，缺少有效驗證憑證會回 `401 Unauthorized`（若是已驗證但權限不足則回 `403 Forbidden`，找不到資源才是 `404 Not Found`）。
 <!-- /AI-ONLY -->

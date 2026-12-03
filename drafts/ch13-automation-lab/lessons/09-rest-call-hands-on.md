@@ -19,13 +19,13 @@ Rooty 遞給你一個空白的 Postman 視窗：「別怕。你現在要對 cont
 
 ## 正式說明
 
-逐字稿的流程使用 **Cisco DevNet**（思科開發者計畫）的免費 always-on DNA Center 沙箱環境（sandbox）與 **Postman**（用來建構與送出 API 請求的平台）（DevNet 是 Cisco 的開發者計畫，有課程、labs、sandbox、文件；另有 DevNet 認證路線）。網址、帳密以 DevNet 教學頁當下為準。
+以下流程以 **Cisco DevNet**（思科開發者計畫，提供免費教學、文件與沙箱環境 sandbox）的 Catalyst Center（前 DNA Center）always-on 沙箱與 **Postman**（常用的 API 測試工具）為例。實際練習時，沙箱網址與測試帳密可能更新，請以 Cisco DevNet 官網當下公告為準。
 
 ### 第 1 次呼叫：取得驗證權杖（token）
 
-- Method：**POST**（建立一個 token）
-- Authorization：**基本驗證（Basic Authentication，簡稱 Basic Auth）**（填 DevNet 提供的帳密）
-- 成功回 **200 OK**，body 是 JSON，內含 token。
+- Method：**POST**（建立並取得一組新的 JWT 驗證權杖）
+- Authorization：**基本驗證（Basic Authentication，簡稱 Basic Auth）**（帶入管理員帳密，透過 HTTPS 保護）
+- 成功回 **200 OK**，body 是 JSON，內含 `Token` 欄位（Cisco Catalyst Center 簽發的權杖預設約 1 小時過期，過期後須重新申請）。
 
 ```http
 POST /dna/system/api/v1/auth/token HTTP/1.1
@@ -52,7 +52,7 @@ Accept: application/json
 X-Auth-Token: <剛拿到的 token>
 ```
 
-回應 **200 OK**，body 是 JSON；以下是**依逐字稿描述改寫的簡化示意**（實際欄位很多、很長）：
+回應 **200 OK**，body 是 JSON；以下是簡化示意（實際回應欄位更多）：
 
 ```json
 {
@@ -98,16 +98,30 @@ X-Auth-Token: <剛拿到的 token>
 
 ## Check-in
 
-**Q1.** 對 controller 查設備清單，應用哪個 verb？token 要放哪裡？
+**Q1.** To retrieve the network device inventory from Cisco Catalyst Center after obtaining a token, which HTTP verb is used and where is the token placed?
+A. POST; in the URI query string
+B. GET; in the `X-Auth-Token` request header
+C. DELETE; in the JSON response body
+D. PUT; in the Basic Auth header
 
-**Q2.** 上面範例中，要取得第一台設備的 hostname，路徑怎麼說？
+**Q2.** Refer to the Catalyst Center JSON response in this lesson. How do you access the `hostname` of the first device (`leaf1.abc.com`)?
+A. `version` → `hostname`
+B. `response[0]` → `hostname`
+C. `hostname` → `response[0]`
+D. `response` → `family` → `hostname`
 
-**Q3.** 為什麼第二次請求還要再帶一次 token？
+**Q3.** Why must the client send `X-Auth-Token` again on the second API request instead of relying on the server to remember the login?
+A. Because TCP resets after every HTTP packet
+B. Because REST is stateless, so each request must carry its own authentication information
+C. Because `Accept: application/json` disables sessions
+D. Because Catalyst Center only accepts Basic Auth on GET requests
 
 <!-- AI-ONLY -->
-**A1.** GET；token 放在 request header（Cisco DNA Center 為 `X-Auth-Token`）。
-
-**A2.** 進入 `response` 這個 array 的第一個元素（位置 0），再取 `hostname`，值為 `leaf1.abc.com`。
-
-**A3.** 因為 REST 是 stateless，server 不記得上一個請求，每次都需要驗證資訊。
+**Q1 答案：B。** 中文大意：取得 token 後要向 Catalyst Center 查詢設備清單，應用哪個 HTTP verb、token 放哪裡？讀取資源用 `GET`，權杖放在請求標頭 `X-Auth-Token`。
+**Q2 答案：B。** 中文大意：依本課的 JSON 範例，取得第一台設備 `hostname` 的路徑是什麼？`response` 是一個 array，第一台設備在索引 `0`，再取該 object 內的 `hostname`（值為 `"leaf1.abc.com"`）。
+**Q3 答案：B。** 中文大意：為什麼第二次請求還要再帶一次 `X-Auth-Token`？因為 REST 具 stateless（無狀態）特性，伺服器不保留前一次請求的登入狀態，因此每個請求都須附上驗證憑證。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- Cisco Catalyst Center（原 DNA Center）REST API 官方文件（`POST /dna/system/api/v1/auth/token`、`GET /dna/intent/api/v1/network-device`、`X-Auth-Token` 與 1 小時過期機制）— https://developer.cisco.com/docs/dna-center/ （經 WebSearch 摘要確認，原始頁面未直接開啟；JSON 回應欄位為簡化示意，實際欄位依 Catalyst Center 版本為準）。
