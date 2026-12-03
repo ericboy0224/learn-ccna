@@ -41,9 +41,8 @@ HSRP 直接設在 **連接該子網的介面** 上。常用指令：
 - `standby version` 套用在整個介面，不用指定 group。
 - `preempt` 只要設在「想當 Active 的那台」就能搶；另一台不必設。
 - **版本不一致**：兩台無法協商，結果是都認為自己是 Active，console 會出現 duplicate address 訊息。
-- 預設 timers：hello 3 秒、hold 10 秒（影片只說「用預設值」，數字屬 CCNA 既有知識補充，以 Cisco 文件為準）。
-- `standby` 指令不寫 group 號碼時，預設就是 group 0。
-- 在 Layer 3 switch 上，HSRP 設在 SVI（`interface vlan N`）；Layer 2 switch 沒有路由表，管理用的預設閘道要用 `ip default-gateway`（Lab 影片補充示範）。
+- 預設 timers：hello **3 秒**、hold **10 秒**。
+- 在 Layer 3 switch 上，HSRP 設在 SVI（`interface vlan N`）；Layer 2 switch 沒有路由表，管理用的預設閘道要用 `ip default-gateway`。
 
 ## 指令與輸出
 
@@ -128,24 +127,46 @@ PC 端驗證：default gateway 要填 `10.0.1.254`。`tracert 8.8.8.8` 的第一
 
 ## Check-in
 
-**Q1.** R1 priority 100，介面 IP 10.0.1.2；R2 priority 100，介面 IP 10.0.1.3；都沒設 preempt，同時開機。誰是 Active？
+**Q1.** Router R1 (`G0/0` IP `10.0.1.2`, priority `100`) and Router R2 (`G0/0` IP `10.0.1.3`, priority `100`) boot simultaneously in HSRP group 1 without preemption configured. Which router becomes Active?
+- A. R1, because it has the lower IP address
+- B. R2, because it has the higher interface IP address to break the priority tie
+- C. Both become Active
+- D. Neither becomes Active until preemption is enabled
 
-**Q2.** 以下輸出中，這台路由器是 Active 還是 Standby？VIP 是什麼？
+**Q2.** Refer to the following `show standby brief` output:
 ```
 Interface   Grp  Pri P State   Active          Standby         Virtual IP
 Gi0/1       10   120 P Standby 192.168.1.1     local           192.168.1.254
 ```
+Which statement accurately describes the local router?
+- A. It is the Active router with virtual IP `192.168.1.1`
+- B. It is the Standby router for group 10, configured with priority 120 and preemption enabled, sharing VIP `192.168.1.254`
+- C. It is in group 120 with preemption disabled
+- D. It uses `192.168.1.254` as its physical interface IP
 
-**Q3.** R1 priority 200、有 preempt；R2 priority 50 沒有 preempt。R1 重開機回來後會怎樣？
+**Q3.** R1 has HSRP priority `200` with `standby 1 preempt`, while R2 has priority `50` without `preempt`. After R1 reboots and recovers, what happens?
+- A. R1 stays Standby because R2 did not configure `preempt`
+- B. R1 reclaims the Active role because preemption only needs to be configured on the router that wants to preempt
+- C. HSRP enters a duplicate-address conflict
+- D. R2 raises its priority to 200 automatically
 
 <!-- AI-ONLY -->
-**Q1 答案：** R2（priority 相同比介面 IP，10.0.1.3 較高）。
-**Q2 答案：** Standby；Active 是 192.168.1.1；VIP 是 192.168.1.254；group 10，priority 120，有 preempt。
-**Q3 答案：** R1 會搶回 Active。preempt 只需設在想搶的那台，R2 不必設。
+**Q1 答案：B。**
+中文大意：R1（`10.0.1.2`，priority 100）與 R2（`10.0.1.3`，priority 100）同時開機，誰會當 HSRP Active？
+解析：Priority 相同時比介面 IP，**較高者勝出**（`10.0.1.3` > `10.0.1.2`），因此 R2 當 Active。
+
+**Q2 答案：B。**
+中文大意：依 `show standby brief` 輸出，本機路由器的狀態與參數為何？
+解析：State 欄為 `Standby`（Standby 欄顯示 `local`），Grp = 10，Pri = 120，`P` 代表已開 `preempt`，目前 Active 是 `192.168.1.1`，VIP 是 `192.168.1.254`。
+
+**Q3 答案：B。**
+中文大意：R1（priority 200＋開 preempt）重開機回來，R2（priority 50、沒開 preempt）目前是 Active，會發生什麼事？
+解析：R1 會搶回 Active。`preempt` 只需要設在「想搶回位子的高優先權路由器」上，R2 不需設定。
+
+**答錯引導：** Q1 若選 A，提醒「STP 是數字越小越優先，但 HSRP 剛好相反：priority 與介面 IP 都是越大越優先！」
 <!-- /AI-ONLY -->
 
 ## 來源
 
-- 逐字稿：43WnpwQMolo、uho5Z2nFhb8（`standby` 指令、priority 預設 100、IP 高者勝、preempt 只需設在想搶的路由器、版本不一致現象、tracert 第一跳為真實介面 IP）。
-- 外部補充：hello 3 秒 / hold 10 秒 的預設值（逐字稿只說「預設值」未唸數字）；Cisco Catalyst 9200 配置指南的 `show standby` 範例輸出顯示 "Hello time 3 sec, hold time 10 sec"，數字作為考試常見預設，仍以官方平台文件為準。 https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9200/software/release/17-18/configuration_guide/ip/b_1718_ip_9200_cg/configuring___hsrp.pdf
-- `show standby brief` 輸出格式與 v2 MAC `0000.0c9f.f001` 範例（group 1）：Lab 逐字稿確認 MAC；表格版面為 IOS 慣用格式。
+- Cisco Catalyst 9200 IP Configuration Guide — Configuring HSRP（`standby` 指令、priority 預設 100、Hello 3s / Hold 10s、`show standby brief`）：https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9200/software/release/17-18/configuration_guide/ip/b_1718_ip_9200_cg/configuring___hsrp.html
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 3.5）：https://learningnetwork.cisco.com/s/ccna-exam-topics

@@ -9,6 +9,8 @@ topics: [ipv6-static-route, floating-static, slaac, link-local-next-hop, ipv6-un
 
 ## 任務
 
+**English task:** Enable `ipv6 unicast-routing` across R1, R2, and R3 so PC1 and PC2 autoconfigure via SLAAC, configure primary fully specified IPv6 static routes over the direct R1–R3 link, and configure floating static backup routes via R2 using link-local next hops and a higher Administrative Distance.
+
 Rooty 把新城的地圖攤開：「R1 的總部 LAN 和 R3 的分部 LAN 之間，主線是 R1 與 R3 直連的乙太網路。副線繞 R2，用兩條序列線，但那兩條線我們偷懶，只開了 IPv6、沒給全球位址。PC 不准手動設位址，全部走 SLAAC。主線斷了，PC1 與 PC2 還是要能互 ping。」
 
 ## 拓樸
@@ -25,6 +27,8 @@ Rooty 把新城的地圖攤開：「R1 的總部 LAN 和 R3 的分部 LAN 之間
 - 所有路由器尚未開 `ipv6 unicast-routing`，也沒有任何 IPv6 靜態路由。
 
 ## 驗收條件
+
+**English check:** Verify SLAAC addresses and gateways on PC1/PC2, verify primary vs. floating static routes (`show ipv6 route static`, `show running-config | include ipv6 route`), confirm end-to-end `ping` survives R1 `g0/0` shutdown, and explain why link-local next hops require an exit interface.
 
 1. 三台路由器都能轉送 IPv6，且 PC1、PC2 能用 SLAAC 自動取得全球位址與 default gateway（不手設 IPv6）。
 2. R1 到 `2001:db8:0:3::/64` 的主路由走 g0/0（next hop `2001:db8:0:13::2`）。
@@ -116,5 +120,6 @@ PC：`ipconfig` 顯示 SLAAC 產生的全球位址（EUI-64）與以路由器 li
 
 ## 來源
 
-- 逐字稿：WSBEVFANMmc（Lab：SLAAC 的 PC、floating static AD 5、link-local next hop 必須 fully specified、Ethernet 不能用 directly attached）、rwkHfsWQwy8。
-- `ipv6 address fe80::x link-local` 為 CCNA 既有指令知識（lesson 10 亦列出）；表格中「Ethernet directly attached 不通」依逐字稿。
+- Cisco IOS IPv6 Configuration Guide — Implementing Static Routes for IPv6（SLAAC、floating static AD、link-local next hop 必須指定出口介面）：https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/ipv6/configuration/15-2mt/ip6-15-2mt-book/ip6-stat-routes.html
+- Cisco Support — IPv6 Link-Local Addresses：https://www.cisco.com/c/en/us/support/docs/ip/ip-version-6-ipv6/113328-ipv6-lla.html
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 1.8, 1.9, 3.3）：https://learningnetwork.cisco.com/s/ccna-exam-topics

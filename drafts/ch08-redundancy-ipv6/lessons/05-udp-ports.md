@@ -64,7 +64,7 @@ Port 號像「大樓的分機號」：IP 位址是大樓地址，port 號是第�
 | Syslog | 514 | UDP |
 | DNS | 53 | **UDP 與 TCP** |
 
-> DNS：影片說「通常用 UDP，某些情況用 TCP」，且 Wireshark 示範中 DNS query 的 destination port 是 53（UDP）。TCP/UDP 都用 53 屬 CCNA 既有知識補充。
+> DNS 說明：一般 DNS 查詢使用 **UDP 53**；當回應超過傳統 **512 bytes**（RFC 1035）或進行區域傳輸（zone transfer）時會改用 **TCP 53**，因此 DNS 同時對應 UDP 與 TCP 53。
 
 ## 指令與輸出
 
@@ -108,14 +108,42 @@ TCP 的順序：**20/21 FTP、22 SSH、23 Telnet、25 SMTP、80 HTTP、110 POP3�
 
 ## Check-in
 
-**Q1.** 主機 A 連到 Web 伺服器（HTTPS），source port 應該是下列哪個範圍？destination port 是多少？
+**Q1.** Host A initiates an HTTPS connection to a web server. Which port range should Host A choose for its **source port**, and what is the **destination port**?
+- A. Source port `0–1023`; destination port UDP `443`
+- B. Source port `49152–65535` (ephemeral); destination port TCP `443`
+- C. Source port `1024–49151`; destination port TCP `80`
+- D. Source port `443`; destination port `49152–65535`
 
-**Q2.** SNMP、HTTPS、Syslog、SSH 各使用 TCP 還是 UDP？
+**Q2.** Which two protocols use **UDP** at Layer 4? (Choose two.)
+- A. SSH (port 22)
+- B. SNMP (ports 161/162)
+- C. HTTPS (port 443)
+- D. Syslog (port 514)
 
-**Q3.** 為什麼網路電話通常選 UDP？
+**Q3.** Why do real-time voice (VoIP) and video streaming applications typically prefer UDP over TCP?
+- A. UDP guarantees zero packet loss through sliding windows
+- B. UDP avoids the delay and overhead of handshakes, acknowledgments, and retransmissions
+- C. UDP encrypts every datagram automatically
+- D. UDP does not use port numbers
 
 <!-- AI-ONLY -->
-**Q1 答案：** source port 是 ephemeral（49152-65535）；destination port 是 TCP 443。
-**Q2 答案：** SNMP＝UDP（161/162）、HTTPS＝TCP（443）、Syslog＝UDP（514）、SSH＝TCP（22）。
-**Q3 答案：** 語音延遲敏感，不想要 TCP 的確認與重傳開銷；掉一點聲音可以重講，不如即時性重要。
+**Q1 答案：B。**
+中文大意：主機 A 發起 HTTPS 連線到網站伺服器，來源埠應落在哪個範圍、目的埠是多少？
+解析：Client 隨機選用 **ephemeral port（49152–65535）** 當來源埠；HTTPS 伺服器監聽 **TCP 443**。
+
+**Q2 答案：B、D。**
+中文大意：下列哪兩個協定在 Layer 4 使用 UDP？（複選兩項）
+解析：SNMP（UDP 161/162）與 Syslog（UDP 514）走 UDP；SSH（TCP 22）與 HTTPS（TCP 443）走 TCP。
+
+**Q3 答案：B。**
+中文大意：即時語音（VoIP）與串流視訊為何通常選用 UDP 而非 TCP？
+解析：語音／視訊對延遲極度敏感，UDP 省去三向交握、ACK 與重傳開銷，即使偶爾掉包也不必重播舊畫面。
+
+**答錯引導：** Q2 若誤選 A/C，複習口訣「UDP 小圈圈 D-T-S-S = DHCP、TFTP、SNMP、Syslog」。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- RFC 768 — User Datagram Protocol (UDP)：https://datatracker.ietf.org/doc/html/rfc768
+- RFC 6335 & IANA Service Name and Transport Protocol Port Number Registry（Well-known 0–1023、Registered 1024–49151、Dynamic/Ephemeral 49152–65535）：https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 1.5）：https://learningnetwork.cisco.com/s/ccna-exam-topics

@@ -47,7 +47,7 @@ NDP 像社區的住戶手冊：
 
 **SLAAC（Stateless Address Autoconfiguration）：** 主機用 RS/RA 學到 prefix（如 `2001:db8::/64`），再自己產生 interface ID（EUI-64 或隨機，視裝置而定）→ 完整位址。路由器上的指令：`ipv6 address autoconfig`。注意：路由器要有 `ipv6 unicast-routing`，否則不送 RA，SLAAC 無法運作。主機也可從 RA 的 source（路由器的 link-local）學到 default gateway。
 
-**DAD（Duplicate Address Detection）：** 介面啟用或設定新位址時，裝置對 **自己的位址** 發 NS（目的是自己的 solicited-node）。沒人回 NA → 位址唯一。有人回 NA → 重複。
+**DAD（Duplicate Address Detection）：** 介面啟用或設定新位址時，裝置先將該位址標為 tentative，並以**未指定來源位址 `::`** 對**自己的位址**發送 NS（目的為自己的 solicited-node multicast，依 RFC 4862）。沒人回 NA → 位址唯一、正式啟用；有人回 NA → 偵測到重複。
 
 ## 指令與輸出
 
@@ -80,7 +80,7 @@ DAD 偵測到重複時，console 會看到類似：
 %IPV6_ND-4-DUPLICATE: Duplicate address 2001:DB8::1 on GigabitEthernet0/0
 ```
 
-**補充（逐字稿未涵蓋，來自 Cisco 文件）：SLAAC 與 DHCPv6。** 路由器發 RA 時有兩個旗標：
+**進階補充：SLAAC 與 DHCPv6 的 RA 旗標。** 路由器發 RA 時帶有 M（Managed）與 O（Other）兩個旗標：
 
 | 方式 | RA 旗標 | 位址從哪來 | 其他資訊（如 DNS） |
 |---|---|---|---|
@@ -97,7 +97,7 @@ IOS 介面指令：`ipv6 nd other-config-flag`、`ipv6 nd managed-config-flag`�
 - **RA 的目的位址：** `ff02::1`；**RS** 是 `ff02::2`。
 - **陷阱**：NS/NA 不是 RS/RA。RS/RA 是找路由器與 prefix；NS/NA 是解 MAC 與 DAD。
 - **陷阱**：IPv6 沒有 ARP、沒有 broadcast，換成 NDP 與 multicast。
-- **陷阱**：SLAAC 需要路由器送 RA，路由器沒開 `ipv6 unicast-routing` 就不送（Lab 逐字稿明確指出）。
+- **陷阱**：SLAAC 需要路由器送 RA，路由器沒開 `ipv6 unicast-routing` 就不送 RA。
 - **陷阱**：`ipv6 address autoconfig` 不需要輸入 prefix（prefix 從 RA 學到）；`ipv6 address <prefix>/64 eui-64` 才要手動給 prefix。
 
 ## Exam Keywords
@@ -119,22 +119,44 @@ IOS 介面指令：`ipv6 nd other-config-flag`、`ipv6 nd managed-config-flag`�
 
 ## Check-in
 
-**Q1.** 主機剛開機想知道網路 prefix 與 default gateway，先發哪個訊息？
+**Q1.** A newly booted IPv6 host wants to immediately discover local routers, the network prefix, and its default gateway. Which NDP message does it send, and to which destination address?
+- A. Neighbor Solicitation (NS, type 135) to `ff02::1`
+- B. Router Solicitation (RS, type 133) to `ff02::2`
+- C. Router Advertisement (RA, type 134) to `ff02::2`
+- D. Neighbor Advertisement (NA, type 136) to `ff02::1`
 
-**Q2.** 為 `2001:db8::78:9abc` 計算 solicited-node multicast 位址。
+**Q2.** What is the solicited-node multicast address for the IPv6 unicast address `2001:db8::78:9abc`?
+- A. `ff02::1:ff78:9abc`
+- B. `ff02::1:ff00:9abc`
+- C. `ff02::2:ff78:9abc`
+- D. `ff02::1:ffdb:8078`
 
-**Q3.** 路由器沒有 `ipv6 unicast-routing`，主機為什麼無法用 SLAAC？
+**Q3.** Why do LAN hosts fail to obtain a global unicast address via SLAAC when `ipv6 unicast-routing` is NOT configured on their default gateway router?
+- A. Because `ipv6 unicast-routing` is required to enable DHCPv6 on PCs
+- B. Because without `ipv6 unicast-routing`, the Cisco router does not send Router Advertisements (RAs), so hosts never learn the network prefix
+- C. Because DAD drops all RS messages unless `ipv6 unicast-routing` is enabled
+- D. Because interfaces have no link-local address without `ipv6 unicast-routing`
 
 <!-- AI-ONLY -->
-**Q1 答案：** RS（Router Solicitation，ICMPv6 type 133），送到 `ff02::2`；路由器回 RA。
-**Q2 答案：** `ff02::1:ff78:9abc`。
-**Q3 答案：** 沒有 `ipv6 unicast-routing` 就不會送出 RA，主機學不到 prefix。
+**Q1 答案：B。**
+中文大意：新開機的 IPv6 主機想立刻發現本地路由器、網路前綴與預設閘道，會先送哪種 NDP 訊息、目的地為何？
+解析：主機送 **RS（Router Solicitation，ICMPv6 type 133）** 到 All-Routers 群播 **`ff02::2`**，路由器則回覆 RA（type 134）。
+
+**Q2 答案：A。**
+中文大意：`2001:db8::78:9abc` 對應的 solicited-node multicast 位址為何？
+解析：固定前綴 `ff02::1:ff` 加上單播位址最後 24 bit（最後 6 個 hex 字元 `78:9abc`）→ **`ff02::1:ff78:9abc`**。
+
+**Q3 答案：B。**
+中文大意：為何路由器沒開 `ipv6 unicast-routing` 時，LAN 主機無法透過 SLAAC 拿到位址？
+解析：Cisco 路由器未啟用 `ipv6 unicast-routing` 時不會發送 RA（Router Advertisement），主機因此無法學到 `/64` prefix 與預設閘道。
+
+**答錯引導：** Q1 若選 A，提醒口訣「R 找路由器（RS 去 `ff02::2`、RA 去 `ff02::1`），N 找鄰居（解 MAC 與 DAD）！」
 <!-- /AI-ONLY -->
 
 ## 來源
 
-- 逐字稿：rwkHfsWQwy8（NDP、NS/NA/RS/RA 與 ICMPv6 type、solicited-node 計算、SLAAC、DAD、`show ipv6 neighbor` 的 REACH）、WSBEVFANMmc（Lab：沒開 unicast-routing 就不送 RA；PC 用 SLAAC）。
-- 外部補充（DHCPv6 與 M/O 旗標，逐字稿未涵蓋）：
-  - Cisco IPv6 Deployment Guide https://www.cisco.com/c/en/us/td/docs/voice_ip_comm/uc_system/IPv6/vtgs_b_ipv6-deployment-guide-for-cisco/vtgs_b_ipv6-deployment-guide-for-cisco_chapter_01.html
-  - Cisco 疑難排解文件 https://www.cisco.com/c/en/us/support/docs/ip/ip-version-6-ipv6/213272-troubleshoot-ipv6-dynamic-address-assign.html
-  - RFC 4291 §2.7.1 solicited-node 格式 https://datatracker.ietf.org/doc/html/rfc4291
+- RFC 4861 — Neighbor Discovery for IP version 6 (NDP)（RS 133 / RA 134 / NS 135 / NA 136）：https://datatracker.ietf.org/doc/html/rfc4861
+- RFC 4862 — IPv6 Stateless Address Autoconfiguration (SLAAC) & DAD（`::` 來源 NS）：https://datatracker.ietf.org/doc/html/rfc4862
+- RFC 4291 §2.7.1 — Solicited-Node Multicast Address：https://datatracker.ietf.org/doc/html/rfc4291
+- Cisco IPv6 Troubleshooting Guide（M/O flags 與 SLAAC/DHCPv6）：https://www.cisco.com/c/en/us/support/docs/ip/ip-version-6-ipv6/213272-troubleshoot-ipv6-dynamic-address-assign.html
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 1.8, 1.9）：https://learningnetwork.cisco.com/s/ccna-exam-topics

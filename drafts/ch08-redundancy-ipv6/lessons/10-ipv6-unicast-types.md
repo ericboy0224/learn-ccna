@@ -98,22 +98,42 @@ R1(config-if)# ipv6 address fe80::1 link-local
 
 ## Check-in
 
-**Q1.** `fd12:3456:789a:1::1/64` 屬於哪一類？它的 global ID 是哪一段？
+**Q1.** Which IPv6 address type is `fd12:3456:789a:1::1/64`, and which portion is its 40-bit Global ID?
+- A. Global unicast; `fd12:3456:789a`
+- B. Unique local (ULA); `12:3456:789a`
+- C. Link-local; `3456:789a:1`
+- D. Multicast; `fd12:3456`
 
-**Q2.** `fe80::1` 的封包要經過路由器去另一個子網，路由器會轉送嗎？
+**Q2.** A host sends a packet destined for link-local address `fe80::1` located on another subnet across a router. What does the router do with this packet?
+- A. Forwards it using the default route `::/0`
+- B. Translates it using NAT66
+- C. Drops it / refuses to forward it because link-local addresses are valid only on the local link
+- D. Encapsulates it in an IPv4 header
 
-**Q3.** 介面只下 `ipv6 enable`，會有哪種 IPv6 位址？
+**Q3.** When an engineer enters ONLY `ipv6 enable` on a router interface (with no `ipv6 address` command), what type of IPv6 address is assigned to that interface?
+- A. A global unicast address
+- B. A unique local address
+- C. An automatically generated link-local address only
+- D. No IPv6 address is generated
 
 <!-- AI-ONLY -->
-**Q1 答案：** unique local。Global ID 是 `12:3456:789a`（fd 之後的 40 bit）。
-**Q2 答案：** 不會，link-local 目的位址不會被路由器轉送。
-**Q3 答案：** 只會有自動產生的 link-local address。
+**Q1 答案：B。**
+中文大意：`fd12:3456:789a:1::1/64` 屬於哪種 IPv6 位址？它的 40-bit Global ID 是哪一段？
+解析：`fd` 開頭屬於 **Unique Local Address（ULA，`FC00::/7`，L bit=1 實務為 `FD00::/8`）**，緊接在 `fd` 之後的 40 bit（10 個 hex 字元）`12:3456:789a` 是偽隨機 Global ID。
+
+**Q2 答案：C。**
+中文大意：目的地為 `fe80::1` 的封包想跨過路由器到另一個子網，路由器會如何處理？
+解析：**不會轉送**。Link-local 位址（`FE80::/10`）僅在單一本地鏈路有效，路由器絕不轉送目的地為 link-local 的封包。
+
+**Q3 答案：C。**
+中文大意：在介面只輸入 `ipv6 enable` 時，會產生哪種 IPv6 位址？
+解析：`ipv6 enable` 只會自動產生 **link-local address**，不會產生 global unicast 或 ULA。
+
+**答錯引導：** Q1 若誤以為 ULA 不能跨子網路由，提醒「ULA 在企業**內部**可跨子網路由，只是不能上公網 Internet；不能跨路由器的才是 link-local！」
 <!-- /AI-ONLY -->
 
 ## 來源
 
-- 逐字稿：BrTMMOXFhDU（global unicast 結構、ULA 的 FC00::/7 與第 8 bit、link-local fe80::/10 與 54 個 0、`ipv6 enable`、Boson 題：link-local 不可路由）。
-- 外部補充（逐字稿口語化、以官方為準）：
-  - RFC 4193（ULA：FC00::/7，L bit 設 1 → 實務為 FD00::/8，40-bit Global ID 偽隨機）https://datatracker.ietf.org/doc/html/rfc4193
-  - RFC 4291（link-local FE80::/10；global unicast 為「其餘所有未保留前綴」）https://datatracker.ietf.org/doc/html/rfc4291
-- 差異註記：逐字稿說 global unicast「原定 2000::/3，後來擴大為所有未保留位址」，與 RFC 4291 的 "everything else" 一致；考試仍以 2000::/3 為代表範圍。
+- RFC 4193 — Unique Local IPv6 Unicast Addresses（`FC00::/7`、L bit=1 實務 `FD00::/8`、40-bit 偽隨機 Global ID）：https://datatracker.ietf.org/doc/html/rfc4193
+- RFC 4291 — IP Version 6 Addressing Architecture（Link-local `FE80::/10` 與 Global Unicast，考試以 `2000::/3` 為代表範圍）：https://datatracker.ietf.org/doc/html/rfc4291
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 1.9）：https://learningnetwork.cisco.com/s/ccna-exam-topics

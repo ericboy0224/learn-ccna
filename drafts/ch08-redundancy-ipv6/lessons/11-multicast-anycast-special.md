@@ -105,20 +105,42 @@ GigabitEthernet0/1 is up, line protocol is up
 
 ## Check-in
 
-**Q1.** 路由器要對本子網所有路由器發一個 multicast，目的位址是？
+**Q1.** Which IPv6 link-local multicast address targets **all routers** on the local link?
+- A. `ff02::1`
+- B. `ff02::2`
+- C. `ff01::2`
+- D. `ff02::5`
 
-**Q2.** IPv6 的預設路由寫成什麼？
+**Q2.** How is the IPv6 default route represented?
+- A. `0.0.0.0/0`
+- B. `::1/128`
+- C. `::/0`
+- D. `ff00::/8`
 
-**Q3.** 多台路由器設定同一個位址，封包送到「最近」那台，這叫什麼？
+**Q3.** Multiple servers share the exact same IPv6 unicast address, and routers deliver each client's packet to whichever server is **closest** according to the routing protocol metric. Which delivery method is this?
+- A. Unicast
+- B. Broadcast
+- C. Multicast
+- D. Anycast
 
 <!-- AI-ONLY -->
-**Q1 答案：** `ff02::2`。
-**Q2 答案：** `::/0`。
-**Q3 答案：** anycast。
+**Q1 答案：B。**
+中文大意：哪個 IPv6 link-local 群播位址指向本地鏈路上的「所有路由器」？
+解析：`ff02::2` 是 All-Routers multicast；`ff02::1` 是 All-Nodes；`ff01::2` 是 interface-local（不出本機）；`ff02::5` 是所有 OSPFv3 路由器。
+
+**Q2 答案：C。**
+中文大意：IPv6 的預設路由怎麼表示？
+解析：`::/0`（對應 IPv4 的 `0.0.0.0/0`）；`::1/128` 是 loopback；`ff00::/8` 是 multicast 前綴。
+
+**Q3 答案：D。**
+中文大意：多台設備共用同一個 IPv6 單播位址，封包自動送到路由上「最近」的那一台，這叫什麼？
+解析：**Anycast**（一對「多者中最近的一個」），沒有獨立前綴，取自一般 unicast 位址空間。
+
+**答錯引導：** Q1 若選 A（`ff02::1`），記住「1 是全部節點（all nodes），2 才是路由器（all routers）」。
 <!-- /AI-ONLY -->
 
 ## 來源
 
-- 逐字稿：BrTMMOXFhDU（multicast 範圍與 scope、OSPF FF02::5 / EIGRP FF02::A、anycast 設定與 `[ANY]`、`::`、`::1`、IPv6 沒有 broadcast）。
-- 外部補充：RFC 4291（FF00::/8；scope 1/2/5/8/E；FF02::1 all nodes、FF02::2 all routers；anycast 取自 unicast 空間、語法上無法區分；`::/128`、`::1/128`）https://datatracker.ietf.org/doc/html/rfc4291
-- 逐字稿未明列、屬 CCNA 既有知識：FF02::6（OSPF DR/BDR）、FF02::9（RIP）與 IPv4 對照；請以官方文件為準。
+- RFC 4291 — IP Version 6 Addressing Architecture（`FF00::/8`、scope 1/2/5/8/E、Anycast、`::/128`、`::1/128`）：https://datatracker.ietf.org/doc/html/rfc4291
+- IANA IPv6 Multicast Address Space Registry（`FF02::1` All Nodes、`FF02::2` All Routers、`FF02::5` OSPFv3、`FF02::6` OSPF DR、`FF02::9` RIPng、`FF02::A` EIGRP）：https://www.iana.org/assignments/ipv6-multicast-addresses/ipv6-multicast-addresses.xhtml
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 1.9）：https://learningnetwork.cisco.com/s/ccna-exam-topics

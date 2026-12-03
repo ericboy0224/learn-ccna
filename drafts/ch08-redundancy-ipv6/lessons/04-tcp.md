@@ -47,7 +47,7 @@ PC1                         SRV1
  |      連線建立，開始傳資料       |
 ```
 
-**Forward acknowledgment（前向確認）：** ACK 欄位寫的是「我 **下一個** 期待收到的 sequence number」，不是剛收到的那個。收到 Seq=27 → 回 Ack=28。
+**Forward acknowledgment（前向確認）：** ACK 欄位寫的是「我 **下一個** 期待收到的 sequence number」，不是剛收到的那個。在建立／結束連線時，**SYN** 與 **FIN** 旗標各自消耗 1 個序號（所以收到 `SYN Seq=10` → 回 `Ack=11`）；傳送資料時，真實 TCP（RFC 9293）是以**資料位元組（bytes）**計數（例如 `Seq=100` 帶 1460 bytes 資料 → 回 `Ack=1560`），而入門示意題常簡化為 1 byte／每段 +1（收到 `Seq=27`、長度 1 → 回 `Ack=28`）。
 
 **Connection termination（斷線，常稱四次揮手）：** FIN → ACK → FIN → ACK。
 
@@ -92,14 +92,41 @@ TCP 的四個功能：**連、可、序、流**（連線、可靠、排序、流
 
 ## Check-in
 
-**Q1.** PC1 與 SRV1 已有 TCP 連線。SRV1 收到 PC1 的 segment，Seq=27（假設 window 為 1）。SRV1 回的 Ack 值是多少？
+**Q1.** During a TCP three-way handshake, PC1 sends a segment with `SYN, Seq=100`. What flag(s) and Acknowledgment number does SRV1 return in the second segment?
+- A. `ACK`, `Ack=100`
+- B. `SYN+ACK`, `Ack=101`
+- C. `SYN+ACK`, `Ack=100`
+- D. `FIN+ACK`, `Ack=101`
 
-**Q2.** 三向交握的三個 segment，依序設了哪些 flag？
+**Q2.** What is the correct order of TCP flags during a normal three-way handshake?
+- A. `SYN` → `ACK` → `SYN+ACK`
+- B. `SYN` → `SYN+ACK` → `ACK`
+- C. `ACK` → `SYN` → `FIN`
+- D. `FIN` → `ACK` → `SYN`
 
-**Q3.** TCP header 中哪個欄位負責流量控制？
+**Q3.** Which TCP header field is used by the receiver to perform **flow control** (telling the sender how much data it can send before waiting for an ACK)?
+- A. Sequence Number
+- B. Checksum
+- C. Window Size
+- D. Urgent Pointer
 
 <!-- AI-ONLY -->
-**Q1 答案：** 28（forward acknowledgment，回報下一個期待的 sequence number）。
-**Q2 答案：** SYN；SYN + ACK；ACK。
-**Q3 答案：** Window Size。
+**Q1 答案：B。**
+中文大意：TCP 三向交握中，PC1 送出 `SYN, Seq=100`，SRV1 在第二個區段回覆什麼旗標與 Ack 值？
+解析：SRV1 回覆 **`SYN+ACK`**；因 SYN 旗標消耗 1 個序號且採用 forward acknowledgment（期待下一個序號），故 `Ack = 100 + 1 = 101`。
+
+**Q2 答案：B。**
+中文大意：正常 TCP 三向交握的旗標順序為何？
+解析：`SYN`（敲門）→ `SYN+ACK`（應門）→ `ACK`（進門）。
+
+**Q3 答案：C。**
+中文大意：TCP 標頭中哪個欄位負責流量控制（flow control）？
+解析：**Window Size**（搭配滑動視窗 sliding window 動態調整傳送量）。
+
+**答錯引導：** Q1 若選 C（`Ack=100`），提醒「Forward acknowledgment 回報的是**下一個**期待的號碼，而且 SYN 會佔掉 1 號！」
 <!-- /AI-ONLY -->
+
+## 來源
+
+- RFC 9293 — Transmission Control Protocol (TCP)（三向交握、位元組序號、前向確認、Window Size 流量控制與四次揮手）：https://datatracker.ietf.org/doc/html/rfc9293
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 1.5）：https://learningnetwork.cisco.com/s/ccna-exam-topics

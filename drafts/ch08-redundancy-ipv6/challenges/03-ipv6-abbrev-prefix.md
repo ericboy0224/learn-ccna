@@ -9,6 +9,8 @@ topics: [ipv6-abbreviation, ipv6-expansion, ipv6-prefix, rfc5952]
 
 ## 任務
 
+**English task:** Solve 10 randomized IPv6 addressing calculations without a calculator—compressing full addresses per RFC 5952, expanding compressed addresses to 8 full quartets, and determining network prefixes for `/32` through `/93`.
+
 IPv6 新城的門牌系統掛掉了。Rooty 遞給你一疊位址：「同事把位址寫得亂七八糟。縮短的、展開的、還要找出它屬於哪個網路。不准用計算機。」
 
 ## 拓樸
@@ -16,6 +18,8 @@ IPv6 新城的門牌系統掛掉了。Rooty 遞給你一疊位址：「同事把
 純計算題，無拓樸。
 
 ## 驗收條件
+
+**English check:** Score at least 8 out of 10 across 4 RFC 5952 abbreviation problems, 3 full-expansion problems, and 3 IPv6 network-prefix problems.
 
 AI 依下列規則隨機出 **10 題**（縮寫 4、展開 3、prefix 3），玩家答對 **8 題以上** 通關。每題先給出位址（與 prefix length），讓玩家作答，不可先給答案。
 

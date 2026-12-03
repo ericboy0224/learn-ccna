@@ -39,7 +39,7 @@ FHRP（First Hop Redundancy Protocol，第一跳備援協定）就是這個值�
 
 **切換之後，誰要更新什麼？** 電腦的 ARP 表不用改（VIP → 虛擬 MAC 沒變）。要更新的是 **交換器的 MAC address table**。新的 Active 會發 **gratuitous ARP**（免費 ARP，不用別人問就主動廣播的 ARP reply，目的 MAC 是 `ffff.ffff.ffff`），讓每台交換器重新學到「虛擬 MAC 現在在我這個 port」。
 
-**Preemption（搶佔）：** 舊 Active 恢復後，預設 **不會** 搶回來，只會變成 Standby（跟 OSPF 的 DR/BDR 一樣不搶）。要搶回來必須手動啟用 preempt。
+**Preemption（搶佔）：** 舊 Active 恢復後，在 **HSRP** 中預設 **不會** 搶回來，只會變成 Standby（跟 OSPF 的 DR/BDR 一樣不搶），要搶回必須手動啟用 `preempt`；但要注意下一課會學到的開放標準 **VRRP** 預設是**啟用搶佔**的。
 
 ## 考試會怎麼考
 
@@ -66,16 +66,42 @@ FHRP（First Hop Redundancy Protocol，第一跳備援協定）就是這個值�
 
 ## Check-in
 
-**Q1.** FHRP 主要解決什麼問題？
+**Q1.** What is the primary purpose of a First Hop Redundancy Protocol (FHRP)?
+- A. Allowing two switches to share a single MAC address table
+- B. Providing a redundant default gateway for hosts on the same subnet
+- C. Speeding up Spanning Tree Protocol convergence
+- D. Dynamically exchanging routing tables between routers
 
-A. 讓兩台交換器共用 MAC 表　B. 讓同一子網的主機有備援的 default gateway　C. 讓 STP 收斂更快　D. 讓路由器自動學到對方的路由
+**Q2.** When the Active FHRP router fails and the Standby router takes over, what message does the new Active router send so Layer 2 switches update their MAC address tables?
+- A. ARP Request
+- B. Gratuitous ARP (unsolicited ARP Reply broadcast to `ffff.ffff.ffff`)
+- C. RARP Reply
+- D. ICMP Redirect
 
-**Q2.** Active 路由器故障、Standby 接手後，它會發送什麼讓交換器更新 MAC address table？
-
-**Q3.** 原本的 Active 路由器重新開機上線，在預設設定下會發生什麼事？
+**Q3.** Under default **HSRP** settings, what happens when the original Active router reboots and comes back online with a higher priority?
+- A. It immediately reclaims the Active role because HSRP enables preemption by default
+- B. It remains in the Standby role because HSRP preemption is disabled by default
+- C. Both routers become Active and load-balance traffic
+- D. The Standby router shuts down its interface
 
 <!-- AI-ONLY -->
-**Q1 答案：** B。FHRP 的目的是為主機提供冗餘的 default gateway。A、C、D 都不是 FHRP 的功能。
-**Q2 答案：** gratuitous ARP（以虛擬 MAC 為來源的免費 ARP reply，廣播），讓交換器重新學習虛擬 MAC 所在的 port。
-**Q3 答案：** 預設不搶佔（non-preemptive），舊的 Active 上線後變成 Standby；要搶回 Active 必須設定 preempt。
+**Q1 答案：B。**
+中文大意：第一跳備援協定（FHRP）的主要目的是什麼？
+解析：FHRP 讓兩台以上路由器共用虛擬 IP／虛擬 MAC，為同子網主機提供備援的預設閘道（default gateway）。
+
+**Q2 答案：B。**
+中文大意：原 Active 故障、Standby 接手成為新 Active 後，會發送什麼訊息讓交換器更新 MAC 位址表？
+解析：新 Active 會以虛擬 MAC 為來源發送 **gratuitous ARP**（免費 ARP，目的 MAC 為廣播 `ffff.ffff.ffff`），促使交換器重新學習虛擬 MAC 所在的埠口（主機端 ARP 表不需更新）。
+
+**Q3 答案：B。**
+中文大意：在預設 HSRP 設定下，原本優先權較高的 Active 路由器重開機回來會發生什麼事？
+解析：HSRP 預設**關閉搶佔（non-preemptive）**，因此舊 Active 回來後會成為 Standby；必須手動設定 `preempt` 才會搶回。（注意：開放標準 VRRP 則預設啟用搶佔！）
+
+**答錯引導：** Q2 若選 A，提醒「沒有人問 VIP 的 MAC，新 Active 是主動廣播宣告自己的虛擬 MAC。」
 <!-- /AI-ONLY -->
+
+## 來源
+
+- Cisco IOS IP Application Services Configuration Guide — First Hop Redundancy Protocols Overview：https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/ipapp_fhrp/configuration/xe-3s/fhp-xe-3s-book/fhp-hsrp.html
+- RFC 5798 / RFC 9568 — Virtual Router Redundancy Protocol (VRRP)（VRRP 預設啟用搶佔對照）：https://datatracker.ietf.org/doc/html/rfc9568
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 3.5）：https://learningnetwork.cisco.com/s/ccna-exam-topics

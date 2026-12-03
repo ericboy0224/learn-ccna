@@ -47,7 +47,7 @@ IPv4 header 像「欄位又多又會變長的申請單」，路由器每次都�
 **與 IPv4 的差別：**
 
 - IPv4 header 長度 20-60 bytes（可變），所以需要 Header Length 欄位；IPv6 固定 40 bytes，不需要。
-- IPv6 header 沒有 header checksum，也沒有 IPv4 header 內那組分段欄位：分段改由來源端處理，路由器不分段（逐字稿只說 header 較簡單、固定長度；這兩點依 RFC 8200，見來源）。
+- IPv6 base header 沒有 header checksum，也沒有 IPv4 header 內那組分段欄位：依 RFC 8200，分段（fragmentation）只由來源端處理，路徑上的路由器不做分段。
 - IPv4 的 Protocol → IPv6 的 Next Header。
 - IPv4 的 TTL → IPv6 的 Hop Limit。
 
@@ -75,19 +75,42 @@ IPv4 header 像「欄位又多又會變長的申請單」，路由器每次都�
 
 ## Check-in
 
-**Q1.** IPv6 header 的哪個欄位對應 IPv4 的 TTL？
+**Q1.** Which field in the IPv6 base header serves the same loop-prevention function as IPv4's Time to Live (TTL) field?
+- A. Flow Label
+- B. Next Header
+- C. Hop Limit
+- D. Traffic Class
 
-**Q2.** `2001:db8:0:0:1:0:0:1` 依 RFC 5952 應該怎麼寫？（兩段 0 長度相同）
+**Q2.** According to RFC 5952, what is the canonical compressed form of `2001:db8:0:0:1:0:0:1`?
+- A. `2001:db8::1::1`
+- B. `2001:db8::1:0:0:1`
+- C. `2001:db8:0:0:1::1`
+- D. `2001:0db8::1:0:0:1`
 
-**Q3.** IPv6 header 為什麼不需要 Header Length 欄位？
+**Q3.** Why does the IPv6 base header omit an Internet Header Length (IHL) field?
+- A. Because IPv6 headers never carry Layer 4 protocols
+- B. Because the IPv6 base header is always a fixed length of 40 bytes
+- C. Because Payload Length already includes the header length
+- D. Because IPv6 routers do not inspect Layer 3 headers
 
 <!-- AI-ONLY -->
-**Q1 答案：** Hop Limit。
-**Q2 答案：** `2001:db8::1:0:0:1`（長度相同取最左邊的；前面兩個 0 組被 `::` 取代）。
-**Q3 答案：** 因為 header 固定 40 bytes。
+**Q1 答案：C。**
+中文大意：IPv6 基本標頭中哪個欄位對應 IPv4 的 TTL（防迴圈計數）？
+解析：**Hop Limit**（8 bit），每過一台路由器減 1，歸零丟棄。
+
+**Q2 答案：B。**
+中文大意：依 RFC 5952，兩段等長的連續 0（`2001:db8:0:0:1:0:0:1`）應怎麼壓縮？
+解析：RFC 5952 規定長度相同的連續 0 組取**最左邊**那段換成 `::`，且不可省略前導零失敗或用兩次 `::`，故為 `2001:db8::1:0:0:1`。
+
+**Q3 答案：B。**
+中文大意：為什麼 IPv6 基本標頭不需要 Header Length 欄位？
+解析：因為 IPv6 基本標頭長度**固定為 40 bytes**（IPv4 則為 20–60 bytes 可變長度）。Payload Length 不含 40-byte 基本標頭本身。
+
+**答錯引導：** Q2 若選 C，記得 RFC 5952 的平手決勝規則：「等長取**最左邊**！」
 <!-- /AI-ONLY -->
 
 ## 來源
 
-- 逐字稿：rwkHfsWQwy8（RFC 5952 三條規則、header 各欄位長度、固定 40 bytes）。
-- 外部補充：RFC 8200 確認 IPv6 base header 沒有 header checksum 欄位；分段（fragmentation）只由來源節點執行，路徑上的路由器不分段。 https://datatracker.ietf.org/doc/html/rfc8200
+- RFC 5952 — A Recommendation for IPv6 Address Text Representation：https://datatracker.ietf.org/doc/html/rfc5952
+- RFC 8200 — Internet Protocol, Version 6 (IPv6) Specification（固定 40-byte 基本標頭、無 header checksum、僅來源端分段）：https://datatracker.ietf.org/doc/html/rfc8200
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 1.8）：https://learningnetwork.cisco.com/s/ccna-exam-topics

@@ -27,7 +27,7 @@ IPv4 像「門牌號碼只有 32 個位元」：只能編約 43 億間房。IPv6
 
 短期補丁：VLSM、私有 IPv4 位址、NAT（後面章節會學）。長期解法：IPv6。
 
-實例：ARIN 在 2015 年 9 月宣布 IPv4 位址池耗盡；LACNIC 在 2020 年 8 月宣布完成最後一次 IPv4 配發（影片錄製當時的說法）。
+實例：ARIN 於 2015 年 9 月宣布一般 IPv4 位址池耗盡；LACNIC 於 2020 年 8 月完成最後一批一般 IPv4 配發，五大 RIR 的可自由配發池均已枯竭。
 
 **IPv6 位址是 128 bit。** 注意：不是 IPv4 的 4 倍，而是 2^96 倍，因為每多一個 bit，位址數就翻倍。2^128 = 340,282,366,920,938,463,463,374,607,431,768,211,456（約 3.4 × 10^38）。不用背，只要知道「多到用不完」。
 
@@ -77,14 +77,42 @@ EC → E=14=1110, C=12=1100 → 1110 1100
 
 ## Check-in
 
-**Q1.** 二進位 `0010 1111` 的十六進位是多少？
+**Q1.** What is the hexadecimal equivalent of the binary value `0010 1111`?
+- A. `2E`
+- B. `2F`
+- C. `3F`
+- D. `4F`
 
-**Q2.** 十六進位 `D7` 轉成二進位？
+**Q2.** What is the binary equivalent of the hexadecimal value `D7`?
+- A. `1100 0111`
+- B. `1101 0111`
+- C. `1110 0111`
+- D. `1011 0111`
 
-**Q3.** IPv6 位址有幾個 bit？它的位址空間是 IPv4 的 4 倍嗎？
+**Q3.** How many bits long is an IPv6 address, and how does its address space compare to IPv4?
+- A. 64 bits; twice as large as IPv4
+- B. 128 bits; 4 times as many addresses as IPv4
+- C. 128 bits; `2^96` times as many addresses as IPv4
+- D. 256 bits; 8 times as many addresses as IPv4
 
 <!-- AI-ONLY -->
-**Q1 答案：** `2F`（0010=2，1111=F）。
-**Q2 答案：** `1101 0111`（D=13=1101，7=0111）。
-**Q3 答案：** 128 bit。不是 4 倍。每多一個 bit 位址數就翻倍，所以是 2^96 倍。
+**Q1 答案：B。**
+中文大意：二進位 `0010 1111` 換算成十六進位是多少？
+解析：`0010` = 2、`1111` = 15 = `F`，故為 `2F`。
+
+**Q2 答案：B。**
+中文大意：十六進位 `D7` 轉成二進位是多少？
+解析：`D` = 13 = `1101`、`7` = `0111`，故為 `1101 0111`。
+
+**Q3 答案：C。**
+中文大意：IPv6 位址長度為幾個 bit？其位址空間是 IPv4 的幾倍？
+解析：IPv6 是 **128 bit**（IPv4 是 32 bit），每多 1 bit 位址數就翻倍，因此不是 4 倍，而是 `2^(128-32) = 2^96` 倍！
+
+**答錯引導：** Q3 若選 B（4 倍），提醒「位元數是 4 倍，但二進位每多 1 bit 數量乘 2，所以是指數成長 `2^96` 倍！」
 <!-- /AI-ONLY -->
+
+## 來源
+
+- RFC 4291 — IP Version 6 Addressing Architecture：https://datatracker.ietf.org/doc/html/rfc4291
+- ARIN / IANA IPv4 Exhaustion & IPv6 Global Unicast Allocation：https://www.iana.org/assignments/ipv6-address-space/ipv6-address-space.xhtml
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 1.8）：https://learningnetwork.cisco.com/s/ccna-exam-topics

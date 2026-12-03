@@ -64,7 +64,7 @@ R1(config)# ipv6 route 2001:db8:0:3::/64 s0/0/0 fe80::2
 
 - `C`：直連網路（`/64`）
 - `L`：本機位址的 host route（`/128`）
-- `FF00::/8` 指向 `Null0`（把 multicast 範圍丟棄，不用管）
+- `L FF00::/8 [0/0] via Null0, receive`：Cisco IOS 自動建立的本地接收（`receive`）項目，讓路由器交由本機控制平面接收與處理群播流量（例如 NDP 訊息），**並非**把群播封包丟棄，屬正常系統內建路由，不需更動。
 - link-local 位址 **不會** 出現在路由表。
 
 ## 指令與輸出
@@ -97,7 +97,7 @@ L   FF00::/8 [0/0]
 
 AD 5 的 floating 路由此時不在路由表中（被 AD 1 的主路由壓過），但在 `show running-config | include ipv6 route` 看得到。主線斷開後它才會出現。
 
-**Lab 重點（WSBEVFANMmc）：** PC 用 SLAAC 取得位址與 default gateway（從 RA 的 link-local 來源學到）；R1 到 R3 LAN 走 `g0/1 + 2001:db8:0:13::2`（主線，fully specified），經 R2 的序列線路因為只有 link-local 位址，備援路由必須用 fully specified + AD 5。拔掉 R1–R3 線後，ping 仍通；traceroute 在 R2 那一跳會逾時一下，因為 R2 只有 link-local 位址、不可路由。
+**實作觀察：** PC 用 SLAAC 取得位址與 default gateway（從 RA 的 link-local 來源學到）；R1 到 R3 LAN 走 `g0/1 + 2001:db8:0:13::2`（主線，fully specified），經 R2 的序列線路若只設 link-local 位址，備援路由必須用 fully specified + AD 5。拔掉 R1–R3 主線後，ping 仍通；traceroute 在 R2 那一跳會逾時一下，因為 R2 只有 link-local 位址、無法從遠端路由回應。
 
 ## 考試會怎麼考
 
@@ -125,19 +125,43 @@ AD 5 的 floating 路由此時不在路由表中（被 AD 1 的主路由壓過�
 
 ## Check-in
 
-**Q1.** `ipv6 route 2001:db8:5::/64 g0/1 2001:db8:0:9::2` 是哪兩種類型？
+**Q1.** Which two static route classifications apply to `ipv6 route 2001:db8:5::/64 g0/1 2001:db8:0:9::2`? (Choose two.)
+- A. Directly attached
+- B. Recursive
+- C. Fully specified
+- D. Network route
+- E. Host route
 
-**Q2.** 下一跳要用 link-local 位址，指令只寫了 next hop，IOS 會怎樣？
+**Q2.** An administrator configures `ipv6 route 2001:db8:0:3::/64 fe80::2` without specifying an exit interface. What happens on Cisco IOS?
+- A. IOS installs it as a recursive static route
+- B. IOS rejects it with `%Interface has to be specified for a link-local nexthop`
+- C. IOS automatically binds it to `GigabitEthernet0/0`
+- D. IOS installs it with Administrative Distance 255
 
-**Q3.** 主路由是 OSPF，要設 floating static 備援，AD 要設多少以上？
+**Q3.** A router's primary route to `2001:db8:99::/64` is learned via OSPFv3 (AD `110`). What Administrative Distance must be configured on a floating static backup route so it only enters the routing table if the OSPF route fails?
+- A. `1`
+- B. `90`
+- C. `110`
+- D. Greater than `110` (for example, `115` or `120`)
 
 <!-- AI-ONLY -->
-**Q1 答案：** Fully specified 與 network route。
-**Q2 答案：** 顯示 `%Interface has to be specified for a link-local nexthop`，需補上 exit interface。
-**Q3 答案：** 大於 110（例如 111 以上）。
+**Q1 答案：C、D。**
+中文大意：`ipv6 route 2001:db8:5::/64 g0/1 2001:db8:0:9::2` 同時屬於哪兩種靜態路由類型？（複選兩項）
+解析：同時寫了出口介面 `g0/1` 與下一跳位址 `2001:db8:0:9::2` → **Fully specified**；目的為 `/64` 網段 → **Network route**（`/128` 才是 host route）。
+
+**Q2 答案：B。**
+中文大意：用 link-local `fe80::2` 當下一跳卻沒寫出口介面，Cisco IOS 會如何回應？
+解析：Link-local 只在單一鏈路有效、路由器無法自行判別該從哪個介面送出，因此 IOS 會拒絕並顯示 `%Interface has to be specified for a link-local nexthop`。
+
+**Q3 答案：D。**
+中文大意：主路由來自 OSPF（AD 110），浮動靜態備援路由的 AD 應設為多少？
+解析：備援靜態路由的 AD 必須**大於主路由（> 110）**，平常才不會蓋掉 OSPF，等 OSPF 失效時才浮上路由表。
+
+**答錯引導：** Q3 若選 A（1），提醒「AD 越小越優先！設 1 的話靜態路由會直接壓過 OSPF（110）變成主路由！」
 <!-- /AI-ONLY -->
 
 ## 來源
 
-- 逐字稿：rwkHfsWQwy8（三種靜態路由類型、Ethernet 不能用 directly attached、link-local next hop 錯誤訊息、floating AD）、WSBEVFANMmc（Lab）。
-- 補充：Cisco 文件指出 ping link-local 位址時需要指定輸出介面（https://www.cisco.com/c/en/us/support/docs/ip/ip-version-6-ipv6/113328-ipv6-lla.html），與「link-local next hop 要指定 exit interface」同一原因（link-local 只在單一 link 有意義）。靜態路由的錯誤訊息文字與規則以逐字稿 Lab 為準；該 Cisco 頁面未列出此錯誤訊息。
+- Cisco IOS IPv6 Configuration Guide — Implementing Static Routes for IPv6（directly attached / recursive / fully specified / floating static / `L FF00::/8 via Null0, receive`）：https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/ipv6/configuration/15-2mt/ip6-15-2mt-book/ip6-stat-routes.html
+- Cisco Support — IPv6 Link-Local Addresses（link-local 必須指定出口介面之原因）：https://www.cisco.com/c/en/us/support/docs/ip/ip-version-6-ipv6/113328-ipv6-lla.html
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 3.3）：https://learningnetwork.cisco.com/s/ccna-exam-topics

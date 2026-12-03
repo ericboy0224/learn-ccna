@@ -9,6 +9,8 @@ topics: [eui-64, solicited-node, link-local, ipv6-address]
 
 ## 任務
 
+**English task:** Calculate modified EUI-64 global unicast addresses, matching link-local addresses (`fe80::`), and solicited-node multicast addresses (`ff02::1:ffXX:XXXX`) directly from interface MAC addresses and `/64` prefixes.
+
 Rooty 要你上線前先「預測」路由器的位址：「看一眼介面的 MAC，不下任何 show ipv6 指令，告訴我 `ipv6 address <prefix>/64 eui-64` 之後，介面會長出什麼位址，還有對應的 link-local 與 solicited-node multicast。」
 
 ## 拓樸
@@ -16,6 +18,8 @@ Rooty 要你上線前先「預測」路由器的位址：「看一眼介面的 M
 純計算題。給 prefix 與介面 MAC。
 
 ## 驗收條件
+
+**English check:** Score at least 5 out of 6 across 3 EUI-64 global unicast calculations, 1 EUI-64 link-local calculation, and 2 solicited-node multicast calculations.
 
 AI 出 **6 題**（EUI-64 全位址 3、link-local 位址 1、solicited-node 2），答對 **5 題以上** 通關。
 

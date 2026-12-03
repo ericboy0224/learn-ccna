@@ -9,6 +9,8 @@ topics: [hsrp, fhrp, standby, preempt, show-standby]
 
 ## 任務
 
+**English task:** Configure HSRPv2 group 1 on R1 (`priority 200`, `preempt`) and R2 (`priority 50`) sharing virtual IP `10.0.1.254`, update PCs to use the VIP as default gateway, and test failover, recovery preemption, and HSRP version mismatch behavior.
+
 Rooty 把你叫到機房：「商業區的 PC 都指著 R1 當閘道。昨天 R1 被清潔阿姨踢掉電源，全區斷網兩小時。給你兩台路由器 R1 與 R2，用 HSRP 做出一個『不會倒的閘道』。條件：R1 平常當 Active；R1 掛了 R2 自動接手；R1 回來要能把位子搶回去。」
 
 ## 拓樸
@@ -26,6 +28,8 @@ Rooty 把你叫到機房：「商業區的 PC 都指著 R1 當閘道。昨天 R1
 - 預計虛擬 IP：`10.0.1.254`。
 
 ## 驗收條件
+
+**English check:** Confirm R1 Active (`P`) and R2 Standby with `show standby brief`, verify virtual MAC `0000.0c9f.f001` in the PC ARP table, verify `ping 8.8.8.8` survives R1 shutdown, and verify R1 reclaims Active upon recovery.
 
 1. 使用 **HSRP version 2**，group 號碼自選但兩台要相同（建議 1）。
 2. R1 priority **200**，R2 priority **50**；R1 啟用 preempt。

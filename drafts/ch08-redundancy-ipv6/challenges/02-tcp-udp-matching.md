@@ -9,6 +9,8 @@ topics: [tcp, udp, port-numbers, three-way-handshake, forward-ack]
 
 ## 任務
 
+**English task:** Match well-known application protocols to their default port numbers and Layer 4 transport protocols (TCP, UDP, or both), classify TCP vs. UDP features, order a TCP three-way handshake from a packet capture summary, and compute a forward acknowledgment number.
+
 Rooty 把一疊封包截圖丟給你：「Wireshark 抓到的，每張我只留一半。你要把協定、port、傳輸層，還有 TCP 握手的順序全部接回去。」
 
 ## 拓樸
@@ -16,6 +18,8 @@ Rooty 把一疊封包截圖丟給你：「Wireshark 抓到的，每張我只留�
 沒有設備，只有抓包。主機 `192.168.1.10` 對外連到各種伺服器。
 
 ## 驗收條件
+
+**English check:** Achieve 100% accuracy across all four matching sections (Port Numbers, TCP/UDP Transport, Protocol Features, and TCP Handshake / Forward ACK).
 
 完成下面四個配對區塊，全部正確才通關。
 

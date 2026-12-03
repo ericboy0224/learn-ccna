@@ -82,14 +82,41 @@ GigabitEthernet0/2     [administratively down/down]
 
 ## Check-in
 
-**Q1.** 哪個指令讓路由器開始轉送 IPv6 封包？在哪個模式輸入？
+**Q1.** Which command enables a Cisco router to forward IPv6 packets between interfaces, and in which configuration mode is it entered?
+- A. `ipv6 routing` in interface configuration mode
+- B. `ipv6 unicast-routing` in global configuration mode
+- C. `ipv6 enable` in global configuration mode
+- D. `ip routing ipv6` in privileged EXEC mode
 
-**Q2.** R1 的 `show ipv6 interface brief` 每個介面都顯示兩個位址，只設了一個，另一個是什麼？
+**Q2.** After configuring a single global unicast IPv6 address on `G0/0`, `show ipv6 interface brief` displays two IPv6 addresses on `G0/0`. What is the second address beginning with `FE80::`?
+- A. A multicast address for all routers
+- B. An automatically generated link-local address
+- C. A unique local address (ULA)
+- D. A loopback address
 
-**Q3.** PC1 能 ping 自己的 gateway，但 ping 不到另一個子網的 PC2，其他設定都正確。最可能漏了什麼？
+**Q3.** PC1 can ping its router's IPv6 gateway address (`2001:db8:0:1::1`) and even the router's other interface (`2001:db8:0:2::1`), but pings to PC2 (`2001:db8:0:2::2`) fail even though all host settings are correct. What is the most likely missing command on the router?
+- A. `ipv6 enable` on `G0/0`
+- B. `ipv6 unicast-routing` in global configuration mode
+- C. `no shutdown` on `G0/0`
+- D. `ip default-gateway`
 
 <!-- AI-ONLY -->
-**Q1 答案：** `ipv6 unicast-routing`，global configuration mode。
-**Q2 答案：** 自動產生的 link-local address（FE80::/10 開頭）。
-**Q3 答案：** 路由器上沒有 `ipv6 unicast-routing`。
+**Q1 答案：B。**
+中文大意：哪個指令讓 Cisco 路由器啟用 IPv6 封包轉送？在哪個設定模式輸入？
+解析：全域設定模式（global config）下 **`ipv6 unicast-routing`**（預設關閉）。
+
+**Q2 答案：B。**
+中文大意：介面只設了一個 global unicast IPv6 位址，為何 `show ipv6 interface brief` 多出一個 `FE80::` 開頭的位址？
+解析：只要介面啟用 IPv6，IOS 就會自動產生一個 **link-local address**（`FE80::/10`）。
+
+**Q3 答案：B。**
+中文大意：PC1 能 ping 到路由器的兩個介面位址卻 ping 不到另一網段的 PC2，最可能漏了哪個指令？
+解析：路由器漏了 **`ipv6 unicast-routing`**，因此雖能處理送給自己介面的 IPv6 封包，但不會跨介面轉送。
+
+**答錯引導：** Q1 若選 C（`ipv6 enable`），提醒 `ipv6 enable` 是在介面下啟用 link-local，不是全域開啟轉送。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- Cisco IOS IPv6 Configuration Guide — Implementing Addressing and Basic Connectivity for IPv6（`ipv6 unicast-routing`、`show ipv6 interface brief`）：https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/ipv6_basic/configuration/15-mt/ip6b-15-mt-book/ip6-add-basic-conn.html
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 1.8）：https://learningnetwork.cisco.com/s/ccna-exam-topics
