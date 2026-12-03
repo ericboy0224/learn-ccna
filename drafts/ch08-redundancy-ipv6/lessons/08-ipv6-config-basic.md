@@ -26,7 +26,7 @@ xp: 10
 - 大多數指令就是 IPv4 指令把 `ip` 換成 `ipv6`：
   `ip address` → `ipv6 address`，`show ip interface brief` → `show ipv6 interface brief`，`ip route` → `ipv6 route`。
 - IPv6 位址設定直接寫 prefix length，縮寫版本也能輸入。
-- 介面一旦啟用 IPv6，會 **自動產生 link-local address**（`FE80::/10`，下一天會細講），所以一個介面常有兩個位址。
+- 介面一旦啟用 IPv6，會 **自動產生 link-local address**（`FE80::/10`，第 10 課會細講），所以一個介面常有兩個位址。
 - PC 端要設 IPv6 位址、prefix length、default gateway（這裡的閘道就是路由器介面位址）。
 
 ## 指令與輸出

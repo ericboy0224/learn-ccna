@@ -49,7 +49,7 @@ PC4 172.16.2.2 ┘
 
 - `established`：只用在 TCP，匹配帶有 **ACK 或 RST** 旗標的封包（也就是「回程流量」）。常用於「內部可以連出去，外部只能回覆」。但它是**無狀態**的過濾，不等於真的防火牆。
 - `log`：加在 ACE 結尾，命中時送出 syslog 訊息。
-- **`access-class`**：把 ACL 套在 **VTY 線路**（遠端登入，例如 `line vty 0 4` 或 `0 15`，視設備支援的 VTY 數量而定），控制「誰能 Telnet/SSH 進這台設備」。**不是** `ip access-group`。CCNA 慣用 Standard ACL 搭配 `access-class ... in`（現代 IOS 也支援 Extended ACL，目的位址寫 `any` 即可）。
+- **`access-class`**：把 ACL 套在 **VTY 線路**（遠端登入，例如 `line vty 0 4` 或 `0 15`，視設備支援的 VTY 數量而定），控制「誰能 Telnet/SSH 進這台設備」。**不是** `ip access-group`。CCNA 慣用 Standard ACL 搭配 `access-class ... in`（較新的 IOS 也支援 Extended ACL，但目的位址的比對行為依版本而異，以官方文件為準；CCNA 只需記得 Standard 用法）。
 
 ## 指令與輸出
 
@@ -94,10 +94,11 @@ R1(config-std-nacl)# exit
 R1(config)# line vty 0 4
 R1(config-line)# access-class MGMT_ONLY in
 R1(config-line)# transport input ssh
+R1(config-line)# exit
 
-R1(config)# ip access-list extended 101
+R1(config)# ip access-list extended LOG_DEMO
 R1(config-ext-nacl)# deny tcp 172.16.2.0 0.0.0.255 host 192.168.2.100 eq www log
-%SEC-6-IPACCESSLOGP: list 101 denied tcp 172.16.2.1(49152) -> 192.168.2.100(80), 1 packet
+%SEC-6-IPACCESSLOGP: list LOG_DEMO denied tcp 172.16.2.1(49152) -> 192.168.2.100(80), 1 packet
 ```
 log 訊息的細節依 IOS 版本略有差異。
 

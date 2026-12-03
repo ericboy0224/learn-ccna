@@ -33,7 +33,7 @@ Rooty 丟來一份 ACL：「第三條寫錯了，刪掉。」你敲下 `no acces
 
 `ip access-list resequence <ACL 名稱或編號> <起始序號> <遞增值>`（在 global 模式）
 
-序號被排成 1、2、3、4、5，中間沒空位可插。用 `ip access-list resequence 199 5 10` 之後，這五條變成 **5、15、25、35、45**，順序不變。它在真實 Cisco IOS / IOS-XE 對 standard、extended、numbered、named 都有效（**Packet Tracer 提醒**：Packet Tracer 模擬器通常**不支援** `ip access-list resequence`，會回 `% Invalid input detected`；在 PT 裡請改用子模式 `no <序號>` 或重建）。
+序號被排成 1、2、3、4、5，中間沒空位可插。用 `ip access-list resequence 199 5 10` 之後，這五條變成 **5、15、25、35、45**，順序不變。它在真實 Cisco IOS / IOS-XE 對 standard、extended、numbered、named 都有效（**Packet Tracer 提醒**：本章查核時未能找到 Cisco 官方文件說明 Packet Tracer 是否支援 `ip access-list resequence`（社群說法互相矛盾，且依 PT 版本而異），也未實機測試；若在 PT 收到 `% Invalid input detected`，屬正常現象，請改用子模式 `no <序號>` 或重建。另外 PT 對「numbered ACL 用序號編輯」的支援也依版本而異，本章 Packet Tracer 挑戰只用 named ACL 來避開此問題）。
 
 ## 指令與輸出
 
@@ -65,7 +65,7 @@ R1(config)# no access-list 1 deny 192.168.3.0 0.0.0.255
 R1(config)# do show access-lists 1
 R1(config)#
 ```
-整份 ACL 1 消失，`show access-lists 1` 沒有輸出。若這份 ACL 還套在介面上，後果取決於 IOS：ACL 不存在時，套用的介面通常變成不過濾。
+整份 ACL 1 消失，`show access-lists 1` 沒有輸出。這是 CCNA 教材與考試採用的傳統行為（Cisco 社群資料指出舊版 IOS 會整份刪除；新版 IOS 對 global 模式 `no access-list` 的實際行為依版本而異，我們沒有找到官方文件明確說明，所以請一律用子模式 `no <序號>` 單刪一行）。若這份 ACL 還套在介面上，後果取決於 IOS：ACL 不存在時，套用的介面通常變成不過濾。
 
 ## 考試會怎麼考
 
@@ -113,7 +113,7 @@ R1(config)#
 <!-- AI-ONLY -->
 **Q1 答案：B。**
 中文大意：在 global config 模式輸入 `no access-list 10 permit 10.1.1.0 0.0.0.255`，對 ACL 10 的效果是什麼？
-解析：Global 模式的 numbered ACL 不能單刪一行，下 `no access-list 10 ...` 會直接把**整份 ACL 10 刪除**！（若當時仍套在介面上，介面會暫時變成不過濾。）
+解析：依 CCNA 考試採用的傳統行為，Global 模式的 numbered ACL 不能單刪一行，下 `no access-list 10 ...` 會把**整份 ACL 10 刪除**！（若當時仍套在介面上，介面會暫時變成不過濾。新版 IOS 的實際行為依版本而異，故實務一律改用子模式。）
 
 **Q2 答案：B。**
 中文大意：ACL 10 序號排滿 1–5 沒空位，哪個真實 IOS 全域指令能將它重排為 10、20、30、40、50？

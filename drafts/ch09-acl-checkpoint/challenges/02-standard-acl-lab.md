@@ -119,8 +119,9 @@ Neighbor ID     Pri   State           Dead Time   Address         Interface
 R2 `show ip route ospf`：
 
 ```
-O     172.16.1.0/24 [110/65] via 203.0.113.1, 00:03:12, Serial0/0/0
-O     172.16.2.0/24 [110/65] via 203.0.113.1, 00:03:12, Serial0/0/0
+      172.16.0.0/24 is subnetted, 2 subnets
+O        172.16.1.0 [110/65] via 203.0.113.1, 00:03:12, Serial0/0/0
+O        172.16.2.0 [110/65] via 203.0.113.1, 00:03:12, Serial0/0/0
 ```
 
 R2 `show access-lists`（測試後，次數為範例）：

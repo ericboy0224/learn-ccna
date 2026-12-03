@@ -40,7 +40,7 @@ HSRP 直接設在 **連接該子網的介面** 上。常用指令：
 - **Group 號碼兩台必須相同**。若省略 group 號碼，預設是 group 0。
 - `standby version` 套用在整個介面，不用指定 group。
 - `preempt` 只要設在「想當 Active 的那台」就能搶；另一台不必設。
-- **版本不一致**：兩台無法協商，結果是都認為自己是 Active，console 會出現 duplicate address 訊息。
+- **版本不一致**：兩台無法協商，結果是兩台都認為自己是 Active（`show standby brief` 兩台都顯示 Active）；v2 封包會被 v1 路由器忽略，且切換版本會讓 group 重新初始化（虛擬 MAC 改變）。
 - 預設 timers：hello **3 秒**、hold **10 秒**。
 - 在 Layer 3 switch 上，HSRP 設在 SVI（`interface vlan N`）；Layer 2 switch 沒有路由表，管理用的預設閘道要用 `ip default-gateway`。
 

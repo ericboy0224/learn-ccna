@@ -72,10 +72,11 @@ GigabitEthernet0/1 is up, line protocol is up
   Joined group address(es):
     FF02::1
     FF02::2
+    FF02::1:FF00:99
     FF02::1:FF00:A1C2
 ```
 
-`[EUI]` 代表 EUI-64 產生，`[ANY]` 代表 anycast。`FF02::1` 與 `FF02::2` 是路由器自動加入的群組；`FF02::1:FFxx:xxxx` 是 solicited-node multicast（Day 33 解釋）。
+`[EUI]` 代表 EUI-64 產生，`[ANY]` 代表 anycast。`FF02::1` 與 `FF02::2` 是路由器自動加入的群組（`FF02::2` 需有 `ipv6 unicast-routing`）；每個單播／anycast 位址各對應一個 solicited-node 群組（anycast `::99` 對應 `FF02::1:FF00:99`；link-local 與 EUI-64 位址末 24 bit 相同，所以共用同一組）；`FF02::1:FFxx:xxxx` 是 solicited-node multicast（第 13 課解釋）。
 
 ## 考試會怎麼考
 

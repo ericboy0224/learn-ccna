@@ -30,8 +30,8 @@ xp: 10
 | 全名 | Hot Standby Router Protocol | Virtual Router Redundancy Protocol | Gateway Load Balancing Protocol |
 | 標準 | **Cisco 專有** | **開放標準**（IETF RFC） | **Cisco 專有** |
 | 角色 | Active / Standby | Master / Backup | AVG + 最多 4 個 AVF |
-| 群組範圍 | v1: `0–255`；v2: `0–4095` | **`1–255`**（VRID） | `0–1023` |
-| 預設搶佔（Preempt） | **關閉**（需手動開） | **啟用**（預設會搶回） | **關閉**（AVG 預設不搶） |
+| 群組範圍 | v1: `0–255`；v2: `0–4095` | **`1–255`**（VRID） | `0–1023`（每介面最多 1024 個 group） |
+| 預設搶佔（Preempt） | **關閉**（需手動開） | **啟用**（預設會搶回） | AVG 搶佔預設**關閉**（AVF 搶佔預設啟用） |
 | IPv4 multicast | v1: `224.0.0.2`；v2: `224.0.0.102` | `224.0.0.18` | `224.0.0.102` |
 | 虛擬 MAC | v1: `0000.0c07.acXX`；v2: `0000.0c9f.fXXX` | `0000.5e00.01XX` | `0007.b400.XXYY`（群組 >255 擴充為 `0007.b4xx.xxyy`） |
 | 同子網負載平衡 | 否 | 否 | **是** |

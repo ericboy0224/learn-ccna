@@ -39,6 +39,8 @@ Rooty 把兩台 2911 路由器推到你面前：「前面算完暗號、在文�
 | **PC-GUEST** | `PC-PT` | `Fa0` | `172.16.20.10 /24` | GW `172.16.20.1`、DNS `192.168.100.100` |
 | **SRV-WEB** | `Server-PT` | `Fa0` | `192.168.100.100 /24` | GW `192.168.100.1`；Services 開啟 **HTTP** 與 **DNS**（A record：`portal.city.local` → `192.168.100.100`） |
 
+**線材**：R1 G0/2 ↔ R2 G0/0 與 R2 G0/1 ↔ SRV-WEB 用**交叉線**（Copper Cross-Over；路由器對路由器、路由器對 PC/Server 都是同類型裝置）；PC ↔ 2960 與 2960 ↔ R1 用**直通線**（Copper Straight-Through）。若 Packet Tracer 介面燈號紅色，優先檢查線材種類。SSH 設定（任務 D）在前面章節尚未教過，所以步驟已列出所需指令，照做即可。
+
 ## 實作步驟
 
 1. **基礎連線與路由（先確認全通！）**
@@ -55,7 +57,7 @@ Rooty 把兩台 2911 路由器推到你面前：「前面算完暗號、在文�
    - 臨時新增需求：訪客連 `SRV-WEB` 的 ICMP（ping）也要擋掉，但 DNS（UDP 53）要能查！
    - 進入 `ip access-list extended GUEST_FILTER`，在 `20` 與 `30` 之間插入：
      - `25 deny icmp 172.16.20.0 0.0.0.255 host 192.168.100.100`
-   - （提醒：Packet Tracer 支援進子模式用序號插行與 `no <序號>`，但**不支援** `ip access-list resequence`。）
+   - （提醒：named ACL 進子模式用序號插行與 `no <序號>` 是本題預期做法；`ip access-list resequence` 是否被 Packet Tracer 支援未經確認，本題不需要它。每步完成後執行 `show access-lists` 確認序號順序為 `10, 20, 25, 30`。）
 4. **任務 C — Standard Named ACL（靠近目的地，設在 R2 `G0/1 out`）**
    - 假設額外要求「禁止 `PC-USER1`（`172.16.10.11`）存取伺服器區任何服務，其他主機照常」且必須用 **Standard ACL**。
    - 在 **R2** 建立 `ip access-list standard BLOCK_USER1`：`deny host 172.16.10.11`、`permit any`，並套在 **R2 `G0/1` outbound**（靠近目的地）。
@@ -166,12 +168,12 @@ ip access-list standard BLOCK_USER1
 
 - 9 項流量矩陣測試全符合、序號插行（`10, 20, 25, 30`）正確且兩台路由器 `show access-lists` 皆有 matches：+40 XP。
 - 用到 L3：+20 XP，依卡關處記錄 `weak_topics`（`acl-placement`、`acl-editing` 或 `access-class`）。
-- 常見 PT 坑提醒：若玩家試著在 PT 下 `ip access-list resequence` 而收到錯誤，說明此指令在真實 IOS 可用但 PT 未實作，屬於正常現象。
+- 常見 PT 坑提醒：若玩家試著在 PT 下 `ip access-list resequence` 而收到錯誤，說明此 PT 版本未實作該指令（真實 IOS 可用），屬於正常現象；本題不要求使用。
 
 <!-- /AI-ONLY -->
 
 ## 來源
 
-- Cisco Packet Tracer 2911 支援指令驗證（`ip access-list extended`/`standard`、`ip access-group`、`access-class`、子模式序號編輯；`ip access-list resequence` 為 PT 不支援指令）。
+- 未驗證：本 lab 的指令（`ip access-list extended`/`standard`、`ip access-group`、`access-class`、`crypto key generate rsa`、`ip ssh version 2`、PC-PT 的 `ssh -l`）依 IOS 通用語法與 Packet Tracer 常見用法設計，未在 Packet Tracer 實機執行；`ip access-list resequence` 在 PT 的支援情形無官方文件可證。
 - Cisco Support — Configuring IP Access Lists：https://www.cisco.com/c/en/us/support/docs/security/ios-firewall/23602-confaccesslists.html
 - Cisco CCNA 200-301 v1.1 Exam Topics（Exam 5.6）：https://learningnetwork.cisco.com/s/ccna-exam-topics

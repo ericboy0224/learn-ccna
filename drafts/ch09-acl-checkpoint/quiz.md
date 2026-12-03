@@ -156,7 +156,7 @@ The administrator wants to remove ONLY line 20 while ACL 10 remains applied to `
 <!-- AI-ONLY -->
 **答案：B。**
 中文大意：在不刪整份 ACL 10 的前提下，如何安全地只刪除第 20 行？
-解析：用 named 子模式編輯 numbered ACL：`ip access-list standard 10` → `no 20`。A 會在 global config 下直接刪掉**整份** ACL 10（介面會暫時 fail open 不過濾！）。
+解析：用 named 子模式編輯 numbered ACL：`ip access-list standard 10` → `no 20`。A 在 global config 下，依 CCNA 採用的傳統行為會刪掉**整份** ACL 10（新版 IOS 實際行為依版本而異；若整份消失，介面會 fail open 不過濾！），不是「安全」的做法。
 <!-- /AI-ONLY -->
 
 ---

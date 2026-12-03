@@ -39,7 +39,7 @@ ipv6 route <prefix>/<length> { <exit-interface> | <next-hop> | <exit-interface> 
 | Recursive | 只有 next hop | `ipv6 route 2001:db8:0:3::/64 2001:db8:0:13::2` |
 | Fully specified | 兩者都有 | `ipv6 route 2001:db8:0:3::/64 g0/0 2001:db8:0:13::2` |
 
-> **IPv6 特例：** directly attached 的靜態路由 **不能用在 Ethernet 介面**（設定指令能輸入，但路由不會正常運作）。Ethernet 上請用 recursive 或 fully specified。序列（serial）介面可以。
+> **IPv6 特例：** directly attached 的靜態路由 **不能用在 Ethernet 介面**（IOS 接受這條指令，但 IPv6 沒有類似 proxy ARP 的機制，路由器會對每個目的位址直接送 NS，通常無法正常轉送）。Ethernet 上請用 recursive 或 fully specified。序列（serial）介面可以。
 
 **四種用途：**
 
@@ -64,7 +64,7 @@ R1(config)# ipv6 route 2001:db8:0:3::/64 s0/0/0 fe80::2
 
 - `C`：直連網路（`/64`）
 - `L`：本機位址的 host route（`/128`）
-- `L FF00::/8 [0/0] via Null0, receive`：Cisco IOS 自動建立的本地接收（`receive`）項目，讓路由器交由本機控制平面接收與處理群播流量（例如 NDP 訊息），**並非**把群播封包丟棄，屬正常系統內建路由，不需更動。
+- `L FF00::/8 [0/0] via Null0, receive`：IOS 自動建立的內建項目（涵蓋整個 multicast 範圍），不是你設定的；確切語意依平台而異，考綱不要求，看到時知道是正常內建項目即可。
 - link-local 位址 **不會** 出現在路由表。
 
 ## 指令與輸出
@@ -162,6 +162,6 @@ AD 5 的 floating 路由此時不在路由表中（被 AD 1 的主路由壓過�
 
 ## 來源
 
-- Cisco IOS IPv6 Configuration Guide — Implementing Static Routes for IPv6（directly attached / recursive / fully specified / floating static / `L FF00::/8 via Null0, receive`）：https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/ipv6/configuration/15-2mt/ip6-15-2mt-book/ip6-stat-routes.html
+- Cisco IOS IPv6 Configuration Guide — Implementing Static Routes for IPv6（directly attached / recursive / fully specified / floating static）：https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/ipv6/configuration/15-2mt/ip6-15-2mt-book/ip6-stat-routes.html
 - Cisco Support — IPv6 Link-Local Addresses（link-local 必須指定出口介面之原因）：https://www.cisco.com/c/en/us/support/docs/ip/ip-version-6-ipv6/113328-ipv6-lla.html
 - Cisco CCNA 200-301 v1.1 Exam Topics（Exam 3.3）：https://learningnetwork.cisco.com/s/ccna-exam-topics

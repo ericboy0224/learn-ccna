@@ -97,14 +97,14 @@ Extended IP access list 105
 
 **Stage 3 Q4 答案：B。**
 中文大意：哪組指令能在不刪除整份 ACL 105 的情況下修正第 10 行並插入 UDP 53 規則？
-解析：進 `ip access-list extended 105` 子模式，用 `no 10` 單刪舊第 10 行，再用序號 `10` 與 `15` 插在 `20 permit ip any any` 之前（B）。A 在 global 下 `no access-list 105 ...` 會刪掉整份 ACL 造成安全空窗；C 沒指定序號會接在 `20 permit ip any any` 後面變成死規則；D 用 `standard` 無法編輯 extended 105。
+解析：進 `ip access-list extended 105` 子模式，用 `no 10` 單刪舊第 10 行，再用序號 `10` 與 `15` 插在 `20 permit ip any any` 之前（B）。A 在 global 下 `no access-list 105 ...`，依 CCNA 採用的傳統行為會刪掉整份 ACL 造成安全空窗（新版 IOS 行為依版本而異，故以子模式為準）；C 沒指定序號會接在 `20 permit ip any any` 後面變成死規則；D 用 `standard` 無法編輯 extended 105。
 <!-- /AI-ONLY -->
 
 ---
 
 ## Stage 4：全網癱瘓疑雲（OSPF + VTY `access-class` + Implicit Deny）
 
-最後一關！有人剛在 R1 與 R2 之間的 WAN 介面（R2 `G0/0 in`）掛上一份新的入站過濾清單，並試圖鎖住 R2 的 SSH 登入，結果兩台路由器的 **OSPF 鄰居瞬間斷線**，而且連管理員主機 `172.16.10.10` 也無法 SSH 到 R2：
+最後一關！有人剛在 R1 與 R2 之間的 WAN 介面（R2 `G0/0 in`）掛上一份新的入站過濾清單，並試圖鎖住 R2 的 SSH 登入，結果兩台路由器的 **OSPF 鄰居瞬間斷線**，而且 VTY 的限制設定也沒有如預期生效（R2 上的 VTY 設定有誤）：
 
 ```
 ! R2

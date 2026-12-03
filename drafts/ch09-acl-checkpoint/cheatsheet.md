@@ -51,7 +51,7 @@ ip access-list extended 100
  no 20
  15 deny tcp 172.16.1.0 0.0.0.255 host 192.168.1.100 eq 53
 
-! 重新編號（真實 Cisco IOS / IOS-XE 支援；Packet Tracer 不支援）
+! 重新編號（真實 Cisco IOS / IOS-XE 支援；Packet Tracer 是否支援未確認）
 ip access-list resequence 100 10 10
 
 ! 套用至介面 vs VTY 線路（口訣：group 管過路、class 管登門）
@@ -61,7 +61,7 @@ line vty 0 15
  access-class MGMT_ONLY in
 
 ! 驗證指令
-show access-lists              ! 看序號與 (N matches) 命中計數（看不到 remark）
+show access-lists              ! 看序號與 (N matches) 命中計數（remark 是否顯示依 IOS 版本而異）
 show ip interface g0/1         ! 看 Inbound / Outgoing access list 套用狀態
 show running-config | section access-list  ! 看完整設定含 remark
 ```

@@ -61,9 +61,9 @@ R2# show ip interface g0/1 | include access list
   Inbound  access list is not set
 ```
 
-`show access-lists` 會顯示每條 ACE 的**命中次數**，除錯很好用。`remark` 只在 running-config 看得到：`show running-config | section access-list`。
+`show access-lists` 會顯示每條 ACE 的**命中次數**，除錯很好用。`remark` 一定會出現在 running-config（`show running-config | section access-list`）；它是否也出現在 `show access-lists` 輸出中，依 IOS 版本而異（以官方文件／實機為準），所以本課範例輸出省略 remark 行。
 
-**編輯**（插入、刪除單行、resequence）留到 Day 35 第一課。先記住：named ACL 與 numbered ACL 用 global 模式新增時，新規則都**接在最後面**。
+**編輯**（插入、刪除單行、resequence）留到下一課（第 4 課）。先記住：named ACL 與 numbered ACL 用 global 模式新增時，新規則都**接在最後面**。
 
 同樣需求用 numbered：`access-list 10 deny host 172.16.1.2` 與 `access-list 10 permit any`，套用一樣是 `ip access-group 10 out`。
 

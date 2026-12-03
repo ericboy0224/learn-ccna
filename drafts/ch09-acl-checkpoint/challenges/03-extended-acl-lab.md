@@ -147,10 +147,10 @@ Standard IP access list VTY_ONLY_PC1
 | ACL 101 套在 `g0/2 out` 或 R2 上 | 擋得到但離來源遠；不符合 Extended 靠近來源，加入 `weak_topics: extended-placement` |
 | ACL 101 套 `g0/1 out` | 檢查的是「進入 LAN2」的流量，PC3/PC4 發出的流量不受影響；測試全部通 |
 | 用 `deny tcp ... eq 53` 卻寫成 `deny udp ... eq 80` | 協定與 port 對不上；PC4 的網頁仍通 |
-| `deny ip 172.16.2.0 0.0.0.255 172.16.1.1` | `% Invalid input detected at '^' marker.`（extended 的單一位址要加 `host` 或 `0.0.0.0`） |
+| `deny ip 172.16.2.0 0.0.0.255 172.16.1.1` | IOS 拒絕此行（extended 的單一位址要加 `host` 或 `0.0.0.0`；確切錯誤字串依版本，模擬時用 `% Invalid input detected at '^' marker.` 或 `% Incomplete command.` 皆可） |
 | VTY 用 `ip access-group` | `% Invalid input detected at '^' marker.`；VTY 要用 `access-class` |
 | 忘了 `permit ip any any` | 所有流量被擋，PC1 → SRV1 也不通 |
 
-PC3 Telnet 進 R1 時，被 `access-class` 擋掉會看到 `% Connection refused by remote host`。
+PC3 Telnet 進 R1 時，被 `access-class` 擋掉，路由器端 Telnet 客戶端通常顯示 `% Connection refused by remote host`（PC 端工具顯示的文字不同，本項僅憑經驗，未對官方文件驗證）。
 
 <!-- /AI-ONLY -->
