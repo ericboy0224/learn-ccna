@@ -64,12 +64,19 @@ Vlan    Mac Address       Type        Ports
   10    0050.7966.6803    DYNAMIC     Gi0/3
   20    0050.7966.6804    DYNAMIC     Gi0/4
 
-SW1# show interfaces trunk | include Gi0/24|trunking
+SW1# show interfaces trunk
+
+Port        Mode         Encapsulation  Status        Native vlan
 Gi0/24      on           802.1q         trunking      1
-Gi0/24      10,20
+
+Port        Vlans allowed on trunk
+Gi0/24      1-4094
+
+Port        Vlans allowed and active in management domain
+Gi0/24      1,10,20
 ```
 
-Gi0/1, Gi0/2 and Gi0/3 are access ports in VLAN 10, Gi0/4 is an access port in VLAN 20, and Gi0/24 is the trunk shown above. A frame in VLAN 10 arrives on Gi0/1 with source MAC 0050.7966.6801 and destination MAC 0050.7966.6899. Out of which interfaces does SW1 send the frame?
+Gi0/1, Gi0/2 and Gi0/3 are access ports in VLAN 10, Gi0/4 is an access port in VLAN 20, and Gi0/24 is the trunk shown above (all VLANs allowed). A frame in VLAN 10 arrives on Gi0/1 with source MAC 0050.7966.6801 and destination MAC 0050.7966.6899. Out of which interfaces does SW1 send the frame?
 
 A. Gi0/2, Gi0/3 and Gi0/24 only
 B. Gi0/2, Gi0/3, Gi0/4 and Gi0/24
@@ -137,7 +144,7 @@ FastEthernet0/12 is up, line protocol is up (connected)
      8211 collisions, 0 interface resets
      1034 late collision, 0 deferred
 
-SW2(config)# do show running-config interface fa0/12
+SW2# show running-config interface fa0/12
 interface FastEthernet0/12
  speed 100
  duplex half
@@ -339,7 +346,7 @@ Gi0/1       10,20
 What is the cause?
 
 A. The native VLAN does not match on the two switches.
-B. VLAN 30 is not removed from the allowed list.
+B. VLAN 30 was manually removed from the trunk allowed VLAN list.
 C. VLAN 30 does not exist on SW1.
 D. The trunk is using ISL instead of 802.1Q.
 
@@ -349,7 +356,7 @@ D. The trunk is using ISL instead of 802.1Q.
 解析：
 - C 正確：VLAN 30 在 `allowed` 清單中，但不在 `allowed and active`，代表 SW1 本機沒有建立 VLAN 30（要 `vlan 30` 建立）。
 - A 錯：Native vlan 顯示 1，且題目只有 VLAN 30 異常；native 不一致的症狀不同。
-- B 錯：VLAN 30 本來就在 allowed 清單裡，沒有被移除。
+- B 錯：VLAN 30 仍在 allowed 清單（10,20,30）裡，並沒有被移除。
 - D 錯：Encapsulation 顯示 802.1q。
 <!-- /AI-ONLY -->
 
@@ -360,7 +367,8 @@ Refer to the exhibit. Hosts in VLAN 10 cannot reach their default gateway 10.1.1
 R1# show running-config | section interface
 interface GigabitEthernet0/0
  no ip address
- no shutdown
+ duplex auto
+ speed auto
 interface GigabitEthernet0/0.10
  encapsulation dot1Q 100
  ip address 10.1.10.1 255.255.255.0
@@ -395,7 +403,7 @@ Capability Codes: R - Router, T - Trans Bridge, B - Source Route Bridge
                   S - Switch, H - Host, I - IGMP, r - Repeater, P - Phone
 
 Device ID    Local Intrfce   Holdtme   Capability   Platform     Port ID
-R1           Gig 0/1         147       R B          ISR4331      Gig 0/0/1
+R1           Gig 0/1         147       R S I        ISR4331      Gig 0/0/1
 SW2          Gig 0/2         162       S I          WS-C2960     Gig 0/24
 ```
 
@@ -551,7 +559,7 @@ D. The ports must be configured with `mode on` to run LACP.
 ### Q21 [wireless-architecture] [難度 2]
 Which two statements about lightweight access points and a wireless LAN controller (WLC) are true? (Choose two.)
 
-A. The lightweight AP connects to an access port, while the WLC connects to a trunk.
+A. In local mode, the lightweight AP connects to an access port, while the WLC connects to a trunk.
 B. The CAPWAP control tunnel uses UDP port 5246.
 C. The CAPWAP data tunnel uses UDP port 5246 and is always encrypted.
 D. Lightweight APs are typically connected to trunk ports to carry all WLAN VLANs.
@@ -594,12 +602,13 @@ D. Configure a CPU ACL for VLAN 30.
 Refer to the exhibit.
 
 ```
-R1# show ip route 10.1.13.77
+R1# show ip route
 ...
-O    10.1.0.0/16 [110/20] via 192.0.2.1
-D    10.1.8.0/21 [90/3072] via 192.0.2.2
-R    10.1.12.0/24 [120/2] via 192.0.2.3
-S    10.1.13.96/27 [1/0] via 192.0.2.4
+      10.0.0.0/8 is variably subnetted, 4 subnets, 4 masks
+O        10.1.0.0/16 [110/20] via 192.0.2.1, 00:10:12, GigabitEthernet0/0
+D        10.1.8.0/21 [90/3072] via 192.0.2.2, 00:09:40, GigabitEthernet0/0
+R        10.1.12.0/24 [120/2] via 192.0.2.3, 00:00:12, GigabitEthernet0/0
+S        10.1.13.96/27 [1/0] via 192.0.2.4
 ```
 
 R1 receives a packet destined for 10.1.13.77. Which next hop does R1 use?
@@ -674,6 +683,9 @@ S*    0.0.0.0/0 [1/0] via 203.0.113.2
 C        10.1.1.0/24 is directly connected, GigabitEthernet0/1
 L        10.1.1.1/32 is directly connected, GigabitEthernet0/1
 S        10.2.0.0/16 [1/0] via 10.1.1.2
+      203.0.113.0/24 is variably subnetted, 2 subnets, 2 masks
+C        203.0.113.0/30 is directly connected, GigabitEthernet0/2
+L        203.0.113.1/32 is directly connected, GigabitEthernet0/2
 ```
 
 Which two statements are true? (Choose two.)
@@ -696,7 +708,7 @@ E. The `L` route means R1 forwards traffic for 10.1.1.1 out GigabitEthernet0/1.
 <!-- /AI-ONLY -->
 
 ### Q27 [packet-flow] [難度 3]
-PC1 (IP 192.168.1.10, running Windows with the default TTL) sends a packet to server 10.0.0.50. The path is PC1 – SW1 – R1 – R2 – server. R1 Gi0/1 faces PC1 (192.168.1.1), R1 Gi0/2 connects to R2 Gi0/0 (172.16.0.0/30), and R2 Gi0/1 faces the server. A capture is taken on the R1-R2 link. Which header values appear in the frame?
+PC1 (IP 192.168.1.10) sends a packet with an initial TTL of 128 to server 10.0.0.50. The path is PC1 – SW1 – R1 – R2 – server. R1 Gi0/1 faces PC1 (192.168.1.1), R1 Gi0/2 connects to R2 Gi0/0 (172.16.0.0/30), and R2 Gi0/1 faces the server. A capture is taken on the R1-R2 link. Which header values appear in the frame?
 
 A. Source IP 192.168.1.10, destination IP 10.0.0.50, source MAC R1 Gi0/2, destination MAC R2 Gi0/0, TTL 127
 B. Source IP 172.16.0.1, destination IP 172.16.0.2, source MAC R1 Gi0/2, destination MAC R2 Gi0/0, TTL 127
@@ -706,7 +718,7 @@ D. Source IP 192.168.1.10, destination IP 10.0.0.50, source MAC R1 Gi0/2, destin
 <!-- AI-ONLY -->
 答案：A
 中文大意：R1–R2 之間的 frame，IP、MAC、TTL 各是什麼？
-解析：IP 全程不變（來源 PC1、目的 server）；MAC 每一跳重寫（來源 R1 出口介面、目的 R2 入口介面）；Windows 預設 TTL 128，經過 R1 後減 1 = 127。
+解析：IP 全程不變（來源 PC1、目的 server）；MAC 每一跳重寫（來源 R1 出口介面、目的 R2 入口介面）；PC1 起始 TTL 128，經過 R1 後減 1 = 127。
 - B 錯：router 轉送時不會改寫 IP 位址。
 - C 錯：來源 MAC 仍是 PC1、TTL 沒減，等於 PC1 到 R1 那一段的內容。
 - D 錯：目的 MAC 不會是遠端 server，只會是下一跳。
@@ -928,7 +940,7 @@ D. `ip route 2001:db8:50::/64 FE80::2`
 解析：
 - C 正確：link-local next hop 因為各介面都可能有相同的 FE80 位址，必須同時指定出口介面（fully specified）。
 - A 錯：link-local next hop 沒有指定介面，IOS 不接受。
-- B 錯：只寫出口介面（directly attached）不可用在 Ethernet。
+- B 錯：只寫出口介面（directly attached）在 Ethernet 上需靠對端對每個目的位址做 proxy ND，並不可靠，也不是 link-local next hop 的寫法。
 - D 錯：IPv6 用 `ipv6 route`，不是 `ip route`。
 <!-- /AI-ONLY -->
 
@@ -1059,6 +1071,9 @@ SW1# show port-security interface fastEthernet 0/3
 Port Security              : Enabled
 Port Status                : Secure-up
 Violation Mode             : Restrict
+Aging Time                 : 0 mins
+Aging Type                 : Absolute
+SecureStatic Address Aging : Disabled
 Maximum MAC Addresses      : 1
 Total MAC Addresses        : 1
 Configured MAC Addresses   : 0
@@ -1203,7 +1218,7 @@ D. A password and a security question
 ### Q49 [vpn] [難度 2]
 Two company sites must be connected over the Internet with encryption, and the routers need to run OSPF between the sites. Which VPN solution meets the requirements?
 
-A. IPsec site-to-site VPN alone
+A. A crypto-map-based IPsec site-to-site VPN alone, with no tunnel interface
 B. GRE tunnel alone
 C. GRE over IPsec
 D. Remote-access TLS VPN
@@ -1227,7 +1242,7 @@ Which action is performed by the data plane of a router?
 
 A. Building the OSPF link-state database
 B. Translating a source IP address with NAT
-C. Learning MAC addresses
+C. Running spanning tree to elect a root bridge
 D. Processing an incoming SSH management session
 
 <!-- AI-ONLY -->
@@ -1236,7 +1251,7 @@ D. Processing an incoming SSH management session
 解析：
 - B 正確：NAT、ACL 放行／丟棄、查表轉送、重封裝等都在 data plane（ASIC＋TCAM）。
 - A 錯：OSPF 建 LSDB 屬 control plane。
-- C 錯：MAC 學習屬 control plane。
+- C 錯：STP 選 root bridge 屬 control plane。
 - D 錯：SSH、Telnet、Syslog、SNMP、NTP 屬 management plane。
 <!-- /AI-ONLY -->
 
@@ -1345,6 +1360,29 @@ D. IS-IS
 
 ---
 
+## 事實查核紀錄
+
+審查方式：逐題先自行推導答案，再與原解答比對；計算以 `python3 -I`（scratchpad `v2.py`）重算；埠號、計時器、輸出格式以 WebSearch 查證。
+
+**已查核且正確（答案未變）**：Q1–Q12、Q16–Q20、Q22、Q24、Q25、Q28、Q30–Q34、Q37–Q41、Q43–Q49、Q51–Q55。計算（Q5 broadcast 10.77.135.255、Q7 EUI-64、Q23 最長前綴、Q28 cost 120、Q34 metric 258816、Q41 DSCP、Q45 範圍 10.10.4.0–7.255）皆重算一致。
+
+**已修正（答案鍵全數正確，但題幹／輸出／選項有問題）**
+- Q1：`show interfaces trunk | include` 輸出不真實，改為完整三段式輸出。
+- Q4：移除不真實的 `SW2(config)# do show running-config`。
+- Q13：選項 B 語意含糊，改為「VLAN 30 被手動移出 allowed list」。
+- Q14：running-config 不會顯示 `no shutdown`，改為 `duplex auto / speed auto`。
+- Q15：ISR4331 的 Capability 由 `R B` 改為 `R S I`（較貼近實機）。
+- Q21：選項 A 加註 "In local mode"，避免 FlexConnect 的反例造成爭議。
+- Q23：`show ip route <ip>` 不會列出多條路由，改為完整 `show ip route` 摘錄並補 variably subnetted 標頭。
+- Q26：補上 203.0.113.0/30 的 C／L 路由，使預設路由 next hop 可解析。
+- Q27：題幹改為明示 initial TTL 128，不依賴 OS 常識。
+- Q42：補上 Aging Time／Aging Type／SecureStatic Address Aging 欄位。
+- Q36：選項 B 解析不夠精確，已改寫。
+- Q49：選項 A 限定為 crypto-map 式 IPsec（無 tunnel interface），避免 VTI 也能跑 OSPF 的爭議。
+- Q50：選項 C「MAC learning」在教材分類中有爭議，改為 STP root election（明確屬 control plane）。
+
+**未能完全查證（僅依章節教材與 IOS 慣例）**：`show standby brief`（Q35）、`show ip ospf neighbor` 的 `EXSTART/DR`（Q29；Cisco 與社群文件有 EXSTART/ 與 EXCHANGE/DR 範例）、`show port-security interface` 完整欄位順序（Q42）、CDP 60 秒預設（僅二手來源，Cisco 章節教材一致）、AP 接 access port（Q21，教材 ch12 一致，未找到 Cisco 官方原文）、Q31 在無鄰居時 `router-id` 是否立即生效（各 IOS 版本行為不一，題目採教材與 IOS 提示訊息所述）。
+
 ## 來源
 
 本題庫的技術事實以已發佈章節 ch01–ch13 的 `quiz.md`／`cheatsheet.md` 為準；各章引用的外部來源（Cisco 官方文件、RFC、IEEE 標準）見各章 `## 來源`。以下為本檔額外查證與驗算：
@@ -1353,3 +1391,9 @@ D. IS-IS
 - OSPF `router-id` 在處理程序已運行時需 `clear ip ospf process` 或重開機才生效（Q31）：Cisco Catalyst 1300X CLI Guide, OSPF commands — https://www.cisco.com/c/en/us/td/docs/switches/campus-lan-switches-access/Catalyst-1300x/CLI_Release_4_10_0_xx/c1300x-cli-guide/m_ospf-commands.html
 - 未能以搜尋確認、僅依章節教材與 IOS 慣例撰寫（審稿時請對照實機或官方文件）：`show standby brief` 欄位排版（Q35）、`show ospf neighbor` 的 `EXSTART/DR` 顯示格式（Q29）、`show port-security interface` 欄位排版（Q42）。
 - Cisco 其他來源：CCNA 200-301 v1.1 Exam Topics（Cisco Learning Network）；RFC 1918（私有位址）、RFC 4291／5952（IPv6）、RFC 2328（OSPFv2）、RFC 8259（JSON）、RFC 9110（HTTP），均已列於對應章節的 `## 來源`。
+- CAPWAP UDP 5246／5247：Cisco AP Connectivity to Controller — https://www.cisco.com/en/US/products/ps6366/products_tech_note09186a00809a3f5d.shtml
+- OSPF 卡在 ExStart／MTU 不符：Cisco OSPF Neighbor States — https://www.cisco.com/c/en/us/support/docs/ip/open-shortest-path-first-ospf/13684-12.html 、https://www.cisco.com/c/en/us/support/docs/ip/open-shortest-path-first-ospf/116119-technote-ospf-mtu-00.html
+- OSPF router-id 變更訊息（"Reload or use clear ip ospf process"）：https://community.cisco.com/t5/routing/ospf-router-id-change-issue/td-p/2907368
+- LLDP 30／120 s、CDP holdtime 180 s：https://ipcisco.com/lesson/lldp-configuration-example/ 、https://www.oreilly.com/library/view/cisco-ios-in/0596008694/re124.html
+- HSRP preempt 與 `show standby brief`：https://www.cisco.com/c/en/us/support/docs/ip/hot-standby-router-protocol-hsrp/13780-6.html
+- Port security 輸出欄位：https://www.manualslib.com/manual/441979/Cisco-4500m.html?page=394
