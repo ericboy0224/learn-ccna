@@ -36,7 +36,7 @@ Rooty 在牆上拉下一張巨大的城市地圖：「前面你聽到的是『�
 | **Flood（泛洪）** | 把 LSA 傳給所有 OSPF 鄰居，鄰居再往外傳，直到每台都收到 |
 | **SPF 計算** | 每台路由器用 LSDB + Dijkstra 算出到每個目的地的最佳路徑，放進路由表 |
 
-每筆 LSA 有一個**老化計時器（預設 30 分鐘）**，到期會重新 flood 一次。
+每筆 LSA 都有計時器控制新鮮度（依 RFC 2328）：預設每 **30 分鐘（1800 秒，LSRefreshTime）**由原發路由器重新泛洪（flood）刷新一次；若累積老化達 **60 分鐘（3600 秒，MaxAge）**仍未收到更新，才會從 LSDB 中過期刪除。
 
 ### OSPF 三步驟
 
@@ -106,16 +106,42 @@ Rooty 在牆上拉下一張巨大的城市地圖：「前面你聽到的是『�
 
 ## Check-in
 
-**Q1.** 一台路由器的介面分別在 area 0 和 area 2，它的角色有哪兩種？
+**Q1.** A Cisco OSPF router has one interface in Area 0 and another interface in Area 2. Which two OSPF router roles apply to it? (Choose two.)
+- A. Internal router
+- B. Area Border Router (ABR)
+- C. Backbone router
+- D. Autonomous System Boundary Router (ASBR)
 
-**Q2.** 為什麼大型網路不建議使用單一 area？（至少說兩個理由）
+**Q2.** Which two scalability problems arise when placing 500 routers into a single OSPF area? (Choose two.)
+- A. Larger LSDB consuming more memory and longer SPF calculations consuming more CPU
+- B. Any single link flap triggers LSA flooding and SPF recalculation across all 500 routers
+- C. OSPF cannot support more than 15 hops in a single area
+- D. Routers in the same area cannot share the same LSDB
 
-**Q3.** 兩台路由器接在同一個 192.168.1.0/29 子網，一台設 area 0、一台設 area 1，能成為 OSPF 鄰居嗎？
+**Q3.** Two routers are directly connected on subnet `192.168.1.0/29`. Router A configures the interface in `Area 0`, while Router B configures its interface in `Area 1`. Can they form an OSPF neighbor adjacency?
+- A. Yes, they automatically become ABRs
+- B. No, interfaces on the same subnet must belong to the same OSPF area to become neighbors
+- C. Yes, as long as their Process IDs match
+- D. Yes, if they use OSPFv3
 
 <!-- AI-ONLY -->
-**A1.** ABR（Area Border Router）與 backbone router。
+**Q1 答案：B、C。**
+中文大意：一台 OSPF 路由器同時擁有 Area 0 與 Area 2 的介面，它具備哪兩種 OSPF 角色？（複選兩項）
+解析：跨多個 area → **ABR**；至少有一個介面在 Area 0 → **Backbone router**（ABR 同時也是 Backbone router；ASBR 則是連向 OSPF 外部網路）。
 
-**A2.** 例如：SPF 計算更久且耗 CPU；LSDB 變大耗記憶體；任何變動都要 flood 全網、全部重算。
+**Q2 答案：A、B。**
+中文大意：把 500 台路由器全塞進單一 OSPF area 會造成哪兩個擴充性問題？（複選兩項）
+解析：LSDB 過大耗記憶體、SPF 計算耗 CPU（A），且任何一條鏈路閃斷都會讓 LSA 泛洪全網 500 台一起重算 SPF（B）。C 的 15 hop 是 RIP 的限制。
 
-**A3.** 不能。同一子網上的介面必須在同一個 area 才能成為鄰居。
+**Q3 答案：B。**
+中文大意：同一個 `192.168.1.0/29` 子網兩端分別設 Area 0 與 Area 1，能成為 OSPF 鄰居嗎？
+解析：**不能**！同一鏈路／子網兩端必須在同一個 OSPF area，否則 Hello 的 Area ID 不符，無法建立鄰居。
+
+**答錯引導：** Q1 若漏選 C，提醒「只要有任何介面連到 Area 0，就同時擁有 Backbone router 的身分！」
 <!-- /AI-ONLY -->
+
+## 來源
+
+- RFC 2328 — OSPF Version 2（LSRefreshTime 1800s / MaxAge 3600s、Area 0 Backbone、ABR/ASBR、Dijkstra SPF）：https://datatracker.ietf.org/doc/html/rfc2328
+- Cisco Support — OSPF Design Guide：https://www.cisco.com/c/en/us/support/docs/ip/open-shortest-path-first-ospf/7039-1.html
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 3.4）：https://learningnetwork.cisco.com/s/ccna-exam-topics

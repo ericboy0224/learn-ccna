@@ -9,6 +9,8 @@ topics: [floating-static-route, administrative-distance, ospf-basics, traceroute
 
 ## 任務
 
+**English task:** Configure symmetric floating static backup routes on R1 and R2 via ISP A (`SPR1`/`SPR2`) using an Administrative Distance higher than OSPF (`110`), verify they stay hidden while the primary OSPF link is up, and confirm failover via `traceroute` when the primary link shuts down.
+
 Rooty 把你叫到螢幕前：「Enterprise A 的兩間分公司，平常走光纖直連（OSPF 學來的路）。光纖一斷，業務就哭。你的任務：幫 R1 和 R2 各補一條**備援靜態路由**，繞道 ISP A。平常它不能出現在路由表，光纖斷了才跳出來。」
 
 他補了一句：「備援路由要在兩邊都設，不然去程活了、回程死了，ping 還是不通。」
@@ -38,6 +40,8 @@ Rooty 把你叫到螢幕前：「Enterprise A 的兩間分公司，平常走光�
 初始狀態：R1、R2 已跑 OSPF process 1、area 0（LAN 與 10.0.0.0/30 都已宣告）。ISP A 的路由器已預先設好，能在 SPR1 與 SPR2 之間轉送 10.0.1.0/24 與 10.0.2.0/24。
 
 ## 驗收條件
+
+**English check:** Verify primary OSPF routes (`show ip route`), hidden backup configs (`show running-config | include ip route`), failover to AD `111` static routes after shutting down `Gi0/2/0`, and rerouted path via `traceroute 10.0.2.1`.
 
 1. 在 R1 與 R2 設好浮動靜態路由，使用 ISP A（SPR1 / SPR2）當 next hop。
 2. 正常狀態下 `show ip route`：去對方 LAN 的路由是 **O（OSPF）**，看不到 `S` 那條。
@@ -124,4 +128,5 @@ VRF info: (vrf in name/id, vrf out name/id)
 
 ## 來源
 
-- 實驗情境與 `distance` 欄位說明：逐字稿 KuKC0G3LZc8、xSTgb8JLkvs。
+- Cisco Support — What Is Administrative Distance?（Static AD 1、OSPF AD 110、`ip route ... <distance>`）：https://www.cisco.com/c/en/us/support/docs/ip/border-gateway-protocol-bgp/15986-admin-distance.html
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 3.2, 3.3）：https://learningnetwork.cisco.com/s/ccna-exam-topics

@@ -154,16 +154,42 @@ Routing Protocol is "eigrp 100"
 
 ## Check-in
 
-**Q1.** 介面 IP 是 `10.1.1.77/26`。`network 10.1.1.64 0.0.0.63` 會啟用 EIGRP 嗎？
+**Q1.** A router interface is configured with IP address `10.1.1.77/26`. Does the EIGRP command `network 10.1.1.64 0.0.0.63` activate EIGRP on this interface?
+- A. Yes, because `10.1.1.77` falls inside `10.1.1.64`–`10.1.1.127`
+- B. No, because `0.0.0.63` only matches `/25`
+- C. No, because EIGRP requires subnet mask `255.255.255.192` instead of a wildcard
+- D. Yes, only if the AS number is 64
 
-**Q2.** `/22` 的 wildcard mask 是什麼？
+**Q2.** What is the wildcard mask equivalent to a `/22` prefix length (`255.255.252.0`)?
+- A. `0.0.2.255`
+- B. `0.0.3.255`
+- C. `0.0.4.255`
+- D. `0.3.255.255`
 
-**Q3.** 路由器上有 Loopback0 = 3.3.3.3、Gi0/0 = 10.0.0.9、Gi0/1 = 192.168.1.1，沒有手動設 RID。EIGRP RID 是哪一個？
+**Q3.** A router has `Loopback0` = `3.3.3.3/32`, `Gi0/0` = `10.0.0.9/30`, and `Gi0/1` = `192.168.1.1/24` (all up/up), with no manually configured Router ID. Which value does EIGRP select as its Router ID?
+- A. `192.168.1.1`
+- B. `10.0.0.9`
+- C. `3.3.3.3`
+- D. `0.0.0.0`
 
 <!-- AI-ONLY -->
-**A1.** 會。`/26` 區塊是 10.1.1.64–10.1.1.127，77 在其中；wildcard 0.0.0.63 對應 /26。
+**Q1 答案：A。**
+中文大意：介面 IP 為 `10.1.1.77/26`，下 `network 10.1.1.64 0.0.0.63` 會在此介面啟用 EIGRP 嗎？
+解析：會！wildcard `0.0.0.63` 對應 `/26`（區塊大小 64），涵蓋 `10.1.1.64`–`10.1.1.127`，`77` 落在範圍內。
 
-**A2.** 0.0.3.255（255.255.252.0 逐個八位元用 255 去減）。
+**Q2 答案：B。**
+中文大意：`/22`（`255.255.252.0`）對應的 wildcard mask 為何？
+解析：`255.255.255.255 − 255.255.252.0 = 0.0.3.255`。
 
-**A3.** 3.3.3.3：有 loopback 時優先選 loopback，即使實體介面 IP 比較大。
+**Q3 答案：C。**
+中文大意：路由器無手動 RID，有 `Lo0 = 3.3.3.3`、`Gi0/0 = 10.0.0.9`、`Gi0/1 = 192.168.1.1`，EIGRP 會選哪個當 Router ID？
+解析：`3.3.3.3`！RID 優先順序為「手動 > 最高 Loopback IP > 最高實體介面 IP」，只要有 up 的 Loopback 就會優先選 Loopback，即使實體介面 IP 較大。
+
+**答錯引導：** Q3 若選 A，複習口訣「手、環、實」——Loopback（環）永遠贏過實體介面！
 <!-- /AI-ONLY -->
+
+## 來源
+
+- RFC 7868 — Cisco's Enhanced Interior Gateway Routing Protocol (EIGRP)（multicast `224.0.0.10`、AS 匹配、AD 90/170）：https://datatracker.ietf.org/doc/html/rfc7868
+- Cisco IOS IP Routing: EIGRP Configuration Guide（`router eigrp`、`network` wildcard、`eigrp router-id`、`passive-interface`）：https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/iproute_eigrp/configuration/15-mt/ire-15-mt-book/ire-wid-met.html
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 3.1, 3.2）：https://learningnetwork.cisco.com/s/ccna-exam-topics

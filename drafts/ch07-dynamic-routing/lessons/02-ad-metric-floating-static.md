@@ -143,16 +143,42 @@ R1# traceroute 10.0.2.1
 
 ## Check-in
 
-**Q1.** R1 同時學到 `172.16.0.0/16`：RIP metric 2、OSPF metric 50。進路由表的是哪條？為什麼？
+**Q1.** Router R1 learns the exact same prefix `172.16.0.0/16` from both RIP (metric `2`) and OSPF (metric `50`). Which route is installed in the routing table, and why?
+- A. RIP, because metric `2` is lower than metric `50`
+- B. OSPF, because OSPF's Administrative Distance (`110`) is lower than RIP's (`120`)
+- C. Both routes are installed via ECMP
+- D. Neither route is installed until a static route is configured
 
-**Q2.** 路由表有 `10.1.0.0/16`（OSPF）與 `10.1.1.0/24`（RIP）。封包目的地 10.1.1.9，走哪條？
+**Q2.** A router's routing table contains `O 10.1.0.0/16` (AD 110) and `R 10.1.1.0/24` (AD 120). Which route does the router select for a packet destined to `10.1.1.9`?
+- A. `O 10.1.0.0/16`, because OSPF has a lower AD than RIP
+- B. `R 10.1.1.0/24`, because `/24` is a more specific longest prefix match than `/16`
+- C. The router load-balances between both routes
+- D. The router drops the packet due to conflicting protocols
 
-**Q3.** 主路徑是 EIGRP，你想設定備援浮動靜態路由，AD 最小可以設多少？
+**Q3.** The primary route to `192.168.50.0/24` is learned via internal **EIGRP** (AD `90`). What is the lowest Administrative Distance you can assign to a floating static backup route so it does not replace EIGRP during normal operation?
+- A. `1`
+- B. `89`
+- C. `90`
+- D. `91`
 
 <!-- AI-ONLY -->
-**A1.** OSPF。不同協定先比 AD：OSPF 110 < RIP 120；metric 不跨協定比。
+**Q1 答案：B。**
+中文大意：R1 同時從 RIP（metric 2）與 OSPF（metric 50）學到同一個 `172.16.0.0/16`，哪條進路由表？為何？
+解析：不同路由協定學到完全相同前綴時，**先比 AD、不跨協定比 metric**；OSPF AD `110` < RIP AD `120`，所以 OSPF 進路由表。
 
-**A2.** RIP 的 `10.1.1.0/24`：最長前綴優先（/24 比 /16 具體），AD 在這裡不會被比。
+**Q2 答案：B。**
+中文大意：路由表有 OSPF 的 `10.1.0.0/16` 與 RIP 的 `10.1.1.0/24`，目的 IP `10.1.1.9` 會走哪條？
+解析：**最長前綴比對（Longest Prefix Match）永遠最優先**！`/24` 比 `/16` 更具體，因此走 RIP 的 `10.1.1.0/24`，完全不比 AD。
 
-**A3.** 91（EIGRP 的 AD 是 90，浮動靜態必須「大於」90）。
+**Q3 答案：D。**
+中文大意：主路由來自內部 EIGRP（AD 90），浮動靜態備援路由最小可設哪個 AD？
+解析：浮動靜態路由的 AD 必須**嚴格大於**主路由的 AD（`> 90`），因此最小為 **`91`**。
+
+**答錯引導：** Q2 若選 A，複習選路口訣「長、信、小」——第一輪永遠先比最長前綴！
 <!-- /AI-ONLY -->
+
+## 來源
+
+- Cisco Support — What Is Administrative Distance?（Cisco 預設 AD 表：Connected 0、Static 1、eBGP 20、EIGRP 90、OSPF 110、IS-IS 115、RIP 120、External EIGRP 170、iBGP 200）：https://www.cisco.com/c/en/us/support/docs/ip/border-gateway-protocol-bgp/15986-admin-distance.html
+- Cisco Support — Route Selection in Cisco Routers（Longest Prefix Match → AD → Metric）：https://www.cisco.com/c/en/us/support/docs/ip/enhanced-interior-gateway-routing-protocol-eigrp/8651-21.html
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 3.1, 3.2, 3.3）：https://learningnetwork.cisco.com/s/ccna-exam-topics

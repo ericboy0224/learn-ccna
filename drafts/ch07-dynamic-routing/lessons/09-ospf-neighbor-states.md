@@ -37,7 +37,9 @@ Rooty 說：「OSPF 排錯，九成是在處理『為什麼它們沒變成鄰居
 - **Hello timer = 10 秒、Dead timer = 40 秒**（Ethernet 預設）。每收到一次 Hello，Dead timer 重設；倒數到 0 還沒收到 Hello，鄰居就被移除。
 - 某些其他鏈路類型預設是 Hello 30 / Dead 120（Day 28 的 lesson 會碰到）。
 
-### 七個狀態（要背順序）
+### 七個狀態（要背順序；NBMA 另有一種 Attempt 狀態）
+
+> 註：RFC 2328 完整狀態機包含第 8 個狀態 **Attempt**（僅用於 NBMA 網路手動設定 `neighbor` 指令時發送單播 Hello 的過渡階段）；CCNA 重點與乙太／點對點鏈路皆走以下 **7 個狀態**：
 
 | # | 狀態 | 發生了什麼 |
 |---|---|---|
@@ -143,21 +145,42 @@ GigabitEthernet0/0 is up, line protocol is up
 
 ## Check-in
 
-**Q1.** 哪個 OSPF 訊息類型真正攜帶 LSA？
+**Q1.** Which OSPF packet type carries the actual Link State Advertisements (LSAs) during database synchronization?
+- A. Type 1 — Hello
+- B. Type 2 — DBD
+- C. Type 3 — LSR
+- D. Type 4 — LSU
 
-**Q2.** 兩台路由器 R1（RID 1.1.1.1）、R2（RID 2.2.2.2），ExStart 階段誰會當 Master？
+**Q2.** During the OSPF `ExStart` state between R1 (`RID 1.1.1.1`) and R2 (`RID 2.2.2.2`), which router becomes Master to control DBD sequence numbers?
+- A. R1, because lower Router ID wins
+- B. R2, because higher Router ID becomes Master
+- C. Whichever router has the higher interface priority
+- D. Both routers act as Master simultaneously
 
-**Q3.** 設定 `passive-interface default` 之後，所有介面上的 OSPF 鄰居會發生什麼事？要如何恢復指定介面？
+**Q3.** On Router R4, an administrator configures `passive-interface default` under `router ospf 1`. What immediately happens to existing OSPF adjacencies, and how can adjacency on `FastEthernet1/0` be restored?
+- A. Adjacencies stay `FULL`, only new ones are blocked
+- B. All OSPF neighbors drop (`FULL` → `DOWN`) because Hello packets stop; restore `Fa1/0` with `no passive-interface FastEthernet1/0`
+- C. `Fa1/0` switches to `2-Way` permanently
+- D. Only the DR drops
 
 <!-- AI-ONLY -->
-**A1.** LSU（Link State Update，Type 4）。
+**Q1 答案：D。**
+中文大意：哪種 OSPF 封包類型真正攜帶 LSA 內容？
+解析：**Type 4 — LSU（Link State Update）** 負責承載完整 LSA（Type 2 DBD 只是目錄、Type 3 LSR 只是索取清單、Type 5 LSAck 是確認）。
 
-**A2.** R2（RID 較高者為 Master）。
+**Q2 答案：B。**
+中文大意：在 `ExStart` 階段，R1（RID `1.1.1.1`）與 R2（RID `2.2.2.2`）誰當 Master 主導 DBD 序號？
+解析：**R2**（`ExStart` 階段一律由 **Router ID 較高者**當 Master，與介面 priority 或 DR/BDR 無關）。
 
-**A3.** 全部鄰居立刻掉線（Full → Down），因為 passive 介面不送 Hello；恢復指定介面用 `no passive-interface <介面>`。
+**Q3 答案：B。**
+中文大意：在 `router ospf 1` 下 `passive-interface default` 會發生什麼事？如何恢復 `Fa1/0` 的鄰居？
+解析：所有介面立刻停止發送 Hello，所有 OSPF 鄰居斷線（`FULL` → `DOWN`）；針對需要建鄰居的介面下 `no passive-interface FastEthernet1/0` 即可恢復。
+
+**答錯引導：** Q1 若選 B（DBD）或 C（LSR），複習口訣「Hi（Hello）、目錄（DBD）、要（LSR）、**給（LSU）**、謝（LSAck）」。
 <!-- /AI-ONLY -->
 
 ## 來源
 
-- RFC 2328 §4.3：OSPF 直接封裝在 IP 內，IP protocol number 89：https://www.rfc-editor.org/rfc/rfc2328.txt
-- Hello/Dead 10/40、224.0.0.5、七種狀態、五種訊息類型皆出自逐字稿 VtzfTA21ht0 與 UEyQW-EcnY8。
+- RFC 2328 — OSPF Version 2（§4.3 IP protocol 89、§10 Neighbor State Machine 含 Attempt、5 種封包類型、Hello 10s / Dead 40s、`224.0.0.5`）：https://datatracker.ietf.org/doc/html/rfc2328
+- Cisco Support — OSPF Neighbor States：https://www.cisco.com/c/en/us/support/docs/ip/open-shortest-path-first-ospf/13685-13.html
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 3.4）：https://learningnetwork.cisco.com/s/ccna-exam-topics

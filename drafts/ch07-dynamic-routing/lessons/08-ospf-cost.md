@@ -41,7 +41,7 @@ cost = 參考頻寬 (reference bandwidth) ÷ 介面頻寬 (bandwidth)
 
 ### 路徑 cost 怎麼加總
 
-**路由 metric = 沿途所有「出口介面」的 cost 加總**（概念和 STP root cost 一樣）。Loopback 介面的 cost 是 1，到達 loopback 目的地時要再加 1。
+**路由 metric = 沿途所有「出口介面（outgoing interfaces）」的 cost 加總**（注意方向不要和 STP 混了：STP 的 root path cost 是在**接收端**加總，OSPF 則是在封包**送出端**加總）。Loopback 介面在 Cisco IOS 上的預設 cost 固定為 **1**（不受 `auto-cost reference-bandwidth` 影響），因此到達遠端 loopback 目的地時要再加 1。
 
 例：R1 → R2 → R4 → 192.168.4.0/24，三個出口介面各是 Gigabit。
 
@@ -128,16 +128,41 @@ O  192.168.4.0/24 [110/300] via 10.0.12.2, 00:00:20, GigabitEthernet0/0
 
 ## Check-in
 
-**Q1.** 預設參考頻寬下，一條 Ethernet (10 Mbps) 介面的 cost 是多少？
+**Q1.** Under Cisco IOS's default OSPF reference bandwidth (`100 Mbps`), what are the default OSPF costs of a `10 Mbps` Ethernet interface and a `1 Gbps` GigabitEthernet interface, respectively?
+- A. `10` and `0.1`
+- B. `10` and `1`
+- C. `100` and `1`
+- D. `1` and `1`
 
-**Q2.** 全網設定 `auto-cost reference-bandwidth 10000`，GigabitEthernet 的 cost 是多少？
+**Q2.** All routers in an OSPF domain are configured with `auto-cost reference-bandwidth 10000`. What is the resulting OSPF cost of a `GigabitEthernet` (`1000 Mbps`) interface?
+- A. `1`
+- B. `10`
+- C. `100`
+- D. `1000`
 
-**Q3.** R1 到 R3 的路徑經過三個出口介面，cost 分別為 10、1、1，這條路由 metric 是多少？
+**Q3.** Along the shortest path from R1 to a destination network behind R3, packets exit three interfaces with OSPF costs `10`, `1`, and `1` (while ingress interfaces have costs `100`, `10`, and `10`). What is the OSPF route metric on R1?
+- A. `12`
+- B. `120`
+- C. `132`
+- D. `10`
 
 <!-- AI-ONLY -->
-**A1.** 10（100 ÷ 10）。
+**Q1 答案：B。**
+中文大意：在預設參考頻寬 100 Mbps 下，10 Mbps Ethernet 與 1 Gbps GigabitEthernet 的 OSPF cost 各為多少？
+解析：`100 ÷ 10 = 10`；`100 ÷ 1000 = 0.1` 小於 1 一律進位為 **`1`**（這也是預設無法區分 FE/GE/10GE 快慢的原因）。
 
-**A2.** 10（10000 ÷ 1000）。
+**Q2 答案：B。**
+中文大意：全網設 `auto-cost reference-bandwidth 10000`（10 Gbps），GigabitEthernet（1000 Mbps）的 cost 是多少？
+解析：`10000 ÷ 1000 = 10`。（`auto-cost reference-bandwidth` 單位是 **Mbps**！）
 
-**A3.** 12（10 + 1 + 1）。
+**Q3 答案：A。**
+中文大意：路徑上三個「出口介面」cost 為 10、1、1，入口介面為 100、10、10，R1 的 OSPF 路由 metric 是多少？
+解析：OSPF 只加總沿途**出口介面（outgoing interfaces）**的 cost：`10 + 1 + 1 = 12`。
+
+**答錯引導：** Q1 若選 A（`0.1`），提醒口訣「參考除介面，小於一算一（OSPF cost 必為正整數）」。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- Cisco Support — OSPF Cost Calculation & `auto-cost reference-bandwidth`（預設 100 Mbps、單位 Mbps、`bandwidth` 單位 kbps、Loopback 預設 cost 1）：https://www.cisco.com/c/en/us/support/docs/ip/open-shortest-path-first-ospf/7039-1.html
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 3.2, 3.4）：https://learningnetwork.cisco.com/s/ccna-exam-topics

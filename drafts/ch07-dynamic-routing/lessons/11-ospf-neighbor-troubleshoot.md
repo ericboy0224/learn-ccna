@@ -32,7 +32,7 @@ Rooty 丟給你一份故障單：「R5 說它沒學到任何路由，R4 說它�
 | 5 | **Hello / Dead timer 一致** | 沒有鄰居（只改其中一個也一樣） |
 | 6 | **認證設定一致**（key 與開關） | 沒有鄰居 |
 | 7 | 兩端 **IP MTU 一致** | 鄰居**卡在 ExStart**（可以先變鄰居，但無法完成 LSDB 交換） |
-| 8 | **Network type 一致** | 鄰居顯示 **FULL**，但**路由學不到**（最難抓） |
+| 8 | **Network type 一致** | 若兩端 timer 恰好相同（例如 **Broadcast** 與 **Point-to-Point** 皆為 10/40），鄰居會顯示 **FULL**，但因一方期待 Type 2 LSA 而另一方沒有，導致 **SPF 算不出路由**（最難抓）；若 timer 也不同（例如 Broadcast 10/40 vs Non-Broadcast 30/120），則連鄰居都起不來 |
 | 9 | 介面不是 **passive** | 該介面不送 Hello，沒有鄰居 |
 
 > 還有一個「根本沒啟用」的情況：`network` 指令的 wildcard 寫錯，根本沒有選到介面（例如 `network 200.120.45.0 0.0.0.0` 只匹配單一位址 200.120.45.0）。
@@ -112,7 +112,7 @@ R5# show ip route 0.0.0.0
 R5(config)# ip route 0.0.0.0 0.0.0.0 203.0.113.2
 ```
 
-`default-information originate` 預設只在路由表有預設路由時才會通告。補上靜態預設路由後，R5 才會產生 Type 5 LSA。
+`default-information originate` 預設只在路由表有預設路由時才會通告（若加上 `always` 關鍵字則不論路由表有無皆強制通告）。補上靜態預設路由後，R5 才會產生 Type 5 LSA。
 
 **案例 4：MTU 不一致（卡在 ExStart）**
 
@@ -122,7 +122,7 @@ Neighbor ID     Pri   State           Dead Time   Address         Interface
 2.2.2.2           1   EXSTART/DR      00:00:31    192.168.1.2     GigabitEthernet0/0
 ```
 
-兩端查 `show interface g0/0` 的 MTU 或 `show run interface g0/0`，把多出來的 `ip mtu 1400` 用 `no ip mtu` 還原。
+兩端查 `show interface g0/0` 的 MTU 或 `show run interface g0/0`，最佳實務是把多出來的 `ip mtu 1400` 用 `no ip mtu` 還原讓兩端一致（若受限實體設備無法統一，Cisco 亦提供 `ip ospf mtu-ignore` 作為介面層級的權宜略過指令）。
 
 ## 考試會怎麼考
 
@@ -150,16 +150,42 @@ Neighbor ID     Pri   State           Dead Time   Address         Interface
 
 ## Check-in
 
-**Q1.** R1 與 R2 的 `show ip ospf neighbor` 都是空的，R1 的介面 Hello 10、R2 的介面 Hello 5、Dead 20。問題在哪？
+**Q1.** R1 and R2 show no OSPF neighbors on their shared Ethernet link. `show ip ospf interface` reveals Hello `10` / Dead `40` on R1 and Hello `5` / Dead `20` on R2. What is the root cause?
+- A. Process ID mismatch
+- B. Hello and Dead timer mismatch
+- C. MTU mismatch
+- D. Duplicate Router ID
 
-**Q2.** 鄰居顯示 FULL，但路由表沒有對方的 loopback 網段。你最先檢查哪個設定？
+**Q2.** Router R3 and Router R4 show `FULL` OSPF adjacency on their directly connected Ethernet link, yet R4 is missing routes advertised by R3. Which misconfiguration is the classic cause of "`FULL` adjacency but missing routes"?
+- A. Hello/Dead timer mismatch
+- B. IP MTU mismatch
+- C. OSPF network type mismatch (one side `BROADCAST`, the other `POINT_TO_POINT`)
+- D. Different OSPF Process IDs
 
-**Q3.** 鄰居一直卡在 EXSTART，你最先檢查什麼？
+**Q3.** `show ip ospf neighbor` shows a neighbor repeatedly stuck in the `EXSTART` state. Which parameter should you check first on both interfaces?
+- A. OSPF Process ID
+- B. IP MTU size
+- C. `passive-interface`
+- D. `auto-cost reference-bandwidth`
 
 <!-- AI-ONLY -->
-**A1.** Hello/Dead timer 不一致（10/40 vs 5/20）。修好方法：`no ip ospf hello-interval`、`no ip ospf dead-interval`，或兩端改成一致。
+**Q1 答案：B。**
+中文大意：R1（Hello 10 / Dead 40）與 R2（Hello 5 / Dead 20）在同乙太鏈路上看不到彼此鄰居，根因為何？
+解析：**Hello / Dead timer 不一致**，兩端必須完全相符才能成為鄰居；在 R2 介面下 `no ip ospf hello-interval` 與 `no ip ospf dead-interval` 恢復預設即可。
 
-**A2.** 兩端的 OSPF network type 是否一致（`show ip ospf interface`）。
+**Q2 答案：C。**
+中文大意：R3 與 R4 顯示 `FULL` 鄰接，但路由表卻學不到對方的路由，經典根因為何？
+解析：**OSPF network type 不一致**（一端 `BROADCAST`、一端 `POINT_TO_POINT`，因兩者 Hello/Dead 皆為 10/40 所以會進 `FULL`，但 SPF 計算對 Type 2 LSA 的認知衝突導致學不到路由）。
 
-**A3.** 兩端的 IP MTU 是否一致。
+**Q3 答案：B。**
+中文大意：鄰居一直卡在 `EXSTART` 狀態，最優先應檢查兩端什麼參數？
+解析：**IP MTU 大小不一致**（DBD 封包檢查 MTU 不合就會卡在 `EXSTART` / `EXCHANGE`）。
+
+**答錯引導：** Q2/Q3 若混淆，複習口訣「卡 ExStart 看 MTU，FULL 沒路看類型」。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- Cisco Support — Why Are OSPF Neighbors Stuck in Exstart/Exchange State?（IP MTU mismatch 與 `ip ospf mtu-ignore`）：https://www.cisco.com/c/en/us/support/docs/ip/open-shortest-path-first-ospf/13684-12.html
+- Cisco Support — Why Does `show ip ospf neighbor` Reveal Neighbors Stuck in 2-Way / Full Without Routes?（Network Type mismatch）：https://www.cisco.com/c/en/us/support/docs/ip/open-shortest-path-first-ospf/13685-13.html
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 3.4）：https://learningnetwork.cisco.com/s/ccna-exam-topics

@@ -26,7 +26,8 @@ xp: 10
 - 業界標準（非 Cisco 專屬）、**distance vector** 的 IGP。
 - metric = **hop count**，與頻寬無關。**最大 15 hop**，16 = 不可達（不會放進路由表）。所以不適合大型網路。
 - AD = **120**。
-- 兩種訊息：**Request**（跟鄰居要路由表）、**Response**（送出自己的路由表）。預設**每 30 秒**定期送一次。
+- 兩種訊息：**Request**（跟鄰居要路由表）、**Response**（送出自己的路由表），透過 **UDP port 520** 傳輸。
+- 預設四大計時器：**Update = 30 秒**（定期送出路由表）、**Invalid = 180 秒**（逾時未更新標為不可達 metric 16）、**Holddown = 180 秒**（抑止不穩定路由震盪）、**Flush = 240 秒**（從路由表徹底清除）。
 - 三個版本：**RIPv1**、**RIPv2**（IPv4）、**RIPng**（IPv6，本課程不討論）。
 
 | | RIPv1 | RIPv2 |
@@ -138,16 +139,42 @@ R    172.16.1.0/28 [120/2] via 10.0.34.1, 00:00:07, FastEthernet2/0
 
 ## Check-in
 
-**Q1.** R1 的 G2/0 接 LAN（沒有其他路由器），怎麼讓它不再往這個介面送 RIP 更新、但 LAN 網段仍然被宣告？
+**Q1.** Router R1's `GigabitEthernet2/0` connects to an end-user LAN with no other routers. How do you stop R1 from sending RIP updates out `G2/0` while still advertising the LAN subnet to RIP neighbors?
+- A. Remove the LAN from the `network` command
+- B. Configure `passive-interface GigabitEthernet2/0` under `router rip`
+- C. Configure `shutdown` on `GigabitEthernet2/0`
+- D. Configure `no auto-summary` under `router rip`
 
-**Q2.** 為什麼設定 RIP 時要加 `no auto-summary`？
+**Q2.** Why should `no auto-summary` be configured when running RIPv2 in a modern VLSM network?
+- A. To enable multicast address `224.0.0.9`
+- B. To prevent RIPv2 from automatically summarizing subnets to classful network boundaries across major network borders
+- C. To increase the maximum hop count beyond 15
+- D. To reduce RIP's Administrative Distance from 120 to 110
 
-**Q3.** 兩條到 10.9.0.0/16 的 RIP 路由：經過 3 個 hop（10Gbps）與經過 3 個 hop（10Mbps），路由器怎麼處理？
+**Q3.** RIP learns two paths to `10.9.0.0/16`: Path A crosses 3 hops over 10 Gbps links, and Path B crosses 3 hops over 10 Mbps links. How does RIP install these routes?
+- A. Only Path A is installed because 10 Gbps has higher bandwidth
+- B. Both paths are installed for ECMP because RIP uses hop count only and both have a metric of 3
+- C. Only Path B is installed
+- D. Both paths are marked unreachable
 
 <!-- AI-ONLY -->
-**A1.** 在 `router rip` 模式下輸入 `passive-interface g2/0`。passive 只停止送更新，不影響該介面網段被 `network` 宣告。
+**Q1 答案：B。**
+中文大意：R1 的 `G2/0` 接終端 LAN（沒有其他路由器），如何停止從 `G2/0` 送出 RIP 更新卻仍宣告該 LAN 網段？
+解析：在 `router rip` 下設定 **`passive-interface GigabitEthernet2/0`**；若直接移除 `network` 該網段就不會被宣告了。
 
-**A2.** 關掉自動歸納成 classful 網路，讓路由器宣告介面真正的網段與前綴長度（如 172.16.1.0/28），支援 VLSM。
+**Q2 答案：B。**
+中文大意：在現代 VLSM 網路跑 RIPv2 為何應設定 `no auto-summary`？
+解析：關閉自動歸納至 classful 邊界，確保 RIPv2 宣告真實的子網路與遮罩（支援 VLSM/CIDR）。
 
-**A3.** metric 相同（3），兩條都放進路由表並 ECMP；RIP 不看頻寬。
+**Q3 答案：B。**
+中文大意：RIP 學到兩條都是 3 hop 的路徑（一條 10 Gbps、一條 10 Mbps），路由器會怎麼處理？
+解析：RIP 只看 **hop count**、完全不管頻寬；兩條 metric 都是 3，因此雙雙裝進路由表執行 **ECMP**！
+
+**答錯引導：** Q3 若選 A，提醒「RIP 是只數路口數、不管車道寬窄的老協定！」
 <!-- /AI-ONLY -->
+
+## 來源
+
+- RFC 2453 — RIP Version 2（UDP 520、multicast `224.0.0.9`、hop count 上限 15 / 16 不可達、Update 30s / Invalid 180s / Flush 240s）：https://datatracker.ietf.org/doc/html/rfc2453
+- Cisco IOS IP Routing: RIP Configuration Guide（`version 2`、`no auto-summary`、`passive-interface`、`default-information originate`）：https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/iproute_rip/configuration/15-mt/irr-15-mt-book/irr-cfg-info-prot.html
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 3.1）：https://learningnetwork.cisco.com/s/ccna-exam-topics

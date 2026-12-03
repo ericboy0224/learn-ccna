@@ -73,7 +73,7 @@ router ospf 1
  default-information originate
 ```
 
-這會建立新的 LSA 並 flood 出去，其他路由器就會自動學到預設路由。輸入這個指令後，這台路由器就成為 **ASBR**（連到 OSPF 外面的網路），`show ip protocols` 會顯示 `It is an autonomous system boundary router`。**連接 ISP 的那條鏈路不一定要加入 OSPF**，因為其他路由器只需要知道「去外面請找 R1」。
+這會建立新的 Type 5 LSA 並 flood 出去，其他路由器就會自動學到預設路由。輸入這個指令後，這台路由器就成為 **ASBR**（連到 OSPF 外面的網路），`show ip protocols` 會顯示 `It is an autonomous system boundary router`。**連接 ISP 的那條鏈路不一定要加入 OSPF**，因為其他路由器只需要知道「去外面請找 R1」。（補充：若在指令末尾加上 `always`——即 `default-information originate always`——即使本機路由表裡沒有預設路由，也會強制通告出去。）
 
 ### Router ID
 
@@ -179,16 +179,41 @@ R1# show ip ospf interface     ! 看介面的 area、cost、timers、network typ
 
 ## Check-in
 
-**Q1.** R1 的 G0/1 = 10.0.12.1/28、G0/2 = 10.0.13.1/26。一個 `network` 指令要同時啟用兩者，wildcard 要怎麼寫？
+**Q1.** Router R1 has `G0/1 = 10.0.12.1/28` and `G0/2 = 10.0.13.1/26`. Which single OSPF `network` statement activates OSPF Area 0 on BOTH interfaces?
+- A. `network 10.0.12.0 0.0.0.255 area 0`
+- B. `network 10.0.12.0 0.0.1.255 area 0`
+- C. `network 10.0.12.0 255.255.254.0 area 0`
+- D. `network 10.0.13.0 0.0.0.63 area 0`
 
-**Q2.** R1 設 `router ospf 1`、R2 設 `router ospf 99`，其他條件都正常，會成為鄰居嗎？
+**Q2.** Router R1 runs `router ospf 1` and directly connected Router R2 runs `router ospf 99`. Both interfaces are in Area 0 on the same subnet with default timers. Will they form an OSPF adjacency?
+- A. No, OSPF Process IDs must match just like EIGRP AS numbers
+- B. Yes, because the OSPF Process ID is locally significant only and does not need to match
+- C. No, Process IDs must equal the Area ID
+- D. Yes, only if both routers use `router-id 1.1.1.1`
 
-**Q3.** 想讓 R1 把靜態預設路由分享給 OSPF 鄰居，要下什麼指令？下完之後 R1 在 OSPF 中成為什麼角色？
+**Q3.** Which command advertises R1's existing static default route (`0.0.0.0/0`) into OSPF, and what OSPF router role does R1 assume as a result?
+- A. `ip route 0.0.0.0 0.0.0.0 ospf`; ABR
+- B. `default-information originate` under `router ospf`; ASBR
+- C. `passive-interface default`; DR
+- D. `auto-cost default-route`; Backbone router
 
 <!-- AI-ONLY -->
-**A1.** `network 10.0.12.0 0.0.1.255 area 0`（涵蓋 10.0.12.0–10.0.13.255，兩個 IP 都在範圍內）。
+**Q1 答案：B。**
+中文大意：R1 有 `10.0.12.1/28` 與 `10.0.13.1/26`，哪條單一 `network` 指令能同時在兩個介面啟用 OSPF Area 0？
+解析：`network 10.0.12.0 0.0.1.255 area 0` 涵蓋 `10.0.12.0`–`10.0.13.255`，兩個介面 IP 都在範圍內。C 寫成子網遮罩而非 wildcard；A/D 只蓋到其中一個。
 
-**A2.** 會。OSPF process ID 只有本機有意義，不需一致。
+**Q2 答案：B。**
+中文大意：R1 用 `router ospf 1`、R2 用 `router ospf 99`，其他條件一致，能成為鄰居嗎？
+解析：**會！** OSPF Process ID 僅具本機意義（locally significant），不需要兩端相同（不像 EIGRP AS 號必須相同）。
 
-**A3.** 先有 `ip route 0.0.0.0 0.0.0.0 <next-hop>`，再在 `router ospf` 模式內下 `default-information originate`。R1 成為 ASBR。
+**Q3 答案：B。**
+中文大意：哪個指令讓 R1 把現有靜態預設路由通告給 OSPF 鄰居？R1 因此成為什麼角色？
+解析：在 `router ospf` 下輸入 **`default-information originate`**，R1 會產生 Type 5 外部預設路由（鄰居看到 `O*E2`），角色變成 **ASBR**。
+
+**答錯引導：** Q2 若選 A，提醒口訣「OSPF 領號碼牌（各自為政），EIGRP 要對暗號（AS 必同）」。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- Cisco IOS IP Routing: OSPF Configuration Guide — Configuring OSPF（`router ospf`、`network`、`passive-interface`、`default-information originate [always]`、`router-id`、`clear ip ospf process`）：https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/iproute_ospf/configuration/15-mt/iro-15-mt-book/iro-cfg.html
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 3.4）：https://learningnetwork.cisco.com/s/ccna-exam-topics

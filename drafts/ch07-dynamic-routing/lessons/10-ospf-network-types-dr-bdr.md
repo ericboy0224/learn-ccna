@@ -139,22 +139,42 @@ Neighbor ID     Pri   State           Dead Time   Address         Interface
 
 ## Check-in
 
-**Q1.** 同一子網上 R1(priority 1, RID 1.1.1.1)、R2(priority 1, RID 2.2.2.2)、R3(priority 1, RID 3.3.3.3) 同時開機。誰是 DR、BDR？
+**Q1.** Three routers on the same Ethernet broadcast segment boot simultaneously with default OSPF priority `1`: R1 (`RID 1.1.1.1`), R2 (`RID 2.2.2.2`), and R3 (`RID 3.3.3.3`). Which roles are elected?
+- A. DR = R1, BDR = R2, DROther = R3
+- B. DR = R3, BDR = R2, DROther = R1
+- C. DR = R3, BDR = R1, DROther = R2
+- D. No DR/BDR is elected on Ethernet
 
-**Q2.** 承上題之後，你把 R1 的 priority 改成 200。DR 會換成 R1 嗎？為什麼？
+**Q2.** After the election in Q1 completes, an administrator configures `ip ospf priority 200` on R1's Ethernet interface. What happens immediately?
+- A. R1 immediately preempts R3 and becomes the new DR
+- B. Nothing changes; R3 remains DR and R2 remains BDR because OSPF DR/BDR election is non-preemptive
+- C. R1 becomes BDR and R2 becomes DROther
+- D. All neighbors drop to `Init`
 
-**Q3.** 一個 Broadcast 網段共有 5 台路由器。DROther 路由器的 Neighbor Count 與 Adjacent neighbor count 各是多少？
+**Q3.** Five OSPF routers share a single Ethernet broadcast subnet. For any **DROther** router on that subnet, what values appear for `Neighbor Count` and `Adjacent neighbor count` (Full adjacencies)?
+- A. Neighbor Count = `4`, Adjacent neighbor count = `4`
+- B. Neighbor Count = `4`, Adjacent neighbor count = `2` (only DR and BDR)
+- C. Neighbor Count = `2`, Adjacent neighbor count = `2`
+- D. Neighbor Count = `5`, Adjacent neighbor count = `1`
 
 <!-- AI-ONLY -->
-**A1.** DR = R3（RID 最大）、BDR = R2、R1 = DROther（priority 相同，比 RID）。
+**Q1 答案：B。**
+中文大意：同乙太網段上三台優先權皆為 1 的路由器同時開機（RID 1.1.1.1 / 2.2.2.2 / 3.3.3.3），誰當 DR、BDR？
+解析：Priority 平手時比 Router ID **大者勝**：DR = **R3**（3.3.3.3）、BDR = **R2**（2.2.2.2）、DROther = **R1**。
 
-**A2.** 不會。DR/BDR 選舉是非搶佔式，要重置 OSPF 程序或介面 down 後才會重選。
+**Q2 答案：B。**
+中文大意：選舉完成後把 R1 priority 調成 200，DR 會立刻換人嗎？
+解析：**不會！** OSPF DR/BDR 選舉為**非搶佔式（non-preemptive）**，必須等現任 DR/BDR 失效、介面 down 或執行 `clear ip ospf process` 才會重選。
 
-**A3.** Neighbor Count = 4（其他 4 台），Adjacent neighbor count = 2（只有 DR 與 BDR）。
+**Q3 答案：B。**
+中文大意：同一個廣播網段有 5 台 OSPF 路由器，其中一台 DROther 的鄰居總數（Neighbor Count）與完整鄰接數（Adjacent neighbor count）各為多少？
+解析：網段內除了自己以外有 **4** 個鄰居（Neighbor Count = 4），但 DROther 只與 DR 和 BDR 達 `FULL`（Adjacent = **2**），與另兩台 DROther 維持在正常的 `2-Way`！
+
+**答錯引導：** Q3 若選 A，提醒「只有 DR 與 BDR 才跟大家全部 FULL，DROther 之間只停在 2-Way！」
 <!-- /AI-ONLY -->
 
 ## 來源
 
-- Cisco, "What Does the show ip ospf interface Command Reveal"（priority 0 不參選 DR/BDR；broadcast 預設 Hello 10 / Dead 40）：https://www.cisco.com/c/en/us/support/docs/ip/open-shortest-path-first-ospf/13689-17.html
-- Cisco NX-OS OSPF guide（point-to-point 無 DR、鄰居建立 adjacency；同網段 network type 應一致）：https://www.cisco.com/c/en/us/td/docs/switches/datacenter/nexus9000/sw/9-x/unicast/configuration/guide/l3_cli_nxos/l3_ospf.pdf
-- 表格中「Non-broadcast 也會選 DR/BDR」為外部來源補充（Cisco Learning Network 社群文章，非官方文件，考試不會考細節）；Non-broadcast 預設 30/120 出自逐字稿 3ew26ujkiDI。
+- RFC 2328 — OSPF Version 2（Broadcast / Point-to-Point / NBMA 網路類型、DR/BDR 非搶佔選舉、`224.0.0.5` / `224.0.0.6`、NBMA 30/120）：https://datatracker.ietf.org/doc/html/rfc2328
+- Cisco Support — What Does the `show ip ospf interface` Command Reveal?（priority 0–255 預設 1、priority 0 不參選）：https://www.cisco.com/c/en/us/support/docs/ip/open-shortest-path-first-ospf/13689-17.html
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 3.4）：https://learningnetwork.cisco.com/s/ccna-exam-topics

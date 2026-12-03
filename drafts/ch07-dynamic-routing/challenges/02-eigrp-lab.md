@@ -9,6 +9,8 @@ topics: [eigrp, wildcard-mask, passive-interface, feasible-successor, variance]
 
 ## 任務
 
+**English task:** Configure EIGRP AS 100 across four routers with Loopback0 interfaces, precise wildcard masks, `no auto-summary`, and passive LAN/loopback interfaces; identify the Successor and Feasible Successor in `show ip eigrp topology`; and configure `variance` for unequal-cost load balancing.
+
 Rooty：「Cisco 設備清一色的分公司，用 EIGRP。四台路由器，AS 100。我要你：一、把它們接成鄰居；二、關掉會害網段變 classful 的功能；三、找出 R1 去 R4 LAN 的 Successor 與 Feasible Successor；四、讓兩條路都分擔流量。」
 
 ## 拓樸
@@ -32,6 +34,8 @@ Rooty：「Cisco 設備清一色的分公司，用 EIGRP。四台路由器，AS 
 IP 位址與介面已設定好，Loopback 尚未建立。
 
 ## 驗收條件
+
+**English check:** Verify EIGRP adjacencies (`show ip eigrp neighbors`), topology FD/RD values (`show ip eigrp topology`), passive interfaces (`show ip protocols`), and dual unequal-cost routes in `show ip route eigrp` after applying `variance 2`.
 
 1. 每台建立 Loopback0（/32）。
 2. 每台設 EIGRP AS 100，`network` 指令使用 **精確 wildcard**（R1 全部；R4 至少 LAN 那條用 `0.0.0.255`），並關閉 auto-summary。
@@ -116,7 +120,7 @@ D     192.168.4.0/24 [90/28672] via 10.0.12.2, 00:00:12, GigabitEthernet0/0
                      [90/30976] via 10.0.13.2, 00:00:12, FastEthernet1/0
 ```
 
-R1 去 4.4.4.4 的 metric 為 156416（逐字稿 ffnJ5oBIObY 的實測數字，也可以用公式驗算：min bw 100 Mbps + 延遲 1+10+500 個十微秒）。
+R1 去 4.4.4.4 的 metric 為 156416（經公式驗算：min bw 100 Mbps、延遲 1+10+500 個十微秒 → `256 × (100 + 511) = 156416`）。
 
 ### 故障注入
 
@@ -136,5 +140,6 @@ R1 去 4.4.4.4 的 metric 為 156416（逐字稿 ffnJ5oBIObY 的實測數字，�
 
 ## 來源
 
-- 逐字稿 N8PiZDld6Zc、ffnJ5oBIObY（EIGRP 設定、FD/RD、variance、metric 數字）。
-- Cisco, "Troubleshoot EIGRP Common Issues"（metric 公式）：https://www.cisco.com/c/en/us/support/docs/ip/enhanced-interior-gateway-routing-protocol-eigrp/118974-technote-eigrp-00.html
+- Cisco Support — Enhanced Interior Gateway Routing Protocol (EIGRP)（Classic Metric 公式、FD/RD、Feasibility Condition、`variance`）：https://www.cisco.com/c/en/us/support/docs/ip/enhanced-interior-gateway-routing-protocol-eigrp/16406-eigrp-toc.html
+- Cisco Support — Troubleshoot EIGRP Common Issues：https://www.cisco.com/c/en/us/support/docs/ip/enhanced-interior-gateway-routing-protocol-eigrp/118974-technote-eigrp-00.html
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 3.1, 3.2）：https://learningnetwork.cisco.com/s/ccna-exam-topics

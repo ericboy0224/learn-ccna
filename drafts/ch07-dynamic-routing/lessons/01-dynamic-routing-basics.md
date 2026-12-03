@@ -27,7 +27,7 @@ Rooty 把你帶到機房牆邊，牆上貼滿手寫的 `ip route` 便條紙，�
 
 **動態路由協定（dynamic routing protocol）** 的基本行為：
 
-1. 路由器彼此成為**鄰居（neighbor / adjacency / neighborship，三個詞同義）**。
+1. 路由器彼此發現並建立**鄰居關係（neighbor / neighborship）**；進一步完成完整資料庫同步的關係在 OSPF 中稱為**完整鄰接（full adjacency）**（後文 OSPF 會細分「2-Way 鄰居」與「Full 鄰接」的差別）。
 2. 鄰居之間交換路由資訊：直連網路 + 從別人學來的網路。這個動作叫 **advertise（宣告）**。
 3. 同一目的地如果學到多條路，用 **metric（度量值）** 選最好的，**metric 越小越好**（概念就像 STP 的 root cost）。
 4. 路徑壞了，路由器自動把失效路由移除，若有次佳路徑就自動換上。
@@ -102,16 +102,41 @@ Rooty 把你帶到機房牆邊，牆上貼滿手寫的 `ip route` 便條紙，�
 
 ## Check-in
 
-**Q1.** Switchy 說：「DV 協定就像在傳八卦」，這個外號叫什麼？
+**Q1.** What nickname is commonly used to describe how Distance Vector routing protocols share routing information?
+- A. Map-building routing
+- B. Routing by rumor
+- C. Shortest-path flooding
+- D. Path-vector peering
 
-**Q2.** 公司 A 與 ISP 之間要交換路由，應該用 IGP 還是 EGP？目前實務上用哪一個協定？
+**Q2.** An enterprise needs to exchange routing information with an external ISP (between two different Autonomous Systems). Which protocol category and specific protocol are used in modern networks?
+- A. IGP; OSPF
+- B. IGP; EIGRP
+- C. EGP; BGP
+- D. EGP; RIPv2
 
-**Q3.** 下列哪些是 Link State 協定（選兩個）？A. RIP B. OSPF C. EIGRP D. IS-IS
+**Q3.** Which two routing protocols are **Link State** IGPs? (Choose two.)
+- A. RIP
+- B. OSPF
+- C. EIGRP
+- D. IS-IS
 
 <!-- AI-ONLY -->
-**A1.** routing by rumor（謠言式路由）。路由器只相信鄰居告訴它的「網路 + metric」，不知道鄰居背後的完整拓樸。
+**Q1 答案：B。**
+中文大意：形容 Distance Vector 路由協定運作方式的常見外號是什麼？
+解析：**Routing by rumor（謠言式路由）**，因為路由器只相信直連鄰居報過來的「網段 + metric」，不掌握全網完整拓樸地圖。
 
-**A2.** EGP（不同 AS 之間）。現代網路只使用 BGP。
+**Q2 答案：C。**
+中文大意：企業與外部 ISP（不同 AS 之間）交換路由，應使用哪一類與哪一個現代協定？
+解析：不同 AS 之間使用 **EGP（Exterior Gateway Protocol）**，現代網際網路唯一現役的 EGP 就是 **BGP**。
 
-**A3.** B 和 D（OSPF、IS-IS）。RIP、EIGRP 是 Distance Vector。
+**Q3 答案：B、D。**
+中文大意：下列哪兩個是 Link State（鏈路狀態）IGP？（複選兩項）
+解析：**OSPF** 與 **IS-IS** 屬於 Link State；RIP 與 EIGRP 屬於 Distance Vector（EIGRP 常被誤當 Link State，要特別注意）。
+
+**答錯引導：** Q3 若誤選 C（EIGRP），提醒口訣「RIP、EIGRP 是 DV；OSPF、IS-IS 才是 LS」。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- Cisco Support — IP Routing Protocols Overview（IGP / EGP、Distance Vector / Link State / Path Vector）：https://www.cisco.com/c/en/us/tech/ip/ip-routing/index.html
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 3.1, 3.2, 3.3）：https://learningnetwork.cisco.com/s/ccna-exam-topics

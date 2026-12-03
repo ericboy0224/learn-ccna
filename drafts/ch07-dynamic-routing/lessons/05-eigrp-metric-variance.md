@@ -53,7 +53,7 @@ K2、K4、K5 預設是 0，不參與。口語上：**metric ≈ 最慢頻寬 + �
 
 預設 `variance 1`：只有 FD **等於** successor 的路徑才能分攤（就是 ECMP）。
 
-設 `variance N`：FD 小於 N × Successor 的 FD，**而且是 Feasible Successor** 的路徑，也能進路由表並按 metric 比例分流（metric 低的多走一點）。
+設 `variance N`：FD 小於等於（`≤`）`N × Successor 的 FD`，**而且是 Feasible Successor** 的路徑，也能進路由表並按 metric 比例分流（metric 低的多走一點）。
 
 重點：**不滿足 feasibility condition 的路徑，variance 再大也不會被用**。
 
@@ -125,21 +125,42 @@ D     192.168.4.0/24 [90/28672] via 10.0.12.2, 00:00:09, GigabitEthernet0/0
 
 ## Check-in
 
-**Q1.** Successor 的 FD = 20000。某備援路徑 FD = 35000、RD = 18000。它是 Feasible Successor 嗎？
+**Q1.** In EIGRP, the Successor route to `192.168.4.0/24` has a Feasible Distance (FD) of `20000`. A backup path has `FD = 35000` and `RD = 18000`. Does this backup path qualify as a Feasible Successor?
+- A. Yes, because its RD (`18000`) is less than the Successor's FD (`20000`)
+- B. No, because its FD (`35000`) is greater than `20000`
+- C. No, because `variance` is still set to `1`
+- D. Yes, because any backup path is automatically a Feasible Successor
 
-**Q2.** 承上題，要讓它也進路由表，variance 最少設多少？
+**Q2.** Continuing from Q1 (Successor `FD = 20000`, Feasible Successor `FD = 35000`), what is the minimum integer `variance` value required to install both paths into the routing table for unequal-cost load balancing?
+- A. `1`
+- B. `2`
+- C. `3`
+- D. `1.75`
 
-**Q3.** 另一條路徑 FD = 25000、RD = 22000，variance 設 10，它能進路由表嗎？
+**Q3.** A third path to the same destination has `FD = 25000` and `RD = 22000`. If an administrator configures `variance 10`, will this third path be installed in the routing table?
+- A. Yes, because `25000 <= 10 × 20000`
+- B. No, because `RD (22000)` is NOT less than Successor `FD (20000)`, so it fails the feasibility condition and is not a Feasible Successor
+- C. Yes, once `no auto-summary` is entered
+- D. No, because EIGRP only allows a maximum variance of `4`
 
 <!-- AI-ONLY -->
-**A1.** 是。RD 18000 < 主路徑 FD 20000，滿足 feasibility condition。
+**Q1 答案：A。**
+中文大意：Successor FD = 20000，備援路徑 FD = 35000、RD = 18000，它是 Feasible Successor 嗎？
+解析：是！Feasibility Condition 比較的是「備援路徑的 **RD** < 主路徑的 **FD**」（`18000 < 20000`），成立即為無迴圈的 Feasible Successor。
 
-**A2.** 2。35000 / 20000 = 1.75，variance 取整數並要求 FD 小於 variance × 20000，所以最少 2（variance 1 → 20000 不夠；2 → 40000 > 35000）。
+**Q2 答案：B。**
+中文大意：承上題，要讓兩條路徑都進路由表做不等成本負載平衡，`variance` 最小整數應設多少？
+解析：`variance` 必須為整數（1–128），要求 `35000 ≤ variance × 20000`：`variance 1` 上限為 20000 不夠，`variance 2` 上限為 40000 符合，故選 **`2`**。
 
-**A3.** 不能。RD 22000 不小於 20000，不是 Feasible Successor，不管 variance 多大都不會被使用。
+**Q3 答案：B。**
+中文大意：第三條路徑 FD = 25000、RD = 22000，就算設 `variance 10`，能進路由表嗎？
+解析：**不能！** `variance` 只對 **Feasible Successor** 有效；這條路徑 `RD (22000) ≥ Successor FD (20000)`，不滿足防迴圈條件，variance 再大都不會被放進路由表。
+
+**答錯引導：** Q3 若選 A，強調「安全檢查（Feasibility Condition）永遠先於 `variance` 倍數檢查！」
 <!-- /AI-ONLY -->
 
 ## 來源
 
-- Cisco, "Troubleshoot EIGRP Common Issues"（metric 公式、預設 K 值、delay 單位為 10 微秒）：https://www.cisco.com/c/en/us/support/docs/ip/enhanced-interior-gateway-routing-protocol-eigrp/118974-technote-eigrp-00.html
-- 本課「只取最慢頻寬 + 全程 delay」「Successor / Feasible Successor / variance」出自逐字稿 ffnJ5oBIObY；介面 delay 預設（Gigabit 10 µs、FastEthernet 100 µs）Cisco 該頁未列，是用逐字稿的實驗數字（28672、30976、28416）反推驗證的，**實際數值以官方文件／設備輸出為準**。
+- Cisco Support — Enhanced Interior Gateway Routing Protocol (EIGRP)（Classic Metric 公式 `256 × (10^7/minBW + sumDelay/10)`、預設 K1=K3=1、Feasibility Condition `RD < FD`、Variance 規則）：https://www.cisco.com/c/en/us/support/docs/ip/enhanced-interior-gateway-routing-protocol-eigrp/16406-eigrp-toc.html
+- Cisco Support — Troubleshoot EIGRP Common Issues：https://www.cisco.com/c/en/us/support/docs/ip/enhanced-interior-gateway-routing-protocol-eigrp/118974-technote-eigrp-00.html
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 3.2）：https://learningnetwork.cisco.com/s/ccna-exam-topics
