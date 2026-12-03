@@ -11,7 +11,7 @@ xp: 25
 
 ---
 
-### Q1.
+### Q1 [hsrp-failover] [難度 2]
 When an Active HSRP router fails and the Standby router assumes the Active role, what action does the new Active router take so Layer 2 switches forward frames to the correct port?
 - A. Sends an ARP Request for every host on the subnet
 - B. Broadcasts a gratuitous ARP frame using the virtual MAC address as its source
@@ -26,7 +26,7 @@ When an Active HSRP router fails and the Standby router assumes the Active role,
 
 ---
 
-### Q2.
+### Q2 [fhrp-compare] [難度 2]
 Which two statements accurately compare HSRP, VRRP, and GLBP? (Choose two.)
 - A. VRRP is an IETF open standard that uses multicast address `224.0.0.18` and elects Master/Backup routers with preemption enabled by default
 - B. HSRPv2 uses multicast address `224.0.0.2` and virtual MAC format `0000.0c07.acXX`
@@ -41,7 +41,7 @@ Which two statements accurately compare HSRP, VRRP, and GLBP? (Choose two.)
 
 ---
 
-### Q3.
+### Q3 [show-standby] [難度 3]
 Refer to the following `show standby brief` output on Router R1 and Router R2:
 ```
 R1# show standby brief
@@ -66,7 +66,7 @@ If both routers run **HSRPv2**, what is the virtual MAC address for group 10, an
 
 ---
 
-### Q4.
+### Q4 [tcp-vs-udp] [難度 1]
 Which three features are provided by TCP but NOT by UDP? (Choose three.)
 - A. Layer 4 port numbers
 - B. Connection-oriented three-way handshake
@@ -82,7 +82,7 @@ Which three features are provided by TCP but NOT by UDP? (Choose three.)
 
 ---
 
-### Q5.
+### Q5 [udp-ports] [難度 1]
 Which list contains ONLY protocols that use **UDP** at Layer 4?
 - A. SSH, Telnet, SMTP, HTTP
 - B. DHCP, TFTP, SNMP, Syslog
@@ -97,7 +97,7 @@ Which list contains ONLY protocols that use **UDP** at Layer 4?
 
 ---
 
-### Q6.
+### Q6 [port-ranges] [難度 1]
 During a TCP connection setup, a client selects port `51234` and connects to a web server running HTTPS. What port category does `51234` belong to, and what is the destination port?
 - A. Well-known port; TCP 80
 - B. Registered port; TCP 443
@@ -112,7 +112,7 @@ During a TCP connection setup, a client selects port `51234` and connects to a w
 
 ---
 
-### Q7.
+### Q7 [ipv6-abbrev] [難度 2]
 According to RFC 5952, what is the canonical shortest representation of `2001:0db8:0000:0000:1234:0000:0000:00ab`?
 - A. `2001:db8::1234::ab`
 - B. `2001:db8:0:0:1234::ab`
@@ -127,7 +127,7 @@ According to RFC 5952, what is the canonical shortest representation of `2001:0d
 
 ---
 
-### Q8.
+### Q8 [ipv6-prefix] [難度 3]
 What is the IPv6 network prefix for the host address `2001:db8:acad:1fab:2c0:ff:fe12:3456/52`?
 - A. `2001:db8:acad:1f00::/52`
 - B. `2001:db8:acad:1000::/52`
@@ -142,7 +142,7 @@ What is the IPv6 network prefix for the host address `2001:db8:acad:1fab:2c0:ff:
 
 ---
 
-### Q9.
+### Q9 [eui-64] [難度 3]
 Router interface `G0/0` has MAC address `aabb.cc00.0100` and is configured with `ipv6 address 2001:db8:10:1::/64 eui-64`. What IPv6 global unicast address is generated on `G0/0`?
 - A. `2001:db8:10:1:aabb:ccff:fe00:100`
 - B. `2001:db8:10:1:a8bb:ccff:fe00:100`
@@ -157,7 +157,7 @@ Router interface `G0/0` has MAC address `aabb.cc00.0100` and is configured with 
 
 ---
 
-### Q10.
+### Q10 [ipv6-ula] [難度 1]
 Which IPv6 address type is `fd42:10ab:9c30:1::1/64`, and where can it be routed?
 - A. Global unicast; routable across the public Internet
 - B. Unique local (ULA); routable inside an organization's private network, but not on the public Internet
@@ -172,7 +172,7 @@ Which IPv6 address type is `fd42:10ab:9c30:1::1/64`, and where can it be routed?
 
 ---
 
-### Q11.
+### Q11 [ipv6-multicast] [難度 2]
 Which IPv6 multicast address is used as the destination for **all IPv6 routers** on the local link, and which is used for **all OSPFv3 routers**?
 - A. `ff02::1` and `ff02::5`
 - B. `ff02::2` and `ff02::5`
@@ -187,7 +187,7 @@ Which IPv6 multicast address is used as the destination for **all IPv6 routers**
 
 ---
 
-### Q12.
+### Q12 [ipv6-header] [難度 2]
 Which two statements about the IPv6 base header are true? (Choose two.)
 - A. Its length is variable between 20 and 60 bytes
 - B. Its length is fixed at 40 bytes and it omits a header checksum
@@ -202,7 +202,7 @@ Which two statements about the IPv6 base header are true? (Choose two.)
 
 ---
 
-### Q13.
+### Q13 [ndp-dad] [難度 3]
 Host A configures a new IPv6 address `2001:db8:1:2::5/64`. Before marking the address as preferred, Host A runs Duplicate Address Detection (DAD). What message, source address, and destination address does Host A send?
 - A. Router Solicitation (RS) from `fe80::1` to `ff02::2`
 - B. Neighbor Solicitation (NS) from `::` (unspecified) to solicited-node multicast `ff02::1:ff00:5`
@@ -217,27 +217,29 @@ Host A configures a new IPv6 address `2001:db8:1:2::5/64`. Before marking the ad
 
 ---
 
-### Q14.
-A router's IPv6 routing table displays:
+### Q14 [route-codes] [難度 2]
+Refer to the following output. Which statement about the route marked `L` is correct?
 ```
-L   FF00::/8 [0/0]
-     via Null0, receive
+R1# show ipv6 route
+C   2001:DB8:1::/64 [0/0]
+     via GigabitEthernet0/0, directly connected
+L   2001:DB8:1::1/128 [0/0]
+     via GigabitEthernet0/0, receive
 ```
-What does this entry signify?
-- A. The router is dropping all IPv6 multicast packets due to a misconfiguration
-- B. It is a normal Cisco IOS system entry that instructs the router to locally receive and process IPv6 multicast traffic (such as NDP)
-- C. `ipv6 unicast-routing` is disabled
-- D. A static null route was configured for loop prevention
+- A. It is a static host route that an administrator configured manually
+- B. It is a local route (/128) for the IPv6 address configured on the router's own interface, so traffic to it is received by the router itself
+- C. It is a route learned from a neighbor through NDP
+- D. It is a floating static route with an Administrative Distance of 128
 
 <!-- AI-ONLY -->
 **答案：B。**
-中文大意：`show ipv6 route` 顯示 `L FF00::/8 [0/0] via Null0, receive` 代表什麼意思？
-解析：這是 Cisco IOS 正常的內建本地接收路由（關鍵字 `receive`），用來讓路由器控制平面接收與處理群播流量（如 NDP、OSPFv3），並不是把群播封包丟棄。
+中文大意：參考輸出，標示 `L` 的路由代表什麼？
+解析：`L`（Local）是設定介面位址時 IOS 自動產生的 `/128` 本機 host route，`receive` 表示封包目的地就是路由器自己，由路由器接收處理。A 錯，不是手動設定（手動為 `S`）；C 錯，NDP 填的是 neighbor table 不是路由表；D 錯，`/128` 是前綴長度，不是 AD，且該路由不是靜態路由。
 <!-- /AI-ONLY -->
 
 ---
 
-### Q15.
+### Q15 [floating-static] [難度 3]
 An engineer wants to configure a floating IPv6 static backup route to `2001:db8:3::/64` via Serial interface `s0/0/0` using neighbor link-local address `fe80::2` with an Administrative Distance of `5`. Which command is valid and achieves this?
 - A. `ipv6 route 2001:db8:3::/64 fe80::2 5`
 - B. `ipv6 route 2001:db8:3::/64 s0/0/0 fe80::2 5`
@@ -249,3 +251,12 @@ An engineer wants to configure a floating IPv6 static backup route to `2001:db8:
 中文大意：要經由序列介面 `s0/0/0` 與 link-local 下一跳 `fe80::2` 建立 AD 為 5 的浮動 IPv6 靜態路由，哪個指令正確？
 解析：使用 link-local 當 next hop 時**必須同時指定出口介面**（fully specified），否則 IOS 會報 `%Interface has to be specified for a link-local nexthop`（A 錯）；C 誤用 IPv4 指令；D 錯寫 Ethernet 直接連接且沒寫 next hop。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- Cisco IOS XE First Hop Redundancy Protocols Configuration Guide（HSRP v1/v2 multicast、虛擬 MAC、group 範圍與版本不相容）：https://www.cisco.com/en/US/docs/ios-xml/ios/ipapp_fhrp/configuration/15-0s/fhp-hsrp.html
+- Cisco IOS GLBP Configuration Guide（`224.0.0.102`、AVG／AVF、`0007.b400.XXYY`）：https://www.cisco.com/en/US/docs/ios-xml/ios/ipapp/configuration/15-0m/Configuring_GLBP.html
+- RFC 9568 VRRP Version 3（`224.0.0.18`、`0000.5e00.01XX`、預設搶佔）：https://datatracker.ietf.org/doc/html/rfc9568
+- RFC 9293 TCP、RFC 768 UDP、IANA Service Name and Transport Protocol Port Number Registry
+- RFC 4291、RFC 4193、RFC 5952、RFC 8200、RFC 4861、RFC 4862（IPv6 定址、ULA、縮寫、標頭、NDP、DAD）
+- Cisco IPv6 Static Routes（link-local next hop 需指定介面）：https://www.cisco.com/c/en/us/support/docs/ip/ip-version-6-ipv6/113361-ipv6-static-routes.html

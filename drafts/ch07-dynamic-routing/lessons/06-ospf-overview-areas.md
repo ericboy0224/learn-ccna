@@ -61,7 +61,7 @@ Rooty 在牆上拉下一張巨大的城市地圖：「前面你聽到的是『�
 | **Area** | 共享同一份 LSDB 的一群路由器和鏈路 |
 | **Backbone area** | **area 0**；所有其他 area 都必須連到它 |
 | **Internal router** | 所有介面都在同一個 area 的路由器 |
-| **ABR**（Area Border Router） | 介面分屬**多個 area** 的路由器；為每個 area 各維護一份 LSDB。建議最多連 2 個 area |
+| **ABR**（Area Border Router） | 介面分屬**多個 area** 的路由器；為每個 area 各維護一份 LSDB |
 | **Backbone router** | 至少有一個介面在 area 0（ABR 也算） |
 | **ASBR**（Autonomous System Boundary Router） | 連接 OSPF 網路與外部網路（如 Internet）的路由器 |
 | **Intra-area route** | 目的地和路由器在同一個 area |

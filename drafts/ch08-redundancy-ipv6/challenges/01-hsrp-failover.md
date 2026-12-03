@@ -99,7 +99,7 @@ tracert 第一跳變成 `10.0.1.252`。R1 恢復後，R1 `show standby brief` �
 
 | 故障 | 症狀 |
 |---|---|
-| R2 還在 version 1，R1 是 version 2 | 兩台無法協商，`show standby brief` 兩台都顯示 `Active`、Standby 欄位為 `unknown`；console 出現類似 `%IP-4-DUPADDR: Duplicate address 10.0.1.254 on GigabitEthernet0/0, sourced by ...` |
+| R2 還在 version 1，R1 是 version 2 | 兩台無法協商，`show standby brief` 兩台都顯示 `Active`、Standby 欄位為 `unknown`（v2 封包被 v1 路由器忽略）；console 可能出現 IP 重複位址類告警（確切訊息依 IOS 版本而異） |
 | Group 號碼不同（R1 用 1，R2 用 2） | 同樣兩台都 Active（各自為政），VIP 重複 |
 | VIP 兩台不一致 | 兩台都 Active，或 Standby 欄位為 unknown |
 | R1 沒設 preempt | R1 回來後只會變 Standby，不會搶回 Active |

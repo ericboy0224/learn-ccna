@@ -97,7 +97,7 @@ L   FF00::/8 [0/0]
 
 AD 5 的 floating 路由此時不在路由表中（被 AD 1 的主路由壓過），但在 `show running-config | include ipv6 route` 看得到。主線斷開後它才會出現。
 
-**實作觀察：** PC 用 SLAAC 取得位址與 default gateway（從 RA 的 link-local 來源學到）；R1 到 R3 LAN 走 `g0/1 + 2001:db8:0:13::2`（主線，fully specified），經 R2 的序列線路若只設 link-local 位址，備援路由必須用 fully specified + AD 5。拔掉 R1–R3 主線後，ping 仍通；traceroute 在 R2 那一跳會逾時一下，因為 R2 只有 link-local 位址、無法從遠端路由回應。
+**實作觀察：** PC 用 SLAAC 取得位址，default gateway 取自 RA 來源（路由器的 link-local）。R1 到 R3 LAN 平常走 `g0/0` + `2001:db8:0:13::2`（主線，fully specified，AD 1）；拔掉 R1–R3 主線後，備援（AD 5，經 R2 序列線，next hop 為 R2 的 link-local）才進入路由表，ping 仍通。traceroute 經過只有 link-local 位址的 R2 時，該跳的回應來源是 link-local，可能顯示逾時或位址異常；這是預期現象，不代表轉送失敗。
 
 ## 考試會怎麼考
 

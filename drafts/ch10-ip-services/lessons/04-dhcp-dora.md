@@ -70,7 +70,7 @@ PC1 --(Discover 廣播)--> R1 --(單播)--> SRV1 (192.168.20.10)
 PC1 <--(Offer)--------- R1 <--(單播)--- SRV1
 ```
 
-R1 轉發時，會把來源改成自己面向 client 那個介面的 IP；server 就是看這個位址（稱 giaddr）決定要從**哪個 pool** 發位址。
+R1 轉發時，會在 DHCP 訊息裡的 **giaddr**（Gateway IP Address）欄位填入自己面向 client 那個介面的 IP；server 就是看 giaddr 決定要從**哪個 pool** 發位址，回覆也單播回 giaddr。
 
 ## 指令與輸出（Windows 端）
 

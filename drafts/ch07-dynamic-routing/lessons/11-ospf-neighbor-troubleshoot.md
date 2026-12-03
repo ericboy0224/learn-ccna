@@ -32,7 +32,7 @@ Rooty 丟給你一份故障單：「R5 說它沒學到任何路由，R4 說它�
 | 5 | **Hello / Dead timer 一致** | 沒有鄰居（只改其中一個也一樣） |
 | 6 | **認證設定一致**（key 與開關） | 沒有鄰居 |
 | 7 | 兩端 **IP MTU 一致** | 鄰居**卡在 ExStart**（可以先變鄰居，但無法完成 LSDB 交換） |
-| 8 | **Network type 一致** | 若兩端 timer 恰好相同（例如 **Broadcast** 與 **Point-to-Point** 皆為 10/40），鄰居會顯示 **FULL**，但因一方期待 Type 2 LSA 而另一方沒有，導致 **SPF 算不出路由**（最難抓）；若 timer 也不同（例如 Broadcast 10/40 vs Non-Broadcast 30/120），則連鄰居都起不來 |
+| 8 | **Network type 一致** | 若兩端 timer 恰好相同（例如 **Broadcast** 與 **Point-to-Point** 皆為 10/40），鄰居會顯示 **FULL**，但SPF 在這段鏈路上會出現不完整的連線描述（一端以 Broadcast 多點網段看待、另一端以點對點看待），導致**常見現象是路由裝不進路由表**（最難抓；實際行為依 IOS 版本而異，以 `show ip route` 驗證為準）；若 timer 也不同（例如 Broadcast 10/40 vs Non-Broadcast 30/120），則連鄰居都起不來 |
 | 9 | 介面不是 **passive** | 該介面不送 Hello，沒有鄰居 |
 
 > 還有一個「根本沒啟用」的情況：`network` 指令的 wildcard 寫錯，根本沒有選到介面（例如 `network 200.120.45.0 0.0.0.0` 只匹配單一位址 200.120.45.0）。
@@ -187,5 +187,6 @@ Neighbor ID     Pri   State           Dead Time   Address         Interface
 ## 來源
 
 - Cisco Support — Why Are OSPF Neighbors Stuck in Exstart/Exchange State?（IP MTU mismatch 與 `ip ospf mtu-ignore`）：https://www.cisco.com/c/en/us/support/docs/ip/open-shortest-path-first-ospf/13684-12.html
-- Cisco Support — Why Does `show ip ospf neighbor` Reveal Neighbors Stuck in 2-Way / Full Without Routes?（Network Type mismatch）：https://www.cisco.com/c/en/us/support/docs/ip/open-shortest-path-first-ospf/13685-13.html
+- Cisco Support — Understand OSPF Neighbor States（Doc ID 13685-13，狀態定義）：https://www.cisco.com/c/en/us/support/docs/ip/open-shortest-path-first-ospf/13685-13.html
+- Network type 不一致（Broadcast vs Point-to-Point）會 FULL 但缺路由：依 Cisco Community 與 Aruba／Extreme 技術文章（非 Cisco 正式規格），有實驗回報行為不同，故標示「常見現象」：https://community.cisco.com/t5/routing/ospf-network-types-mismatch/m-p/3958380
 - Cisco CCNA 200-301 v1.1 Exam Topics（Exam 3.4）：https://learningnetwork.cisco.com/s/ccna-exam-topics

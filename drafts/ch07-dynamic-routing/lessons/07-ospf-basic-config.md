@@ -129,7 +129,7 @@ Routing Protocol is "ospf 1"
 R1# show ip ospf neighbor
 
 Neighbor ID     Pri   State           Dead Time   Address         Interface
-3.3.3.3           1   FULL/BDR        00:00:33    10.0.13.2       FastEthernet1/0
+3.3.3.3           1   FULL/DR         00:00:33    10.0.13.2       FastEthernet1/0
 2.2.2.2           1   FULL/DR         00:00:31    10.0.12.2       GigabitEthernet0/0
 ```
 

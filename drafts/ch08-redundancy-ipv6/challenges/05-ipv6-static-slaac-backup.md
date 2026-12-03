@@ -23,6 +23,7 @@ Rooty 把新城的地圖攤開：「R1 的總部 LAN 和 R3 的分部 LAN 之間
 ```
 
 - R1 與 R3 的 g0/0、g0/1 已設好全球位址並 `no shutdown`。
+- 在 Packet Tracer 中 2911 預設沒有序列埠，需加裝 HWIC-2T 模組並設 `clock rate`；僅用 cli-sim 時可忽略。
 - R1 s0/0/0、R2 s0/0/0、R2 s0/0/1、R3 s0/0/1 只下 `ipv6 enable`（只有 link-local）。
 - 所有路由器尚未開 `ipv6 unicast-routing`，也沒有任何 IPv6 靜態路由。
 
@@ -94,18 +95,18 @@ R1# show ipv6 route static
 S   2001:DB8:0:3::/64 [5/0]
      via FE80::2, Serial0/0/0
 ```
-PC：`ipconfig` 顯示 SLAAC 產生的全球位址（EUI-64）與以路由器 link-local 為來源的 default gateway；traceroute 在 R2 那一跳可能逾時（R2 只有 link-local，不可路由），但 ping 成功。
+PC：`ipconfig` 顯示 SLAAC 產生的全球位址（EUI-64）與以路由器 link-local 為來源的 default gateway；traceroute 經 R2 那一跳可能逾時或顯示 link-local 位址（R2 只有 link-local），但 ping 成功。
 
 **故障注入清單（玩家做錯時模擬的現象）**
 
 | 注入的錯誤 | 症狀 |
 |---|---|
-| 沒開 `ipv6 unicast-routing`（R1 或 R3） | PC 的 `ipconfig` 沒有全球位址與 gateway（沒有 RA）；PC 之間 ping 不通，但能 ping 到自己 gateway 的 link-local 時也不穩 |
+| 沒開 `ipv6 unicast-routing`（R1 或 R3） | PC 的 `ipconfig` 沒有全球位址與 gateway（沒有 RA）；PC 之間 ping 不通 |
 | 備援路由只寫 next hop `fe80::2`、沒寫介面 | `%Interface has to be specified for a link-local nexthop`，指令不會進設定 |
 | 主線用 `ipv6 route 2001:db8:0:3::/64 g0/0`（Ethernet directly attached） | 指令能輸入、會出現在路由表，但封包送不出去（NDP 對該目的位址解析不了），ping 失敗 |
 | 備援 AD 沒給（預設 1） | 兩條 AD 相同，同時出現在路由表，變成 ECMP 而不是備援 |
 | R3 沒有回程路由 | PC1 → PC2 的封包過得去，但回不來，ping timeout |
-| 備援 AD 設成 1 以下以外的大數值，但主線 shutdown 後仍沒有備援 | 檢查 R2 是否有兩個方向的路由 |
+| 主線 shutdown 後備援路由出現了但 ping 仍失敗 | 檢查 R2 是否有兩個方向的路由（R1 LAN 與 R3 LAN），以及 R3 的回程備援 |
 
 **常見錯誤**
 

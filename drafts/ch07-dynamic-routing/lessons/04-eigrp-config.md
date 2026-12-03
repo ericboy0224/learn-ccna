@@ -3,7 +3,7 @@ id: ch07-l04
 title: EIGRP 概念、wildcard mask 與基本設定
 days: [25]
 videos: [N8PiZDld6Zc, ffnJ5oBIObY]
-exam: [3.4]
+exam: [3.1, 3.2]
 xp: 10
 ---
 
@@ -29,6 +29,7 @@ Wildcard mask 呢？它就像「**填寫哪幾格可以隨便填**」的表格�
 - 用 **multicast `224.0.0.10`** 溝通（RIPv2 是 `224.0.0.9`）。
 - AD：**內部 90**、**外部（external）170**。路由表代碼是 **`D`**（不是 E）。
 - 沒有 15 hop 限制，反應速度比 RIP 快很多。
+- **考綱提醒**：CCNA 200-301 v1.1 的 3.x 條目沒有要求設定 EIGRP（只在 3.1 路由表代碼、3.2 選路時會看到 `D` 與 AD 90），EIGRP 設定屬「相關主題也可能出現」的補充知識；OSPF 才是必須會設定的協定。
 - 預設 ECMP 最多 4 條；**唯一能做 unequal-cost load balancing（不等成本負載平衡）的 IGP**。
 - 要成為鄰居，**AS 號碼必須相同**（`router eigrp 100` 的 100）。
 
@@ -192,4 +193,4 @@ Routing Protocol is "eigrp 100"
 
 - RFC 7868 — Cisco's Enhanced Interior Gateway Routing Protocol (EIGRP)（multicast `224.0.0.10`、AS 匹配、AD 90/170）：https://datatracker.ietf.org/doc/html/rfc7868
 - Cisco IOS IP Routing: EIGRP Configuration Guide（`router eigrp`、`network` wildcard、`eigrp router-id`、`passive-interface`）：https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/iproute_eigrp/configuration/15-mt/ire-15-mt-book/ire-wid-met.html
-- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 3.1, 3.2）：https://learningnetwork.cisco.com/s/ccna-exam-topics
+- Cisco CCNA 200-301 v1.1 Exam Topics（Exam 3.1, 3.2；EIGRP 設定不在 v1.1 條目內）：https://learningnetwork.cisco.com/s/ccna-exam-topics

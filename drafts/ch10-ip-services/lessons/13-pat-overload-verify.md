@@ -80,7 +80,7 @@ R1(config)# ip nat inside source list 1 interface g0/0 overload
 
 這行的意思：ACL 1 允許的來源，全部換成 **G0/0 的 IP**（例如 `203.0.113.1`），用 port 區分。
 
-> 小細節（Lab 發現）：在已經有 `ip nat inside source list 1 pool POOL1` 的情況下再輸入 `... list 1 interface g0/0 overload`，新的會**直接取代**舊的那一行（Lab 用 `show run | include nat` 驗證過）。舊 pool 還在設定裡，不想留可以 `no ip nat pool POOL1`。
+> 小細節：同一個 ACL 只能綁一個目的地。在已有 `ip nat inside source list 1 pool POOL1` 時再輸入 `... list 1 interface g0/0 overload`，IOS 通常會用新的取代舊的一行；但若該對應仍有使用中的翻譯，IOS 會拒絕並提示 `Dynamic mapping in use`，要先 `clear ip nat translation *`（必要時先移除介面的 `ip nat inside/outside`）再改（Cisco Tech Note 13779）。舊 pool 還在設定裡，不想留可以 `no ip nat pool POOL1`。
 
 **驗證：**
 

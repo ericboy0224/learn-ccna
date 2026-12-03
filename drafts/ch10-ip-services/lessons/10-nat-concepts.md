@@ -74,7 +74,7 @@ PC1 192.168.10.11 ──► R1 ──► Internet ──► Server 198.51.100.53
 
 ### Static NAT 的特性
 
-**Static NAT** 是手動設定的**一對一**對應：一個 inside local ↔ 一個 inside global。因為每台主機都要自己一個公有位址，它**不能節省**公有位址，適合需要「固定對外位址」的伺服器。省位址的技巧（NAT pool、PAT overload）留到 Day 45。
+**Static NAT** 是手動設定的**一對一**對應：一個 inside local ↔ 一個 inside global。因為每台主機都要自己一個公有位址，它**不能節省**公有位址，適合需要「固定對外位址」的伺服器。省位址的技巧（NAT pool、PAT overload）留到 lesson 12–13。
 
 ## 考試會怎麼考
 

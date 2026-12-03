@@ -86,7 +86,7 @@ How many bits in the modulus [512]: 2048
 
 *Mar  1 00:03:12.445: %SSH-5-ENABLED: SSH 1.99 has been enabled
 SW1(config)# enable secret ccna
-SW1(config)# username jeremy secret ccnp
+SW1(config)# username admin secret ccnp
 SW1(config)# ip ssh version 2
 SW1(config)# line vty 0 15
 SW1(config-line)# login local
@@ -129,7 +129,7 @@ System image file is "flash:c2960-lanbasek9-mz.150-2.SE11.bin"
 從路由器或 PC 連線：
 
 ```
-R1# ssh -l jeremy 192.168.99.11
+R1# ssh -l admin 192.168.99.11
 Password:
 SW1> enable
 ```

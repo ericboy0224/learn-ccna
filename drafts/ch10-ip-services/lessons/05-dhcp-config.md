@@ -21,7 +21,7 @@ xp: 10
 - `ip dhcp pool`：一份**房型說明書**（網段、閘道、DNS、租期）。
 - `ip helper-address`：分館櫃台的**對講機**，旅客喊話，它幫你打電話到總館。
 
-比喻在此為止：`ip helper-address` 不是單純「傳話」，而是路由器把 client 的廣播改寫成**單播**、來源換成自己面向 client 的介面位址，再送往 server；而且 `excluded-address` 只是「不發放」，不保證那些位址真的有人在用，衝突時 IOS 會記在 `show ip dhcp conflict`。
+比喻在此為止：`ip helper-address` 不是單純「傳話」，而是路由器把 client 的廣播改成**單播**、在 giaddr 欄位填入自己面向 client 的介面位址，再送往 server；而且 `excluded-address` 只是「不發放」，不保證那些位址真的有人在用，衝突時 IOS 會記在 `show ip dhcp conflict`。
 
 ## 正式說明
 

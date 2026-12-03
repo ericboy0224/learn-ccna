@@ -62,7 +62,7 @@ router rip
 ### passive-interface 與預設路由
 
 - `passive-interface <介面>`（在 router mode 內下）：不再往該介面送 RIP 更新，但仍宣告該介面的網段。給「後面沒有路由器鄰居」的介面（例如接 LAN 的口）。
-- `default-information originate`：把本機的靜態預設路由 `0.0.0.0/0` 再分享給 RIP 鄰居。
+- `default-information originate`：在 RIP 中產生一條預設路由 `0.0.0.0/0` 通告給 RIP 鄰居。多數 Cisco IOS 版本下，RIP 的這個指令**不要求**本機路由表先有預設路由（這點與 OSPF 不同，OSPF 要有預設路由才通告，除非加 `always`）；實際行為依 IOS 版本而異，以官方文件為準。
 - `maximum-paths <1-32>`：ECMP 最大條數；RIP 預設 **4**。
 - `distance <1-255>`：改該協定的 AD。
 
@@ -118,7 +118,7 @@ R    172.16.1.0/28 [120/2] via 10.0.34.1, 00:00:07, FastEthernet2/0
 1. **RIPv1 vs v2**：broadcast vs multicast `224.0.0.9`；classful vs classless。
 2. **hop count 上限 15**；metric 16 = 不可達。
 3. **`network` 不是宣告網段**，而是選介面。`network 10.0.0.0` 會把所有 10.x.x.x 的介面都開起來。
-4. **default-information originate** 要下在「有預設路由」的那台路由器、router config mode 內；下在另一台無效。
+4. **default-information originate** 要在 router config mode 內，下在連往外部（ISP）的邊界路由器上，其他 RIP 路由器才會學到預設路由。不要和 OSPF 的前提搞混（OSPF 需要本機已有預設路由，除非加 `always`）。
 5. **RIP 不看頻寬**：給你兩條不同速度、同 hop 的路，RIP 會 ECMP。
 
 ## Exam Keywords
@@ -178,3 +178,4 @@ R    172.16.1.0/28 [120/2] via 10.0.34.1, 00:00:07, FastEthernet2/0
 - RFC 2453 — RIP Version 2（UDP 520、multicast `224.0.0.9`、hop count 上限 15 / 16 不可達、Update 30s / Invalid 180s / Flush 240s）：https://datatracker.ietf.org/doc/html/rfc2453
 - Cisco IOS IP Routing: RIP Configuration Guide（`version 2`、`no auto-summary`、`passive-interface`、`default-information originate`）：https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/iproute_rip/configuration/15-mt/irr-15-mt-book/irr-cfg-info-prot.html
 - Cisco CCNA 200-301 v1.1 Exam Topics（Exam 3.1）：https://learningnetwork.cisco.com/s/ccna-exam-topics
+- Cisco IOS `timers basic` 指令參考（update 30 / invalid 180 / holddown 180 / flush 240 預設值）：https://cisco.com/E-Learning/bulk/public/tac/cim/cib/using_cisco_ios_software/cmdrefs/timers_basic.htm

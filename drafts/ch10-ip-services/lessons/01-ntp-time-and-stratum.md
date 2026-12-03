@@ -98,7 +98,7 @@ R1(config)#clock summer-time EDT recurring 2 Sunday March 2:00 1 Sunday November
 
 - `clock set` 格式：`hh:mm:ss 日 月 年`（日與月可對調）。
 - `clock timezone JST 9`：名稱隨便取（IOS 不檢查），後面是與 UTC 的小時差；改時區後時鐘顯示會立刻跳 9 小時，記得再校一次。
-- `clock summer-time ... recurring`：每年固定在「第幾個星期幾、幾月、幾點」開始與結束，預設偏移 60 分鐘。上面例子是加拿大規則（3 月第二個星期日開始、11 月第一個星期日結束）。
+- `clock summer-time ... recurring`：每年固定在「第幾個星期幾、幾月、幾點」開始與結束，預設偏移 60 分鐘。上面例子是美國／加拿大的夏令規則（3 月第二個星期日開始、11 月第一個星期日結束）。
 
 ## 考試會怎麼考
 

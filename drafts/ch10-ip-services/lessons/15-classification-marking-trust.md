@@ -135,7 +135,7 @@ Port        Mode             Encapsulation  Status        Native vlan
 Gi1/0/1     on               802.1q         trunking      1
 ```
 
-只有 `Gi1/0/1` 出現在 trunk 清單；電話埠沒有。抓封包觀察：**PC 的訊框沒有 802.1Q 標籤，電話的訊框有標籤，VLAN ID 20**（TCI 欄位的十六進位 `0014` ＝ 十進位 20）。
+只有 `Gi1/0/1` 出現在 trunk 清單；電話埠沒有。抓封包觀察：**PC 的訊框沒有 802.1Q 標籤，電話的訊框有標籤，VLAN ID 20**（TCI 欄位低 12 bit 是 VLAN ID：十六進位 `0014` ＝ 十進位 20；若電話把語音標成 CoS 5，整個 TCI 會是 `A014`，因為最高 3 bit 是 PCP）。
 
 **信任邊界（舊款 Catalyst 3560/3750 風格；CCNA 不考設定，平台不同指令也不同）：**
 

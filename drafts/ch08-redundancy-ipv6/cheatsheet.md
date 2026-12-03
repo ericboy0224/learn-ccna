@@ -9,7 +9,7 @@
 | 標準 | Cisco 專有 | Cisco 專有 | **IETF 開放標準** | Cisco 專有 |
 | 角色 | Active / Standby | Active / Standby | **Master / Backup** | **AVG + 最多 4 AVF** |
 | 群組範圍 | `0–255` | `0–4095` | **`1–255`** (VRID) | `0–1023` |
-| 預設搶佔 | 關閉（需 `preempt`） | 關閉（需 `preempt`） | **啟用** | 關閉 |
+| 預設搶佔 | 關閉（需 `preempt`） | 關閉（需 `preempt`） | **啟用** | AVG 關閉（AVF 啟用） |
 | IPv4 Multicast | `224.0.0.2` | **`224.0.0.102`** | **`224.0.0.18`** | **`224.0.0.102`** |
 | Virtual MAC | `0000.0c07.acXX` | `0000.0c9f.fXXX` | `0000.5e00.01XX` | `0007.b400.XXYY` (`0007.b4xx.xxyy`) |
 | 單子網負載平衡 | 否 | 否 | 否 | **是** |
@@ -51,4 +51,8 @@
   - **一定要開 `ipv6 unicast-routing`**（預設關閉！）。
   - Directly attached（只寫介面）**不可用在 Ethernet**；**link-local next hop 必寫 exit interface**（fully specified）。
   - 浮動靜態路由：末尾加比主路由大的 AD（預設 AD = `1`；備援 OSPF 設 `>110`）。
-  - `show ipv6 route` 裡的 `L FF00::/8 [0/0] via Null0, receive` 是系統內建的群播本機接收路由，不是丟棄。
+  - `show ipv6 route`：`C` 直連 `/64`、`L` 本機位址 `/128`（`receive`）、`S` 靜態；`L FF00::/8 ... Null0, receive` 是 IOS 內建項目，考綱不要求。
+
+## 來源
+
+- Cisco IOS FHRP 設定指南（HSRP／GLBP）、RFC 9568（VRRP）、RFC 9293／768、IANA Port Registry、RFC 4291／4193／5952／8200／4861／4862、Cisco IPv6 Static Routes；詳見各 lesson 的 `## 來源`。

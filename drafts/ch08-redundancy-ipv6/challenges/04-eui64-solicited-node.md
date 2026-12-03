@@ -26,7 +26,7 @@ AI 出 **6 題**（EUI-64 全位址 3、link-local 位址 1、solicited-node 2�
 ## 提示
 
 **L1：** 三步驟：切半、夾 `fffe`、翻第 7 bit。
-**L2：** 第 7 bit 在 MAC 第一個 byte 的第二個 hex 字元：看它加 2（或 XOR 2）。
+**L2：** 第 7 bit 在 MAC 第一個 byte 的第二個 hex 字元：做 XOR 2（`0↔2、1↔3、4↔6、5↔7、8↔a、9↔b、c↔e、d↔f`；注意 2 會變 0，不是變 4，所以不是「加 2」）。
 **L3：** solicited-node 只看最後 6 個 hex 字元（24 bit），前面固定 `ff02::1:ff`。
 
 ## AI-ONLY

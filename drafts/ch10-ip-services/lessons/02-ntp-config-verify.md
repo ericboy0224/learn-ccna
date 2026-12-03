@@ -30,7 +30,7 @@ xp: 10
 
 | 指令 | 角色 | 重點 |
 |---|---|---|
-| `ntp server <ip>` | client 模式 | 可設多台，IOS 自動挑最好的；`prefer` 在多台健康且 stratum 相近的 server 中作為優先加權（平手決勝），但不會硬把不健康或 stratum 明顯較差者拉成主時源 |
+| `ntp server <ip>` | client 模式 | 可設多台，IOS 自動挑最好的；`prefer` 把該 server 標為優先對時來源（仍須通過 NTP 的可信度篩選；細節以官方文件為準） |
 | `ntp master [stratum]` | server 模式（無上游） | 自己當時間來源；預設 stratum **8** |
 | `ntp peer <ip>` | symmetric active | 同層級互相對時並互相備援 |
 | `ntp update-calendar` | 同時更新硬體時鐘 | NTP 預設**不會**更新 calendar |

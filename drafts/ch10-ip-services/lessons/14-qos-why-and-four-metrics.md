@@ -67,7 +67,6 @@ IP 電話需要電，但桌面不一定有插座，所以用 **PoE（Power over 
 
 | 標準 | 別名 | PSE 最大輸出 / PD 可得功率 |
 |---|---|---|
-| Cisco ILP | Cisco 私有（inline power） | 約 7 W（PSE） |
 | 802.3af | PoE（Type 1） | 15.4 W（PSE）／ 12.95 W（PD） |
 | 802.3at | PoE+（Type 2） | 30 W（PSE）／ 25.5 W（PD） |
 | 802.3bt | Type 3 / Type 4 | Type 3：60 W（PSE）／ 51 W（PD）；Type 4：90 W（PSE）／ 71.3 W（PD） |

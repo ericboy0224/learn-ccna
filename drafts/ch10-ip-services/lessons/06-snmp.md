@@ -113,7 +113,7 @@ R1(config)#snmp-server host 192.168.10.100 informs version 3 priv alice
 3. **UDP port**：Agent 161、NMS 162。Get/Set 送 161；Trap/Inform 送 162。
 4. **版本安全**：v1、v2c 的 community 是**明文**；只有 v3 有認證與加密。
 5. **訊息歸類**：讀 = Get/GetNext/GetBulk；寫 = Set；`SetBulk` 不存在。
-6. 預設 community：`public` = RO，`private` = RW。
+6. `public`（RO）與 `private`（RW）只是教材常見的範例字串，**不是**設備預設值（SNMP 預設關閉、沒有預設 community），實務上也不該使用。
 
 ## Exam Keywords
 

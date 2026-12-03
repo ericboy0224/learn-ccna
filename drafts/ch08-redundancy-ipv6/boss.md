@@ -15,7 +15,7 @@ badge: 雙協定新城建築師
 
 ## 劇情開場
 
-叮！IPv6 新城剛剪綵，總控台立刻響起四連發警報：IPv4 備援閘道兩台互搶喊「IP 重複」、抓包軟體滿屏 SYN 與 UDP 埠號、新搬進來的 IPv6 主機拿不到 SLAAC 位址、連跨城備援路由都寫不進路由器！
+叮！IPv6 新城剛剪綵，總控台立刻響起四連發警報：IPv4 備援閘道兩台都自稱 Active、抓包軟體滿屏 SYN 與 UDP 埠號、新搬進來的 IPv6 主機拿不到 SLAAC 位址、連跨城備援路由都寫不進路由器！
 
 Rooty 雙手插袋看著你：「這一章橫跨 FHRP、傳輸層和整個 IPv6。四關連考，答對至少 5/6 題，你才有資格掛上『雙協定新城建築師』的徽章。」
 
@@ -25,7 +25,7 @@ Rooty 雙手插袋看著你：「這一章橫跨 FHRP、傳輸層和整個 IPv6�
 
 ## Stage 1：雙頭 Active 危機（HSRP 排錯）
 
-商業區剛部署完 HSRP，兩台路由器同時跳出 `%IP-4-DUPADDR: Duplicate address 10.10.1.254` 告警。你在 R1 與 R2 查到以下設定：
+商業區剛部署完 HSRP，兩台路由器的 `show standby brief` 竟然都顯示自己是 Active。你在 R1 與 R2 查到以下設定：
 
 ```
 ! R1
@@ -152,3 +152,10 @@ R1(config-if)# no shutdown
 - **通關劇情（引導進入第 9 章）**：
   雙協定網路全面暢通的那一秒，監控室卻傳來新的抱怨：「路是全通了——問題是**太通了**！訪客區隨便都能連線去翻財會伺服器！」Rooty 拿起紅筆在城門口畫了一道線：「接下來是第 9 章——**ACL 關卡**。該請城門守衛上崗了。」
 <!-- /AI-ONLY -->
+
+## 來源
+
+- Cisco IOS XE FHRP Configuration Guide — HSRP version 1/2（版本不相容、虛擬 MAC `0000.0c9f.fXXX`）：https://www.cisco.com/en/US/docs/ios-xml/ios/ipapp_fhrp/configuration/15-0s/fhp-hsrp.html
+- RFC 9293（TCP forward acknowledgment、SYN 消耗序號）、RFC 768、IANA Port Registry
+- RFC 4291、RFC 4861、RFC 4862（EUI-64、Solicited-Node、RA／SLAAC）
+- Cisco IPv6 Static Routes：https://www.cisco.com/c/en/us/support/docs/ip/ip-version-6-ipv6/113361-ipv6-static-routes.html

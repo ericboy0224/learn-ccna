@@ -117,7 +117,7 @@ R1(config)#
 
 **Q2 答案：B。**
 中文大意：ACL 10 序號排滿 1–5 沒空位，哪個真實 IOS 全域指令能將它重排為 10、20、30、40、50？
-解析：`ip access-list resequence <ACL名稱或編號> <起始值> <遞增值>` → `ip access-list resequence 10 10 10`。（提醒：Packet Tracer 不支援此指令。）
+解析：`ip access-list resequence <ACL名稱或編號> <起始值> <遞增值>` → `ip access-list resequence 10 10 10`。（提醒：Packet Tracer 是否支援此指令未經確認。）
 
 **Q3 答案：B。**
 中文大意：編號 ACL 1 現有序號 10、20、40，怎麼不刪整份就在 20 與 40 之間插入規則？

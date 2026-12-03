@@ -113,7 +113,7 @@ R1# delete flash:<舊映像檔名>
 改用 FTP：要先設路由器登入 FTP server 用的帳號密碼（server 上也要有同一組）：
 
 ```
-R2(config)# ip ftp username jeremy
+R2(config)# ip ftp username admin
 R2(config)# ip ftp password ccna
 R2(config)# end
 R2# copy ftp: flash:

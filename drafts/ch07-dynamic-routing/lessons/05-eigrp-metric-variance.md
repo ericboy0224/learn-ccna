@@ -53,7 +53,7 @@ K2、K4、K5 預設是 0，不參與。口語上：**metric ≈ 最慢頻寬 + �
 
 預設 `variance 1`：只有 FD **等於** successor 的路徑才能分攤（就是 ECMP）。
 
-設 `variance N`：FD 小於等於（`≤`）`N × Successor 的 FD`，**而且是 Feasible Successor** 的路徑，也能進路由表並按 metric 比例分流（metric 低的多走一點）。
+設 `variance N`：FD 不超過 `N × Successor 的 FD`，**而且是 Feasible Successor** 的路徑，也能進路由表並按 metric 比例分流（metric 低的多走一點）。（剛好等於邊界值時算不算，各份官方／社群文件寫法不一，本教材所有題目都避開邊界值；細節以官方文件為準。）
 
 重點：**不滿足 feasibility condition 的路徑，variance 再大也不會被用**。
 
