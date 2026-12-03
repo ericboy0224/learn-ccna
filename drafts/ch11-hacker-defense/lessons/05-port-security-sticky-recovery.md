@@ -144,18 +144,30 @@ Sticky = 「**學了就黏**」：學到就黏進 running-config，但不存檔�
 
 ## Check-in
 
-**Q1.** Sticky secure MAC 會出現在哪個設定檔裡？要怎麼讓它在重開機後仍保留？
+**Q1.** Where are dynamically learned **sticky** secure MAC addresses stored, and how do you ensure they survive a switch reload?
+A. In flash memory automatically; no action needed
+B. In `running-config`; you must save them to `startup-config` with `copy running-config startup-config` (or `write memory`)
+C. In the DHCP snooping binding table; enable DAI
+D. In ROMMON; reboot the switch immediately
 
-**Q2.** 哪一條全域指令可以讓因 port security 而 err-disabled 的介面自動恢復？預設多久檢查一次？
+**Q2.** Which global configuration command enables automatic recovery for interfaces err-disabled by port security, and what is the default recovery interval?
+A. `errdisable recovery cause port-security`; 60 seconds
+B. `errdisable recovery cause psecure-violation`; 300 seconds
+C. `errdisable recovery cause bpduguard`; 300 seconds
+D. `switchport port-security recovery`; 180 seconds
 
-**Q3.** 為什麼動態學到合法 MAC 的介面，在重新啟用前一定要先拔掉違規裝置？
+**Q3.** Why should you disconnect the unauthorized device **before** re-enabling an err-disabled port that used dynamic (non-static) secure MAC learning?
+A. Otherwise, the switch cannot accept `no shutdown`
+B. Because dynamically learned secure MACs were cleared when the port went down, so the unauthorized device could be learned as the new legitimate MAC once the port comes back up
+C. Because sticky MAC addresses age out in 1 second
+D. Because the switch will erase its startup-config
 
 <!-- AI-ONLY -->
-**Q1**：running-config；要用 `write memory` 或 `copy running-config startup-config` 存到 startup-config。
-**Q2**：`errdisable recovery cause psecure-violation`；預設間隔 300 秒（可用 `errdisable recovery interval` 修改）。
-**Q3**：動態學來的合法 MAC 在介面關閉時被清掉，重新啟用後若違規裝置先送 frame，它的 MAC 就可能被學成新的合法 MAC。
+**Q1 答案：B。** 中文大意：Sticky secure MAC 存在哪個設定檔？如何讓重開機後仍保留？Sticky 位址會自動寫進 `running-config`，必須執行 `write memory` 或 `copy running-config startup-config` 存檔，重開機才不會遺失。
+**Q2 答案：B。** 中文大意：哪條全域指令啟用 port security 的自動恢復？預設計時多久？指令為 `errdisable recovery cause psecure-violation`，預設計時器為 **300 秒**（5 分鐘，可用 `errdisable recovery interval <秒>` 調整）。
+**Q3 答案：B。** 中文大意：動態學習合法 MAC 的介面恢復前為何必先拔除違規裝置？介面關閉時動態學來的 MAC 已被清除，若沒先拔除違規裝置就直接恢復，違規裝置搶先送 frame 反而會成為新的合法 MAC。
 <!-- /AI-ONLY -->
 
 ## 來源
 
-- https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-9/configuration_guide/sec/b_179_sec_9300_cg/port_security.html
+- Cisco Catalyst 9300 Port Security Configuration Guide（sticky MAC 不會隨 `aging static` 老化、寫入 running-config、errdisable recovery cause `psecure-violation` 與預設 300 秒間隔）— https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-9/configuration_guide/sec/b_179_sec_9300_cg/port_security.html （經 WebSearch 摘要確認，原文未直接開啟）。

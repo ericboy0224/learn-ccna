@@ -14,6 +14,8 @@ topics: [dhcp-exhaustion, spoofing, port-security, dhcp-snooping, err-disabled]
 
 Rooty 把一份值班紀錄丟到你桌上：「早上九點開始，新來的同事全都拿不到 IP。Hex 在公告欄留言說『我只是借了一點點位址』。你來判斷是怎麼回事，然後告訴我該怎麼擋。」
 
+English task: *Analyze the router DHCP pool/binding outputs, Windows `ipconfig /all` (APIPA), and switch MAC address table to identify the attack and CIA impact, explain the temporary remediation sequence, and specify the two Layer 2 switch defenses (Port Security and DHCP Snooping) that mitigate it.*
+
 你要回答四個問題：
 1. 根據證據，這是哪一種攻擊？打的是 CIA 的哪一項？
 2. 為什麼新同事的電腦會出現 `169.254.x.x`？
@@ -88,6 +90,8 @@ Vlan    Mac Address       Type        Ports
 - `169.254.0.0/16` 是什麼、為什麼出現。
 - 一個能讓 R1 位址池立刻釋放的指令，以及「除非先把可疑裝置移除，否則會再被吃光」的觀念。
 - 兩個防禦功能的**名稱**、**關鍵設定指令**、以及各自的運作原理（為什麼能擋）。
+
+English check: *Attack identified as DHCP starvation/exhaustion (DoS impacting Availability), APIPA `169.254.0.0/16` explained, remediation includes disconnecting/shutting down `Fa0/2` before `clear ip dhcp binding *`, and both Port Security (`maximum`) and DHCP Snooping (`limit rate` + uplink `trust`) are configured.*
 
 ## 提示
 

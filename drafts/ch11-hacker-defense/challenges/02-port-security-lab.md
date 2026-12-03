@@ -12,6 +12,8 @@ topics: [port-security, sticky, violation-modes, err-disabled, errdisable-recove
 
 Rooty：「3 台 PC 接在 SW1，SW1 再用一條線接到 SW2。我要你做三件事：(1) SW1 面對 PC 的三個口，只准一個 MAC、違規就關門；(2) SW2 面對 SW1 的上行口，最多 4 個 MAC、違規只記錄不斷線、而且要用 sticky 學；(3) 把違規自動恢復的機制設好。做完，我會當場『換一台電腦』測你。」
 
+English task: *Configure static access ports with Port Security on SW1 (`Fa0/1–3`: max 1, shutdown, aging 60 min) and SW2 (`Gi0/1`: max 4, restrict, sticky MAC learning), enable `errdisable recovery cause psecure-violation` (120s interval), save the sticky config, and verify violation behavior.*
+
 ## 拓樸
 
 ```
@@ -31,6 +33,8 @@ Rooty：「3 台 PC 接在 SW1，SW1 再用一條線接到 SW2。我要你做三
 4. 全域啟用 `psecure-violation` 的自動恢復，間隔 120 秒；用 `show errdisable recovery` 看得到 `psecure-violation Enabled`。
 5. 驗證完設定後要存檔，讓 sticky 位址不會在重開機後消失。
 6. 觸發測試：把 PC1 換成另一個 MAC 的裝置（0050.7966.6899）→ SW1 的 Fa0/1 進入 `Secure-shutdown`；從 SW1 SVI 之外再多一台新裝置經過 SW2 Gi0/1 → 違規計數增加但介面仍 `Secure-up`。你要能說明兩者為何不同。
+
+English check: *SW1 `Fa0/1–3` show `Secure-up` (shutdown, max 1, aging 60), SW2 `Gi0/1` shows `Total/Sticky MAC Addresses : 4` (restrict), `psecure-violation` recovery is enabled at 120s, config is saved, and `shutdown` vs `restrict` violation behavior is explained.*
 
 ## 提示
 

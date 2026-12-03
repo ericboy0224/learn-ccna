@@ -81,14 +81,25 @@ xp: 10
 
 ## Check-in
 
-**Q1.** 客服系統被人灌爆，員工整天無法登入，這主要傷害了 CIA 的哪一項？
+**Q1.** A customer support portal is flooded with traffic and employees cannot log in all day. Which pillar of the CIA triad is primarily compromised?
+A. Confidentiality　B. Integrity　C. Availability　D. Accounting
 
-**Q2.** 「某個舊版軟體存在可被遠端執行程式碼的缺陷」，這句話描述的是 vulnerability、exploit 還是 threat？
+**Q2.** "An unpatched software version contains a flaw that could allow remote code execution." Which security term best describes this flaw?
+A. Exploit　B. Vulnerability　C. Threat　D. Mitigation technique
 
-**Q3.** 真假題：只要買了最好的防毒軟體，PC 被感染的機率就是零。
+**Q3.** Which statement about network security is true?
+A. Installing enterprise antivirus reduces the chance of infection to 0%
+B. No system is 100% secure; mitigation techniques reduce risk and impact rather than guaranteeing absolute immunity
+C. A vulnerability alone means an attack has already occurred
+D. Mitigation techniques only apply to firewalls, not physical access
 
 <!-- AI-ONLY -->
-**Q1 答案**：Availability（可用性）。服務無法使用就是 A 被打破。
-**Q2 答案**：vulnerability（弱點）。它是潛在缺陷；能利用它的程式才是 exploit；想利用它的人或可能性才是 threat。
-**Q3 答案**：假。沒有系統是絕對安全，防毒只能降低機率。
+**Q1 答案：C。** 中文大意：客服系統被灌爆導致整天無法登入，主要破壞 CIA 的哪一項？系統與服務無法在需要時被授權者正常使用，受損的是 **Availability（可用性）**。
+**Q2 答案：B。** 中文大意：「未修補軟體存在遠端執行程式碼缺陷」描述的是哪個詞？潛在的系統缺陷是 **Vulnerability（弱點）**；利用該弱點的程式／工具才是 exploit；弱點可能被利用的風險才是 threat。
+**Q3 答案：B。** 中文大意：關於網路安全，哪個敘述正確？沒有任何系統能達到 100% 絕對安全，緩解措施（mitigation）涵蓋軟硬體與實體防護，目的是降低風險與傷害。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- CCNA 200-301 v1.1 考綱 5.1（Define key security concepts: threats, vulnerabilities, exploits, and mitigation techniques）— https://learningnetwork.cisco.com/s/ccna-exam-topics （經 WebSearch 摘要確認）
+- CIA Triad（Confidentiality、Integrity、Availability）與資安核心定義 — Cisco 安全基礎架構與業界標準（經 WebSearch 摘要確認）。

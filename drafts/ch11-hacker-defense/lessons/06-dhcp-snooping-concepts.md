@@ -36,7 +36,7 @@ xp: 10
 |---|---|
 | OFFER、ACK、NAK | DISCOVER、REQUEST、RELEASE、DECLINE |
 
-（NAK 與 ACK 相反，用來拒絕用戶端的 REQUEST；DECLINE 是用戶端告訴伺服器「這個位址我不能用」，依 RFC 2131 例如位址已被使用。逐字稿的說法較簡化。）
+（NAK 與 ACK 相反，用來拒絕用戶端的 REQUEST；DECLINE 是用戶端依 RFC 2131 告訴伺服器「這個位址我不能用」，例如偵測到位址衝突。）
 
 **DHCP snooping 的判斷流程：**
 1. 在 **trusted** 介面收到 → 直接轉送，不檢查。
@@ -78,18 +78,28 @@ xp: 10
 
 ## Check-in
 
-**Q1.** 在 untrusted 介面收到 DHCP OFFER，交換器怎麼處理？
+**Q1.** How does a switch with DHCP snooping enabled handle a `DHCPOFFER` message received on an **untrusted** port?
+A. Forwards it after checking the CHADDR field
+B. Immediately discards it without forwarding
+C. Adds it to the DHCP snooping binding table
+D. Sends it to the default gateway only
 
-**Q2.** 交換器預設有幾個 trusted 介面？
+**Q2.** When DHCP snooping is first enabled on a switch, how many interfaces are **trusted** by default?
+A. All trunk ports　B. Only GigabitEthernet ports　C. Zero (all interfaces are untrusted by default)　D. All access ports
 
-**Q3.** 冒牌 DHCP 伺服器最終想達成什麼效果（至少說一個）？
+**Q3.** What is the primary goal of a **rogue (spurious) DHCP server** attack (DHCP poisoning)?
+A. To make clients accept the attacker's IP address as their default gateway or DNS server, enabling a man-in-the-middle (MITM) attack
+B. To synchronize switch clocks with NTP
+C. To build a valid DHCP snooping binding table for DAI
+D. To increase switch MAC table capacity
 
 <!-- AI-ONLY -->
-**Q1**：直接丟棄（不做進一步檢查），因為 OFFER 是伺服器訊息。
-**Q2**：0 個，所有介面預設 untrusted。
-**Q3**：讓用戶端把攻擊者當成預設閘道（或 DNS），形成 MITM，可偷看／竄改流量。（耗盡攻擊則是 DoS。）
+**Q1 答案：B。** 中文大意：啟用 DHCP snooping 後，在 untrusted 介面收到 `DHCPOFFER` 怎麼處理？OFFER（以及 ACK、NAK）屬於伺服器訊息，在 untrusted 口一律直接丟棄。
+**Q2 答案：C。** 中文大意：剛啟用 DHCP snooping 時預設有幾個 trusted 介面？0 個；所有介面預設皆為 untrusted，必須由管理者針對連往合法 DHCP 伺服器／relay 的上行口手動設 `ip dhcp snooping trust`。
+**Q3 答案：A。** 中文大意：冒牌 DHCP 伺服器（DHCP poisoning）的主要目標是什麼？搶先回應 OFFER，把攻擊者的位址塞給受害者當作預設閘道或 DNS，藉此發動 MITM（破壞 C 與 I）。（耗盡位址池則是 DHCP starvation／DoS。）
 <!-- /AI-ONLY -->
 
 ## 來源
 
-- https://www.rfc-editor.org/rfc/rfc2131
+- IETF RFC 2131：Dynamic Host Configuration Protocol（DORA、NAK、DECLINE、CHADDR）— https://www.rfc-editor.org/rfc/rfc2131 （經 WebSearch 摘要確認，原文未直接開啟）
+- Cisco：Operate and Troubleshoot DHCP Snooping — https://www.cisco.com/c/en/us/support/docs/ip/dynamic-host-configuration-protocol-dhcp-dhcpv6/217055-operate-and-troubleshoot-dhcp-snooping.html （經 WebSearch 摘要確認）。

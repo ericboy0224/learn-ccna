@@ -95,14 +95,22 @@ Rooty 在白板上寫了一排詞：DoS、spoofing、MITM、phishing……Switch
 
 ## Check-in
 
-**Q1.** 攻擊者把一批 PC 感染後，同時對一個網站發 SYN，這叫什麼？
+**Q1.** An attacker infects thousands of hosts to form a botnet and directs them all to send TCP SYN packets simultaneously to a single web server. Which attack is this?
+A. ARP poisoning　B. DDoS (Distributed Denial of Service)　C. Watering hole　D. Tailgating
 
-**Q2.** ARP spoofing 主要破壞 CIA 的哪些項目？
+**Q2.** Which two pillars of the CIA triad are primarily threatened by an ARP spoofing / man-in-the-middle (MITM) attack? (Choose two.)
+A. Confidentiality　B. Integrity　C. Availability　D. Authentication
 
-**Q3.** 一封只寄給 A 公司財務部員工的假銀行信，最貼切的名稱是？
+**Q3.** An attacker sends a spoofed bank email specifically targeted at the finance department of Company A. What is the most accurate term for this social engineering attack?
+A. Vishing　B. Smishing　C. Spear phishing　D. Tailgating
 
 <!-- AI-ONLY -->
-**Q1**：DDoS（分散式阻斷服務），這批受感染的 PC 構成 botnet。
-**Q2**：Confidentiality 與 Integrity（偷看與竄改），不是 Availability。
-**Q3**：Spear phishing（針對特定對象；若對象是高階主管則是 whaling）。
+**Q1 答案：B。** 中文大意：攻擊者感染大量主機組成殭屍網路，同時向單一網站發送 SYN 封包，這是什麼攻擊？由多台受感染主機（botnet）同時發動阻斷服務攻擊稱為 **DDoS**（打的是 Availability）。
+**Q2 答案：A、B。** 中文大意：ARP spoofing／MITM 攻擊主要威脅 CIA 的哪兩項？（選兩個）中間人可竊聽（破壞 **Confidentiality**）與竄改封包內容（破壞 **Integrity**）。
+**Q3 答案：C。** 中文大意：專門針對 A 公司財務部員工寄送的偽造銀行詐騙信，最精確的名稱是？針對特定組織或群體的釣魚信稱為 **Spear phishing**（若鎖定高階主管則是 whaling；電話是 vishing；簡訊是 smishing）。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- CCNA 200-301 v1.1 考綱 5.1（Threats, vulnerabilities, exploits, and mitigation techniques）— https://learningnetwork.cisco.com/s/ccna-exam-topics （經 WebSearch 摘要確認）
+- 常見網路攻擊分類（DoS／DDoS、SYN flood、Spoofing、Reflection/Amplification、ARP poisoning MITM、Virus／Worm／Trojan、Social engineering）— 經 WebSearch 查詢 Cisco 資安文件摘要確認。

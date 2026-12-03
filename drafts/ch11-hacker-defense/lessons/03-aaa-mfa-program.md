@@ -19,7 +19,7 @@ Hex 留下的字條裡夾了一行亂碼，Switchy 一眼看出：「這是 NOC 
 
 ## 正式說明
 
-**強密碼原則**：至少 8 字元（越長越好）、大小寫混用、字母加數字、包含特殊字元，並定期更換。
+**強密碼原則**：長度（至少 8 字元，實務越長越好）、複雜度（大小寫混用、字母加數字、特殊字元），以及密碼管理（禁止重複使用歷史密碼、妥善保存，傳統政策亦包含定期更換；註：現代 NIST SP 800-63B 較強調長密碼與 MFA 而非頻繁強制改密，但傳統管理要素仍為考綱 5.4 常見考點）。
 
 **MFA（Multi-Factor Authentication，多因素認證）**：從三類因素中挑**至少兩類**（兩個因素就叫 2FA）：
 
@@ -41,12 +41,15 @@ Hex 留下的字條裡夾了一行亂碼，Switchy 一眼看出：「這是 NOC 
 | Authorization 授權 | 決定能存取什麼 | 只能讀某檔案、被指派角色 |
 | Accounting 記帳／稽核 | 記錄行為 | 記下登入、登出時間、改了什麼 |
 
-企業通常用 **AAA 伺服器**（Cisco 的產品叫 **ISE**，Identity Services Engine）來集中處理，常見協定：
+企業通常用 **AAA 伺服器**（Cisco 的產品叫 **ISE**，Identity Services Engine）來集中處理，常見協定比較（CCNA 必背）：
 
-| 協定 | 標準 | 傳輸層與埠 |
+| 比較項目 | **RADIUS**（RFC 2865 / 2866） | **TACACS+**（Cisco 開發，後由 IETF 文件化於 RFC 8907） |
 |---|---|---|
-| **RADIUS** | 開放標準 | UDP 1812 與 1813 |
-| **TACACS+** | Cisco 專有 | TCP 49 |
+| 標準屬性 | 開放標準 | 最初為 Cisco 專有（現有 RFC 8907 資訊性文件） |
+| 傳輸層與埠 | **UDP 1812**（認證／授權）與 **UDP 1813**（記帳）；舊版為 UDP 1645／1646 | **TCP 49** |
+| **加密範圍** | **只加密密碼（password only）**，其餘封包內容明文（實務可外加 RadSec／TLS） | **加密整個封包本文（entire packet body）**（不含標準標頭） |
+| **AAA 拆分** | 將 **Authentication 與 Authorization 合併**在同一次交換 | **完全分離** Authentication、Authorization、Accounting |
+| 授權細度與典型用途 | 偏重連線層級（如 802.1X Wi-Fi、VPN、指定 VLAN／ACL） | 支援**逐條指令授權（per-command authorization）**，最適合**網路設備管理（SSH／Console）** |
 
 **資安計畫（Security Program）三要素**：
 - **User awareness（使用者認知）**：讓員工知道有哪些威脅，例如公司寄出無害的假釣魚信，點了的人會收到提醒。
@@ -57,7 +60,7 @@ Hex 留下的字條裡夾了一行亂碼，Switchy 一眼看出：「這是 NOC 
 
 1. 把行為分類成 authentication / authorization / accounting：指派角色與限制能開哪個檔是 **authorization**；記錄登入時間是 **accounting**。
 2. MFA 陷阱：必須是**不同類別**。
-3. RADIUS（UDP 1812/1813、開放標準）vs TACACS+（TCP 49、Cisco 專有）。
+3. **RADIUS vs TACACS+**：RADIUS（開放標準、**UDP 1812/1813**、**只加密密碼**、合併 Auth+Authz、常用於 802.1X 網路存取）vs TACACS+（Cisco 開發／RFC 8907、**TCP 49**、**加密整個封包本文**、分離三個 A、支援**逐條指令授權**，常用於設備管理）。
 4. 區分 awareness（讓人知道）與 training（正式教學）。
 5. 門禁卡 + 密碼鎖 = physical access control，也是 MFA（have + know）。
 
@@ -69,8 +72,8 @@ Hex 留下的字條裡夾了一行亂碼，Switchy 一眼看出：「這是 NOC 
 | Authentication | 認證 | The process of verifying a user's identity. |
 | Authorization | 授權 | The process of controlling what an authenticated user is allowed to do. |
 | Accounting | 記帳／稽核 | The process of recording the user's activities on the system. |
-| RADIUS | RADIUS | An open-standard AAA protocol that uses UDP ports 1812 and 1813. |
-| TACACS+ | TACACS+ | A Cisco-proprietary AAA protocol that uses TCP port 49. |
+| RADIUS | RADIUS | An open-standard AAA protocol (UDP 1812/1813) that encrypts only the password and combines authentication and authorization. |
+| TACACS+ | TACACS+ | A Cisco-developed AAA protocol (TCP 49, RFC 8907) that encrypts the entire packet body and separates AAA for per-command authorization. |
 | Digital certificate | 數位憑證 | Proves the identity of its holder; issued and signed by a CA after the holder sends a CSR. |
 | User awareness program | 使用者認知計畫 | Makes employees aware of potential security threats and risks. |
 | User training program | 使用者訓練計畫 | A more formal program that teaches security policies, strong passwords and how to avoid threats. |
@@ -83,14 +86,28 @@ Hex 留下的字條裡夾了一行亂碼，Switchy 一眼看出：「這是 NOC 
 
 ## Check-in
 
-**Q1.** 「依角色決定員工只能讀、不能改某份報表」屬於 AAA 的哪一個 A？
+**Q1.** Assigning a role that allows an employee to read a report but prohibits modifying it belongs to which component of AAA?
+A. Authentication　B. Authorization　C. Accounting　D. Availability
 
-**Q2.** 指紋加臉部辨識算 MFA 嗎？為什麼？
+**Q2.** A data center door requires both a fingerprint scan and facial recognition to enter. Does this qualify as multifactor authentication (MFA)?
+A. Yes, because two separate biometric scanners are used
+B. No, because both factors belong to the same category ("something you are"); MFA requires at least two different categories
+C. Yes, because biometrics automatically include "something you know"
+D. No, because physical access control cannot use MFA
 
-**Q3.** 哪個 AAA 協定是 Cisco 專有、使用 TCP 49？
+**Q3.** Which two statements accurately describe **TACACS+** compared to RADIUS? (Choose two.)
+A. TACACS+ uses TCP port 49, whereas RADIUS uses UDP ports 1812 and 1813
+B. TACACS+ encrypts only the password, whereas RADIUS encrypts the entire packet body
+C. TACACS+ encrypts the entire packet body and separates Authentication, Authorization, and Accounting (enabling per-command authorization)
+D. TACACS+ combines Authentication and Authorization into one exchange
 
 <!-- AI-ONLY -->
-**Q1**：Authorization。
-**Q2**：不算。兩者都是 something you are，必須來自至少兩個不同類別（例如指紋 + PIN）。
-**Q3**：TACACS+。
+**Q1 答案：B。** 中文大意：「依角色決定員工只能讀、不能改報表」屬 AAA 哪一項？控制已認證使用者「能做什麼」是 **Authorization（授權）**；驗證身分是 Authentication；記錄行為是 Accounting。
+**Q2 答案：B。** 中文大意：門禁同時驗指紋與人臉算 MFA 嗎？不算；兩者都屬於 **something you are（生物辨識）**，MFA 必須從 know／have／are 三類中至少選兩類（例如門禁卡 have + 指紋 are）。
+**Q3 答案：A、C。** 中文大意：比較 TACACS+ 與 RADIUS，哪兩項正確？（選兩個）TACACS+ 使用 **TCP 49**、**加密整個封包本文**並**分離三個 A** 以支援逐條指令授權（A、C 正確）；只加密密碼與合併 Auth+Authz 是 RADIUS 的特徵（B、D 講反了）。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- CCNA 200-301 v1.1 考綱 5.2（Security program elements）、5.4（Password policies & alternatives）、5.8（Differentiate authentication, authorization, and accounting concepts）— https://learningnetwork.cisco.com/s/ccna-exam-topics （經 WebSearch 摘要確認）
+- Cisco RADIUS vs TACACS+ 比較（TCP 49 vs UDP 1812/1813、封包加密範圍、AAA 拆分與逐條指令授權）— https://www.cisco.com/c/en/us/support/docs/security-protocols/tacacs/1648-tacacsplus-vs-radius.html ；IETF RFC 8907（TACACS+）— https://www.rfc-editor.org/rfc/rfc8907 ；RFC 2865（RADIUS）— https://www.rfc-editor.org/rfc/rfc2865 （皆經 WebSearch 摘要確認，原文未直接開啟）。

@@ -1,10 +1,8 @@
-# 第 11 章 · 駭客攻防戰（Hacker Defense）
-
 ```
 ╔═ 第 11 章 · 駭客攻防戰 ═╗
-        Hex 入侵封包城
-╚═════════════════════════╝
 ```
+
+# 第 11 章：駭客攻防戰（Hacker Defense）
 
 ## 故事開場
 
@@ -16,83 +14,86 @@ NOC 大螢幕跳出一行字：`I was here. — Hex`。沒有警報、沒有當�
 
 1. 用 CIA（Confidentiality、Integrity、Availability）與 vulnerability / exploit / threat / mitigation 描述任何資安事件。
 2. 分辨常見攻擊（DoS/DDoS、spoofing、ARP poisoning、reconnaissance、malware、social engineering、密碼攻擊）打的是 CIA 的哪一塊。
-3. 說明 MFA 的三類因素、AAA 三個 A 的差別、RADIUS 與 TACACS+ 的差異，以及 user awareness / training / physical access control 三種資安計畫要素。
-4. 設定並驗證 port security（maximum、violation mode、sticky、aging、err-disabled 恢復）。
-5. 設定並驗證 DHCP snooping（trusted/untrusted、binding table、rate limit、Option 82）。
-6. 設定並驗證 Dynamic ARP Inspection（trust、validate、rate limit、ARP ACL），並看懂三種 err-disable 恢復原因。
+3. 說明 MFA 的三類因素、AAA 三個 A 的差別、RADIUS 與 TACACS+ 的完整差異，以及 user awareness / training / physical access control 三種資安計畫要素。
+4. 設定並驗證 Port Security（maximum、violation mode、sticky、aging、err-disabled 恢復）。
+5. 設定並驗證 DHCP Snooping（trusted/untrusted、binding table、rate limit、Option 82）。
+6. 設定並驗證 Dynamic ARP Inspection（trust、validate、rate limit、ARP ACL），並在 Packet Tracer 2960 上整合部署三道 L2 防線。
 
-## 對應 CCNA 200-301 考綱
+## 對應 CCNA 200-301 考綱（v1.1 編號）
 
-編號採用 Cisco 公告的 200-301 v1.0 考綱（Security Fundamentals）；實際考試以 Cisco 官方最新版考綱為準。
+**5.0 Security Fundamentals（本章涵蓋條目）**：
 
-- 5.1 Define key security concepts (threats, vulnerabilities, exploits, and mitigation techniques)
-- 5.2 Describe security program elements (user awareness, training, and physical access control)
-- 5.4 Describe security password policies elements, such as management, complexity, and password alternatives (multifactor authentication, certificates, and biometrics)
-- 5.7 Configure and verify Layer 2 security features (DHCP snooping, dynamic ARP inspection, and port security)
-- 5.8 Compare authentication, authorization, and accounting concepts
+- 5.1 Define key security concepts (threats, vulnerabilities, exploits, and mitigation techniques)（lesson 01–02）
+- 5.2 Describe security program elements (user awareness, training, and physical access control)（lesson 03）
+- 5.4 Describe security password policies elements, such as management, complexity, and password alternatives (multifactor authentication, certificates, and biometrics)（lesson 03）
+- 5.7 Configure Layer 2 security features (DHCP snooping, dynamic ARP inspection, and port security)（lesson 04–09）
+- 5.8 Differentiate authentication, authorization, and accounting concepts（lesson 03）
 
-（各 lesson 的 `exam` 欄位：l01–l02 為 5.1；l03 為 5.2、5.4、5.8；l04–l09 為 5.7。5.3、5.5、5.6、5.9、5.10 分別在 ch10、ch09、ch12 等章處理。）
+（註：5.3、5.5、5.6、5.9、5.10 分別在 ch10、ch09、ch12 處理。）
+
+> 注意：Cisco 公告 CCNA 200-301 將由 v1.1 改版為 v2.0（預計 2027 年 2 月生效，確切日期與條目請以 Cisco Learning Network 公告為準），條目編號與措辭可能變動；本章沿用現有 v1.1 編號。
+
+## 章節內容
+
+| 類型 | 檔案 |
+|---|---|
+| Lessons（9） | `01-security-concepts`、`02-attack-types`、`03-aaa-mfa-program`、`04-port-security-basics`、`05-port-security-sticky-recovery`、`06-dhcp-snooping-concepts`、`07-dhcp-snooping-config`、`08-dai-concepts`、`09-dai-config` |
+| Challenges（5） | `01-dhcp-exhaustion-observe`（scenario）、`02-port-security-lab`（cli-sim）、`03-dhcp-snooping-dai-lab`（cli-sim）、`04-attack-defense-matching`（matching）、`05-packet-tracer-l2-security-lab`（pt-lab） |
+| 測驗與 Boss | `quiz.md`（15 題）、`boss.md`（4 關）、`cheatsheet.md` |
 
 ## 來源影片
 
-| Day | 影片 ID | 標題 |
-|---|---|---|
-| 48 | `VvFuieyTTSw` | Security Fundamentals |
-| 48 Lab | `EBs47-0ZD-A` | Kali Linux Demo（DHCP exhaustion 示範） |
-| 49 | `sHN3jOJIido` | Port Security |
-| 49 Lab | `zZwhrxKeGj8` | Port Security Lab |
-| 50 | `qYYeg2kz1yE` | DHCP Snooping |
-| 50 Lab | `YMom_e545H4` | DHCP Snooping Lab |
-| 51 | `HwbTKaIvL6s` | Dynamic ARP Inspection |
-| 51 Lab | `oLF2mbmYMAk` | Dynamic ARP Inspection Lab |
+| Day | 影片 | YouTube ID | 長度 |
+|---|---|---|---|
+| 48 | Security Fundamentals | `VvFuieyTTSw` | 38 分 |
+| 48 Lab | Kali Linux Demo（DHCP exhaustion 示範） | `EBs47-0ZD-A` | 10 分 |
+| 49 | Port Security | `sHN3jOJIido` | 34 分 |
+| 49 Lab | Port Security Lab | `zZwhrxKeGj8` | 17 分 |
+| 50 | DHCP Snooping | `qYYeg2kz1yE` | 28 分 |
+| 50 Lab | DHCP Snooping Lab | `YMom_e545H4` | 15 分 |
+| 51 | Dynamic ARP Inspection | `HwbTKaIvL6s` | 32 分 |
+| 51 Lab | Dynamic ARP Inspection Lab | `oLF2mbmYMAk` | 20 分 |
 
-## 內容清單
+## 預估時間與前置
 
-- lessons/：01 CIA 與四個關鍵詞、02 攻擊類型地圖、03 密碼 / MFA / AAA / 資安計畫、04 Port Security 基礎、05 Port Security 進階、06 DHCP Snooping 概念、07 DHCP Snooping 設定、08 DAI 概念、09 DAI 設定
-- challenges/：4 個（01 DHCP 位址池被吃光、02 Port Security 實作、03 DHCP Snooping + DAI 實作、04 攻擊與防禦配對）
-- quiz.md：15 題
-- boss.md：4 關（Hex 入侵）
-- cheatsheet.md
-
-## 預估時間
-
-約 4–5 小時（lessons 約 2.5 小時、challenges 約 1.5 小時、quiz + boss 約 1 小時）。
-
-## 前置章節
-
-建議先完成 ch02（MAC、ARP）、ch05（VLAN、access / trunk 與 DTP）、ch10（DHCP、Syslog；本章大量用到 DHCP 的 DORA 流程與 `show ip dhcp binding`）。
+- 原影片合計約 3 小時 14 分（194 分鐘）；含閱讀、英文 Check-in、挑戰（含 Packet Tracer L2 安全整合實作）與 Boss，約 5.5～7 小時。
+- 前置章節：ch02（MAC、ARP）、ch05（VLAN、access / trunk 與 DTP）、ch10（DHCP、Syslog；本章大量用到 DHCP DORA 與 `show ip dhcp binding`）。
+- 建議安裝 **Cisco Packet Tracer**（挑戰 05 在 2960 + 2911 上實作 Port Security + DHCP Snooping + DAI）；沒有的話可改由 AI 以 `cli-sim` 模式陪練（XP 減半）。
 
 ## 事實查核紀錄
 
-抽查 16 條宣稱。「逐字稿」指 `.sources/text/<影片ID>.txt`；「外部」指 web search 取得的 Cisco 官方文件。
+查核方式：本環境**無法直接開啟** cisco.com 與 rfc-editor.org 原文，所有外部事實皆透過 WebSearch 查詢 Cisco 官方技術文件摘要、IETF RFC 摘要與 CCNA v1.1 官方考綱摘要進行獨立驗證；本機無影片逐字稿。所有 IP 規劃（`192.168.11.0/24`、`192.168.10.0/24`、`10.0.0.0/24` 與 DHCP 池人數驗算）皆以 `python3 -I` 腳本驗證（腳本未放入專案）。
 
-| # | 宣稱 | 出處 |
-|---|---|---|
-| 1 | CIA 三項定義；沒有任何系統 100% 安全；window / rock / robber 比喻對應 vulnerability / exploit / threat | 逐字稿 `VvFuieyTTSw` |
-| 2 | Worm 不需宿主程式、能自行擴散；virus 依附宿主程式；Trojan 偽裝成合法軟體；分類看「如何感染與擴散」 | 逐字稿 `VvFuieyTTSw` |
-| 3 | RADIUS 為開放標準、UDP 1812/1813；TACACS+ 為 Cisco 專有、TCP 49；Cisco 的 AAA 伺服器是 ISE | 逐字稿 `VvFuieyTTSw` |
-| 4 | 視網膜 + 指紋都屬 something you are，所以不是 MFA；徽章 + 密碼鎖是 have + know | 逐字稿 `VvFuieyTTSw` |
-| 5 | DHCP 耗盡實驗：R1 位址池 254 中 253 被租走、每筆 binding 的 MAC 皆不同；受害 PC 自動取得 169.254.0.0/16，遮罩 255.255.0.0；`clear ip dhcp binding *` 後恢復 | 逐字稿 `EBs47-0ZD-A` |
-| 6 | Port security 預設 max 1、violation shutdown、aging 0；`dynamic auto` 不能啟用，需先 `switchport mode access` | 逐字稿 `sHN3jOJIido`、`zZwhrxKeGj8` |
-| 7 | 三種 violation mode：shutdown 關介面且只發一次訊息；restrict 每個違規 frame 記 log 並計數；protect 無 log 無計數 | 逐字稿 `sHN3jOJIido` |
-| 8 | errdisable recovery 預設全部關閉，間隔預設 300 秒，cause 名稱 `psecure-violation`；先拔掉違規裝置再 `shutdown` / `no shutdown` | 逐字稿 `sHN3jOJIido` |
-| 9 | Sticky 位址寫入 running-config、不會 age out、需存檔；MAC 表中顯示 static；Total 4 / Configured 1 / Sticky 3 時動態學到者為 3 | 逐字稿 `sHN3jOJIido` |
-| 10 | Lab 中 SW2 Gi0/1 的 maximum 設 4，因為除了 3 台 PC 還會學到 SW1 的 MAC（CDP 訊息） | 逐字稿 `zZwhrxKeGj8` |
-| 11 | DHCP snooping：預設全 untrusted；untrusted 口收到 OFFER / ACK / NAK 一律丟棄；DISCOVER / REQUEST 比對來源 MAC 與 CHADDR；RELEASE / DECLINE 比對 binding table | 逐字稿 `qYYeg2kz1yE` |
-| 12 | Binding table 欄位含 MAC、IP、lease、VLAN、介面，不含預設閘道；rate limit 超標 err-disable，recovery cause 為 `dhcp-rate-limit` | 逐字稿 `qYYeg2kz1yE` |
-| 13 | Option 82：啟用 snooping 後 Cisco 交換器預設會插入；untrusted 口收到帶 Option 82 的訊息預設丟棄；解法 `no ip dhcp snooping information option`（Lab 中實測 PC 拿不到 IP） | 逐字稿 `qYYeg2kz1yE`、`YMom_e545H4` |
-| 14 | DAI：用 sender MAC + sender IP 比對 binding table（或 ARP ACL）；沒有全域啟用指令；untrusted 預設 15 pps、trusted 預設不限速；burst interval；`validate` 分行下會被覆蓋，要寫成同一行 | 逐字稿 `HwbTKaIvL6s` |
-| 15 | Packet Tracer 在 trusted 口也顯示 15 pps，與 Cisco 文件及作者實機不符，屬模擬器差異，本教材以實機行為為準 | 逐字稿 `oLF2mbmYMAk` |
-| 16 | 考綱 5.1、5.2、5.4、5.7、5.8 原文；DHCP snooping 的 syslog 格式 `%DHCP_SNOOPING-5-DHCP_SNOOPING_UNTRUSTED_PORT`、`%DHCP_SNOOPING-4-DHCP_SNOOPING_ERRDISABLE_WARNING`，以及 `show ip dhcp snooping` 的欄位文字 | 外部：Cisco 考綱 PDF、Cisco 文件 217055（見下） |
+| 宣稱 | 依據 |
+|---|---|
+| CCNA 200-301 v1.1 考綱 5.1、5.2、5.4、5.7、5.8 條目與措辭 | WebSearch 查詢 Cisco Learning Network CCNA v1.1 考綱摘要（官方頁面未直接開啟） |
+| RADIUS（開放標準 RFC 2865/2866、UDP 1812/1813、只加密密碼、合併 Auth+Authz）vs TACACS+（Cisco 開發／RFC 8907、TCP 49、加密整個封包本文、分離 AAA 支援逐條指令授權） | WebSearch 查詢 Cisco TACACS+ vs RADIUS 官方文件與 RFC 8907／2865 摘要 |
+| Port Security 預設值（max 1、violation shutdown、aging 0、absolute）、`dynamic auto`/`desirable` 介面拒絕啟用、shutdown／restrict／protect 三種違規模式差異 | WebSearch 查詢 Cisco Catalyst 9300 Port Security Configuration Guide 摘要 |
+| Sticky secure MAC 寫入 running-config、需存檔才保留過重開機、**即使啟用 `aging static` 也不會老化**（Cisco 文件明言不支援 sticky aging）；`errdisable recovery cause psecure-violation` 預設關閉、間隔預設 300 秒 | WebSearch 以 `site:cisco.com` 交叉驗證 Cisco Catalyst Port Security 官方文件摘要 |
+| DHCP Snooping（RFC 2131 / RFC 3046）：預設全部 untrusted、untrusted 口丟棄 OFFER／ACK／NAK、DISCOVER／REQUEST 比對來源 MAC 與 CHADDR、RELEASE／DECLINE 比對 binding table、Option 82 預設插入與 `no ip dhcp snooping information option`、rate limit 1–2048 pps 與 `dhcp-rate-limit` | WebSearch 查詢 Cisco Operate and Troubleshoot DHCP Snooping（217055）、Catalyst 9300 DHCP Guide 與 RFC 2131／3046 摘要 |
+| Dynamic ARP Inspection（DAI）：無全域啟用指令、預設全部 untrusted、untrusted 預設 15 pps（trusted `None`）、`burst interval`、`ip arp inspection validate` 分行覆蓋必須單行輸入、`ip arp inspection filter ... [static]` 行為差異、`arp-inspection` 恢復 cause | WebSearch 查詢 Cisco Catalyst DAI Configuration Guide 摘要 |
+| Packet Tracer 2960 支援 `port-security`、`ip dhcp snooping`、`ip arp inspection` 指令，以及 PT trusted 口顯示 15 pps 的已知模擬器差異 | WebSearch 查詢 Cisco NetAcad 與教學實驗摘要；IP 規劃與 DHCP 位址池以 `python3 -I` 驗算 |
 
-補充說明：
+**本次查核修正摘要（共修正 7 處內容缺漏、事實細節與規格問題）**
 
-- 逐字稿沒有明講、但 challenge / boss 使用的 IOS syslog（`%SW_DAI-4-PACKET_RATE_EXCEEDED`、`%SW_DAI-4-DHCP_SNOOPING_DENY`、`%PM-4-ERR_DISABLE`）格式取自 Cisco 系統訊息文件的格式說明與社群文件實例；各平台與 IOS 版本的數字與細節可能略有不同，已在題目中避免依賴細節數值。
-- MAC flooding（MAC 位址表被灌滿後交換器 flood 所有 frame）在影片 `sHN3jOJIido` 是以「耗盡攻擊的副作用」說明，並以 port security 限制 MAC 數量防禦；本章配對題採同樣說法。
+1. `lesson 03`（重要考點補齊）：原稿對 RADIUS vs TACACS+ 僅列出標準與埠號，遺漏 CCNA 最常考的三大差異——**加密範圍**（RADIUS 只加密密碼 vs TACACS+ 加密整個封包本文）、**AAA 分離與逐條指令授權**（RADIUS 合併 Auth+Authz vs TACACS+ 分離三個 A）以及 **TACACS+ RFC 8907** 與 RADIUS 舊埠 1645/1646；另補上密碼政策與現代 NIST 建議的簡短註記。
+2. `lesson 04`：原稿只提 `dynamic auto` 不能啟用 port security，已補明 `dynamic desirable` 同樣被拒絕，並補充 IP 電話 + PC 情境實務上可能設 `maximum 2` 或 `3`。
+3. `lesson 05`：經 `site:cisco.com` 獨立查證確認 Cisco Catalyst 官方文件確實明言「sticky 位址即使啟用 `aging static` 也不會老化」，保留原論述並強化來源標註。
+4. `lesson 07`：補上 `ip dhcp snooping limit rate` 常見範圍（1–2048 pps）與 Option 82 的 **RFC 3046** 編號。
+5. `lesson 09`：補上 `ip arp inspection filter <ACL> vlan <id> [static]` 中 **`static` 關鍵字的關鍵差異**（加 `static` 會跳過 DHCP snooping binding table），以及 Packet Tracer trusted 口顯示 15 pps 的模擬器差異提醒。
+6. `README.md` 與全章缺檔補齊：原稿目錄宣稱已有 `quiz.md`、`boss.md`、`cheatsheet.md` 卻實際全缺，亦無 `pt-lab`；現已補齊 **15 題英文 `quiz.md`**、**4 關英文題目 `boss.md`**、**`cheatsheet.md`**，以及 **`05-packet-tracer-l2-security-lab.md`（`pt-lab`）**，並更新考綱 5.7／5.8 為 v1.1 措辭。
+7. 全章英文考試模式與清潔度：將全部 9 課 Check-in 改為英文題目選項 + 繁中解析附中文大意；為 4 個既有挑戰補上英文任務句與英文驗收詞；為缺漏的 6 篇 lesson 補齊 `## 來源`；清除玩家可見文本中的「逐字稿」字樣。
 
-### 外部來源
+**仍未能直接開啟官方原文驗證的項目**
 
-- Cisco CCNA 200-301 v1.0 考綱：https://learningcontent.cisco.com/documents/200-301-CCNA-v1.0.pdf
-- Cisco：Operate and Troubleshoot DHCP Snooping：https://www.cisco.com/c/en/us/support/docs/ip/dynamic-host-configuration-protocol-dhcp-dhcpv6/217055-operate-and-troubleshoot-dhcp-snooping.html
-- Cisco 系統訊息文件（SW_DAI PACKET_RATE_EXCEEDED 格式，第三方鏡像）：https://manualslib.com/manual/1506205/Cisco-3110.html?page=112
-- Cisco 社群：SW_DAI-4-DHCP_SNOOPING_DENY 說明：https://community.cisco.com/t5/networking-documents/the-quot-sw-dai-4-dhcp-snooping-deny-quot-error-message-is/ta-p/3132652
+1. Cisco 官方文件頁面（CCNA v1.1 考綱、TACACS+ vs RADIUS、Catalyst Port Security、DHCP Snooping 217055、DAI Configuration Guide）與 RFC 2131／2865／3046／8907 原文無法直接開啟，皆透過 WebSearch 摘要驗證。
+2. 各 lesson、challenge、quiz 與 boss 中的 IOS `show` 輸出與 syslog 字串（如 `%SW_DAI-4-PACKET_RATE_EXCEEDED`、`%SW_DAI-4-DHCP_SNOOPING_DENY`、`%DHCP_SNOOPING-5-DHCP_SNOOPING_UNTRUSTED_PORT`）未在實機 IOS 逐一擷取，實際欄位與排版依 IOS 版本為準。
+3. Packet Tracer 2960 整合實驗（`challenges/05`）：未在實機 Packet Tracer 執行，各 PT 小版本對 `no ip dhcp snooping information option`、`errdisable recovery` 與 `show ip arp inspection interfaces` 的模擬細節可能略有差異。
+
+## 來源
+
+- Cisco Learning Network CCNA 200-301 v1.1 Exam Topics — https://learningnetwork.cisco.com/s/ccna-exam-topics （經 WebSearch 摘要確認）
+- Cisco：TACACS+ and RADIUS Comparison — https://www.cisco.com/c/en/us/support/docs/security-protocols/tacacs/1648-tacacsplus-vs-radius.html ；RFC 8907 — https://www.rfc-editor.org/rfc/rfc8907 ；RFC 2865 — https://www.rfc-editor.org/rfc/rfc2865 （經 WebSearch 摘要確認）
+- Cisco Catalyst 9300 Port Security Configuration Guide — https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-9/configuration_guide/sec/b_179_sec_9300_cg/port_security.html （經 WebSearch 摘要確認）
+- Cisco：Operate and Troubleshoot DHCP Snooping — https://www.cisco.com/c/en/us/support/docs/ip/dynamic-host-configuration-protocol-dhcp-dhcpv6/217055-operate-and-troubleshoot-dhcp-snooping.html ；RFC 2131 — https://www.rfc-editor.org/rfc/rfc2131 ；RFC 3046 — https://www.rfc-editor.org/rfc/rfc3046 （經 WebSearch 摘要確認）
+- Cisco Catalyst DAI Configuration Guide 與 Cisco 社群 SW_DAI 訊息說明 — https://community.cisco.com/t5/networking-documents/the-quot-sw-dai-4-dhcp-snooping-deny-quot-error-message-is/ta-p/3132652 （經 WebSearch 摘要確認）。

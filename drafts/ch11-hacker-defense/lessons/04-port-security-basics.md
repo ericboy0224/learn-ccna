@@ -31,7 +31,7 @@ Hex 的第一步棋很土：趁午休，把一台自己的筆電插進會議室�
 - 違規動作（violation mode）= **shutdown**。
 - Aging time = 0（不會過期）。
 
-**前提**：介面必須是靜態 **access** 或 **trunk**。預設的 `dynamic auto` 會被拒絕：
+**前提**：介面必須是靜態 **access** 或 **trunk**。動態模式（預設的 `dynamic auto` 或 `dynamic desirable`）都會被拒絕：
 
 ```
 Switch(config-if)# switchport port-security
@@ -50,7 +50,7 @@ Command rejected: GigabitEthernet0/1 is a dynamic port.
 1. 防止「陌生裝置插上來」。但注意 MAC 位址可以偽造，所以不是完美防線。
 2. 更實用的是**限制數量**：像 DHCP 耗盡攻擊用上千個偽造 MAC，會同時灌爆 DHCP 位址池，也會塞滿交換器的 MAC 位址表。表一滿，交換器沒法再學習，就把收到的 frame 全部 flood。限制每個孔的 MAC 數就能擋住。
 
-**要多留幾個 MAC 的情境**：IP 電話後面再串一台 PC，電話與 PC 各用自己的 MAC，所以 maximum 至少要 2。允許的 MAC 也可以「一部分手動、一部分動態學」混用。
+**要多留幾個 MAC 的情境**：IP 電話後面再串一台 PC，電話與 PC 各用自己的 MAC，所以 maximum 至少要設 **2**（實務上部分 IP 電話在開機階段會同時出現在 data 與 voice VLAN，常會設 2 或 3）。允許的 MAC 也可以「一部分手動、一部分動態學」混用。
 
 ## 指令與輸出
 
@@ -146,14 +146,28 @@ Secure Port  MaxSecureAddr  CurrentAddr  SecurityViolation  Security Action
 
 ## Check-in
 
-**Q1.** 只輸入 `switchport port-security`，沒有任何其他設定，最多允許幾個 MAC？違規時預設做什麼？
+**Q1.** An engineer enables port security on an access port using only `switchport port-security` with no extra parameters. What are the default maximum MAC address count and default violation mode?
+A. Maximum 2; restrict
+B. Maximum 1; shutdown
+C. Maximum 1; protect
+D. Unlimited; shutdown
 
-**Q2.** 介面是預設的 `dynamic auto`，輸入 `switchport port-security` 會怎樣？
+**Q2.** What happens when you enter `switchport port-security` on a switch interface that is still in its default `dynamic auto` (or `dynamic desirable`) mode?
+A. The switch automatically converts the port to an access port
+B. The command is rejected (`Command rejected: ... is a dynamic port.`); you must configure `switchport mode access` or `switchport mode trunk` first
+C. The port enters err-disabled immediately
+D. Port security activates in protect mode only
 
-**Q3.** 哪一種 violation mode 會丟棄違規流量，但**不會**產生 syslog、也不會增加違規計數？
+**Q3.** Which port security violation mode drops unauthorized frames while keeping the port up, **without** generating syslog/SNMP messages and **without** incrementing the violation counter?
+A. `shutdown`　B. `restrict`　C. `protect`　D. `err-disable`
 
 <!-- AI-ONLY -->
-**Q1**：1 個；預設 violation = shutdown（介面進入 err-disabled）。
-**Q2**：被拒絕，`Command rejected: ... is a dynamic port.`；要先設定 `switchport mode access` 或 `switchport mode trunk`。
-**Q3**：protect。
+**Q1 答案：B。** 中文大意：只下 `switchport port-security` 時，預設最大 MAC 數與預設違規模式是什麼？預設 maximum = **1**，violation mode = **shutdown**（違規時進入 err-disabled）。
+**Q2 答案：B。** 中文大意：在預設 `dynamic auto`（或 `dynamic desirable`）的介面啟用 port security 會發生什麼事？IOS 會拒絕指令（`Command rejected: ... is a dynamic port.`），必須先設為靜態 `switchport mode access` 或 `switchport mode trunk`。
+**Q3 答案：C。** 中文大意：哪一種 violation mode 會丟棄違規封包但保持介面 up，且不發 syslog／SNMP、不增加違規計數？答案是 **`protect`**（`restrict` 也會保持介面 up 並丟包，但會記 log 且每個違規 frame 計數 +1）。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- CCNA 200-301 v1.1 考綱 5.7（Configure Layer 2 security features: port security）— https://learningnetwork.cisco.com/s/ccna-exam-topics （經 WebSearch 摘要確認）
+- Cisco Catalyst Port Security Configuration Guide（預設值 maximum 1／violation shutdown／aging 0、dynamic port 限制、shutdown／restrict／protect 行為比較）— https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-9/configuration_guide/sec/b_179_sec_9300_cg/port_security.html （經 WebSearch 摘要確認，原文未直接開啟）。

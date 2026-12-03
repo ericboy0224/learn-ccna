@@ -15,7 +15,7 @@ DHCP 櫃檯被你守住了，Hex 轉進下一個戰場：他在區域網路裡�
 
 ## 比喻
 
-叮！ARP 像教室裡的點名：「誰是 10.1？」「我是！我的座位在這！」。老實的學生（PC）會把座位表（ARP table）記下來，而且就算沒人點名，只要有人突然大喊「我是班長！」（gratuitous ARP），大家也會更新座位表。DAI 是風紀股長，手上有一份「正式座位名冊」（DHCP snooping binding table），看到喊話的人跟名冊對不上，就把他的紙條沒收。比喻在此為止：真實裝置收到 GARP 後的反應依廠商實作而異（如逐字稿所說），DAI 檢查的是 ARP 欄位對照 binding table，不是認臉。
+叮！ARP 像教室裡的點名：「誰是 10.1？」「我是！我的座位在這！」。老實的學生（PC）會把座位表（ARP table）記下來，而且就算沒人點名，只要有人突然大喊「我是班長！」（gratuitous ARP），大家也會更新座位表。DAI 是風紀股長，手上有一份「正式座位名冊」（DHCP snooping binding table），看到喊話的人跟名冊對不上，就把他的紙條沒收。比喻在此為止：真實裝置收到 GARP 後是否更新 ARP 表依作業系統實作而異，DAI 檢查的是 ARP 欄位對照 binding table，不是認臉。
 
 ## 正式說明
 
@@ -65,14 +65,31 @@ DAI 與 DHCP snooping 是連體嬰：**snooping 建名冊，DAI 查名冊**。
 
 ## Check-in
 
-**Q1.** DAI 預設把哪些介面當成 trusted？
+**Q1.** When Dynamic ARP Inspection (DAI) is enabled on a VLAN, which switch interfaces are **trusted** by default?
+A. All trunk interfaces
+B. All interfaces connected to routers
+C. None — all interfaces are untrusted by default
+D. All interfaces with PortFast enabled
 
-**Q2.** 一台靜態 IP 的伺服器，在啟用 DAI 的 VLAN 裡 ARP 被丟，最合理的解法是什麼？
+**Q2.** A server with a **static IP address** is connected to an untrusted port in a VLAN protected by DAI, and its ARP packets are being dropped. What is the best solution?
+A. Disable DHCP snooping globally
+B. Configure an ARP ACL mapping the server's IP and MAC address and apply it to the VLAN with `ip arp inspection filter` (or assign a DHCP reservation)
+C. Change the server's subnet mask to `/32`
+D. Enable `switchport port-security violation protect`
 
-**Q3.** DAI 拿什麼資料來比對 ARP 訊息？
+**Q3.** What database does DAI use by default to validate the sender MAC and sender IP of ARP packets arriving on untrusted ports?
+A. The STP topology table
+B. The DHCP snooping binding table (plus any configured ARP ACLs)
+C. The OSPF link-state database
+D. The local username table
 
 <!-- AI-ONLY -->
-**Q1**：沒有，預設全部 untrusted。
-**Q2**：建立 ARP ACL 把該伺服器的 IP/MAC 配對放行，並用 `ip arp inspection filter` 套用到 VLAN（或改成 DHCP 保留位址使其進 binding table）。
-**Q3**：DHCP snooping binding table（以及管理者設定的 ARP ACL）。
+**Q1 答案：C。** 中文大意：VLAN 啟用 DAI 時預設哪些介面是 trusted？沒有；預設全部介面皆為 untrusted，必須在連往交換器／路由器的上行口手動設 `ip arp inspection trust`。
+**Q2 答案：B。** 中文大意：靜態 IP 伺服器在 DAI 保護的 VLAN 裡 ARP 被丟，最佳解法是什麼？因為靜態主機不在 DHCP snooping binding table 中，應建立 **ARP ACL** 並以 `ip arp inspection filter` 套用到該 VLAN（或改用 DHCP reservation 讓它進入 binding table）。
+**Q3 答案：B。** 中文大意：DAI 預設拿哪張資料庫比對 untrusted 口收到的 ARP？拿 **DHCP snooping binding table**（以及管理者手動套用的 ARP ACL）比對 ARP 的 sender MAC 與 sender IP。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- CCNA 200-301 v1.1 考綱 5.7（Configure Layer 2 security features: dynamic ARP inspection）— https://learningnetwork.cisco.com/s/ccna-exam-topics （經 WebSearch 摘要確認）
+- Cisco Dynamic ARP Inspection 運作原理（untrusted 預設、sender MAC/IP 比對 DHCP snooping binding table、ARP ACL、rate limiting）— https://www.cisco.com/ （經 WebSearch 摘要確認，原文未直接開啟）。

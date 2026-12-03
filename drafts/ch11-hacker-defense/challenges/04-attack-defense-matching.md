@@ -12,6 +12,8 @@ topics: [attack-types, cia, dhcp-snooping, dai, port-security, mfa, user-awarene
 
 Rooty 在牆上貼了三排卡片：左邊是 Hex 用過（或可能用）的招式，中間是它打的 CIA 項目，右邊是你的防禦手段。「配錯一張，就是放 Hex 進城。三部分都做完才算過。」
 
+English task: *Match 10 attacks to their primary CIA triad impact and mitigation technique, classify 10 behaviors across Port Security (PS), DHCP Snooping (DS), and DAI, and diagnose 7 security incident scenarios.*
+
 ## 第一部分：攻擊 ↔ 打的 CIA 項目 ↔ 最對症的防禦
 
 **攻擊（編號 1–10）**
@@ -75,6 +77,8 @@ S7. 交換器 Gi0/2 因 DHCP 訊息速率太高進入 err-disabled，Hex 的筆�
 - 第一部分 10 題、第二部分 10 題、第三部分 7 題，答對 80% 以上（至少 21 題）才算過。
 - 第三部分至少要寫出「攻擊名稱」與「一個正確的防禦」才算對一題；S7 要寫對順序。
 
+English check: *At least 80% accuracy (21/27 items) across Parts 1–3, including exact remediation order for S7 (remove offending host before `shutdown`/`no shutdown` or recovery).*
+
 ## 提示
 
 - **L1（方向）**：先問「這招打的是機密性、完整性還是可用性？」再問「發生在 L2 的哪一種訊息：MAC、DHCP、ARP，還是根本不是 L2？」
@@ -135,5 +139,5 @@ S7. 交換器 Gi0/2 因 DHCP 訊息速率太高進入 err-disabled，Hex 的筆�
 
 ## 來源
 
-- 逐字稿：`VvFuieyTTSw`（攻擊類型、MFA、資安計畫）、`sHN3jOJIido`（MAC 位址表耗盡與 port security）、`qYYeg2kz1yE`、`HwbTKaIvL6s`
-- 本檔無額外外部來源。
+- CCNA 200-301 v1.1 考綱 5.1、5.2、5.4、5.7、5.8 — https://learningnetwork.cisco.com/s/ccna-exam-topics （經 WebSearch 摘要確認）
+- Cisco Catalyst Layer 2 Security（Port Security、DHCP Snooping、DAI）— https://www.cisco.com/ （經 WebSearch 摘要確認）。

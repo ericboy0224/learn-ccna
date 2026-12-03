@@ -12,6 +12,8 @@ topics: [dhcp-snooping, dai, trusted-ports, rate-limit, binding-table, err-disab
 
 Rooty：「Hex 用過冒牌 DHCP 櫃檯，也用過假冒閘道的 ARP。SW1 目前什麼都沒開。我要你把兩道門禁都裝上：第一道管 DHCP 訊息，第二道管 ARP 訊息，而且第二道要靠第一道建立的名冊。裝完我會當場派人冒充閘道、冒充 DHCP 伺服器，還有狂灌 ARP，測你的設定擋不擋得住。」
 
+English task: *Configure DHCP Snooping (VLAN 10, Option 82 disabled, `Gi0/1` trusted, `Gi0/2–4` limited to 10 pps) and Dynamic ARP Inspection (VLAN 10, `Gi0/1` trusted, `Gi0/2–4` limited to 20 pps, `validate src-mac dst-mac ip`, ARP ACL for static host `SRV1`), plus errdisable auto-recovery (120s) for both causes.*
+
 > 這是「防守端」演練：你只設定 SW1，不需要操作任何攻擊工具。攻擊流量由遊戲主持人（AI）在驗收時模擬。
 
 ## 拓樸
@@ -44,6 +46,8 @@ Rooty：「Hex 用過冒牌 DHCP 櫃檯，也用過假冒閘道的 ARP。SW1 目
    - T2：PC2 發 ARP「192.168.10.1 在 0050.7966.6802」→ 被丟棄，`DHCP Drops` 增加。
    - T3：PC2 狂灌 ARP → Gi0/3 進入 err-disabled。
    - T4：PC1 ping R1 與 SRV1 仍正常。
+
+English check: *DHCP snooping binding table populates for PC1/PC2, DAI shows all three `validate` checks enabled and `STATIC-HOSTS` applied to VLAN 10, both `dhcp-rate-limit` and `arp-inspection` errdisable recovery causes are enabled (120s), and T1–T4 behaviors are explained.*
 
 ## 提示
 
@@ -218,7 +222,6 @@ Sender MAC 0050.7966.6802 + sender IP 192.168.10.1 在 binding table 找不到�
 
 ## 來源
 
-- 逐字稿：`qYYeg2kz1yE`、`YMom_e545H4`、`HwbTKaIvL6s`、`oLF2mbmYMAk`
-- Cisco：Operate and Troubleshoot DHCP Snooping：https://www.cisco.com/c/en/us/support/docs/ip/dynamic-host-configuration-protocol-dhcp-dhcpv6/217055-operate-and-troubleshoot-dhcp-snooping.html
-- Cisco 系統訊息文件（SW_DAI，第三方鏡像）：https://manualslib.com/manual/1506205/Cisco-3110.html?page=112
-- Cisco 社群：SW_DAI-4-DHCP_SNOOPING_DENY：https://community.cisco.com/t5/networking-documents/the-quot-sw-dai-4-dhcp-snooping-deny-quot-error-message-is/ta-p/3132652
+- Cisco：Operate and Troubleshoot DHCP Snooping：https://www.cisco.com/c/en/us/support/docs/ip/dynamic-host-configuration-protocol-dhcp-dhcpv6/217055-operate-and-troubleshoot-dhcp-snooping.html （經 WebSearch 摘要確認）
+- Cisco 系統訊息文件（SW_DAI，第三方鏡像）：https://manualslib.com/manual/1506205/Cisco-3110.html?page=112 （經 WebSearch 摘要確認）
+- Cisco 社群：SW_DAI-4-DHCP_SNOOPING_DENY：https://community.cisco.com/t5/networking-documents/the-quot-sw-dai-4-dhcp-snooping-deny-quot-error-message-is/ta-p/3132652 （經 WebSearch 摘要確認）。

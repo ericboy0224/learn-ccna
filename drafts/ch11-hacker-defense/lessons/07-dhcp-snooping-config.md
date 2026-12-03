@@ -24,9 +24,9 @@ Rooty 把一張紙條丟給你：「三步驟：開功能、指定 VLAN、信任
 2. 指定 VLAN：`ip dhcp snooping vlan <id>`
 3. 信任上行口：介面下 `ip dhcp snooping trust`
 
-**Rate limiting**：介面下 `ip dhcp snooping limit rate <pps>`，限制每秒 DHCP 訊息數（pps＝packets per second）。**超過就把介面 err-disabled**；可手動 `shutdown`／`no shutdown`，或 `errdisable recovery cause dhcp-rate-limit` 自動恢復。實務上不能設太低（合法 DHCP 也會被擋），課堂為了示範才設 1。這是擋住「同時偽造 MAC 與 CHADDR 的耗盡攻擊」的關鍵。
+**Rate limiting**：介面下 `ip dhcp snooping limit rate <pps>`（Catalyst 常見範圍 1–2048 pps；預設不限速），限制每秒 DHCP 訊息數（pps＝packets per second）。**超過就把介面 err-disabled**；可手動 `shutdown`／`no shutdown`，或 `errdisable recovery cause dhcp-rate-limit` 自動恢復。實務上不能設太低（合法 DHCP 也會被擋），實驗為了示範才設低值。這是擋住「同時偽造 MAC 與 CHADDR 的耗盡攻擊」的關鍵。
 
-**Option 82（DHCP relay agent information option）**：記錄是哪個 relay agent、哪個介面、哪個 VLAN 收到用戶端訊息。
+**Option 82（DHCP relay agent information option，RFC 3046）**：記錄是哪個 relay agent、哪個介面、哪個 VLAN 收到用戶端訊息。
 - 啟用 snooping 後，Cisco 交換器**預設會替它收到的用戶端 DHCP 訊息插入 Option 82**，即使它不是 relay agent。
 - 預設**會丟棄在 untrusted 口收到、帶有 Option 82 的訊息**。
 - 於是：下游交換器加了 Option 82 → 上游交換器在 untrusted 口收到就丟掉；或者到了不是 relay 的伺服器端，因訊息不是 relay agent 送出卻帶 Option 82，伺服器丟掉（syslog 可能出現類似 inconsistent relay information 的字樣）。
@@ -123,18 +123,31 @@ Total number of bindings: 1
 
 ## Check-in
 
-**Q1.** 只輸入 `ip dhcp snooping` 就完成保護了嗎？還缺什麼？
+**Q1.** An administrator enters only `ip dhcp snooping` in global configuration mode. Is VLAN 10 now protected?
+A. Yes, all VLANs are protected automatically once global snooping is enabled
+B. No; you must also configure `ip dhcp snooping vlan 10` and `ip dhcp snooping trust` on the uplink port toward the DHCP server
+C. Yes, as long as PortFast is enabled
+D. No; DHCP snooping only protects VLAN 1
 
-**Q2.** PC 拿不到 IP，`show ip dhcp snooping binding` 為空，DHCP 伺服器接在 Gi0/1。最先該檢查什麼？
+**Q2.** Clients in VLAN 10 cannot obtain IP addresses, and `show ip dhcp snooping binding` is empty. The legitimate DHCP server connects to `Gi0/1`. What should you check first?
+A. Whether `Gi0/1` is configured with `ip dhcp snooping trust` (and whether Option 82 insertion needs `no ip dhcp snooping information option`)
+B. Whether `Gi0/1` has `switchport port-security maximum 1`
+C. Whether `Gi0/1` is configured as `untrusted`
+D. Whether STP root guard is enabled on `Gi0/1`
 
-**Q3.** 因 DHCP 訊息速率超標而被關閉的介面，要用哪個 cause 做 errdisable recovery？
+**Q3.** Which global command enables automatic recovery for interfaces err-disabled due to exceeding the DHCP snooping rate limit?
+A. `errdisable recovery cause psecure-violation`
+B. `errdisable recovery cause dhcp-rate-limit`
+C. `errdisable recovery cause arp-inspection`
+D. `errdisable recovery cause dhcp-snooping`
 
 <!-- AI-ONLY -->
-**Q1**：不夠，還要 `ip dhcp snooping vlan <id>` 指定 VLAN，並把上行／伺服器方向的介面設 `ip dhcp snooping trust`。
-**Q2**：Gi0/1（朝向 DHCP 伺服器的口）是否設了 `ip dhcp snooping trust`；以及該 VLAN 是否有被 snooping 納入、是否被 err-disabled。
-**Q3**：`errdisable recovery cause dhcp-rate-limit`。
+**Q1 答案：B。** 中文大意：只打 `ip dhcp snooping` 就能保護 VLAN 10 嗎？不夠；還必須用 `ip dhcp snooping vlan 10` 指定 VLAN，並把朝向合法 DHCP 伺服器的上行口設為 `ip dhcp snooping trust`。
+**Q2 答案：A。** 中文大意：VLAN 10 用戶拿不到 IP 且 binding 表為空，DHCP 伺服器接在 `Gi0/1`，最先該查什麼？檢查 `Gi0/1` 是否忘記設 `ip dhcp snooping trust`（未信任會丟掉合法 OFFER），以及若為非 relay 的純 L2 交換器是否需下 `no ip dhcp snooping information option`。
+**Q3 答案：B。** 中文大意：因 DHCP 限速超標而 err-disabled 的介面，自動恢復的 cause 名稱是什麼？`errdisable recovery cause dhcp-rate-limit`（不是 `dhcp-snooping`）。
 <!-- /AI-ONLY -->
 
 ## 來源
 
-- https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/16-12/configuration_guide/ip/b_1612_ip_9300_cg/configuring_dhcp.html
+- Cisco Catalyst 9300 Configuration Guide（DHCP Snooping 設定、rate limit、binding database、Option 82）— https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/16-12/configuration_guide/ip/b_1612_ip_9300_cg/configuring_dhcp.html （經 WebSearch 摘要確認）
+- Cisco：Operate and Troubleshoot DHCP Snooping — https://www.cisco.com/c/en/us/support/docs/ip/dynamic-host-configuration-protocol-dhcp-dhcpv6/217055-operate-and-troubleshoot-dhcp-snooping.html ；IETF RFC 3046（DHCP Relay Agent Information Option / Option 82）— https://www.rfc-editor.org/rfc/rfc3046 （皆經 WebSearch 摘要確認，原文未直接開啟）。

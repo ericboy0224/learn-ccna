@@ -50,7 +50,9 @@ SW1(config-arp-nacl)# permit ip host 192.168.10.100 mac host 0050.7966.6810
 SW1(config-arp-nacl)# exit
 SW1(config)# ip arp inspection filter STATIC-HOSTS vlan 10
 ```
-建立 ACL 不夠，必須用 `ip arp inspection filter` 套用才有效。
+建立 ACL 不夠，必須用 `ip arp inspection filter` 套用才有效。另外注意選用關鍵字 **`static`**：不加 `static` 時，若 ARP 沒命中 ARP ACL，交換器會**繼續查 DHCP snooping binding table**；加上 `static` 則只信 ARP ACL，未命中就直接丟棄。
+
+> **Packet Tracer 小提醒**：真實 Cisco IOS 上，trusted 介面的 DAI 限速預設為 `None`（不限速）；但部分 Packet Tracer 版本的 `show ip arp inspection interfaces` 可能會在 trusted 口仍顯示 `15`，屬模擬器顯示差異，考試與實務以真實 IOS 行為為準。
 
 ## 指令與輸出
 
@@ -151,14 +153,37 @@ validate 三兄弟（src-mac、dst-mac、ip）：**一行寫完，不然只剩�
 
 ## Check-in
 
-**Q1.** 依序輸入 `ip arp inspection validate dst-mac`、`... validate ip`、`... validate src-mac` 三行指令，最後哪些驗證有效？
+**Q1.** An engineer enters these three commands sequentially in global configuration mode:
+```
+SW1(config)# ip arp inspection validate dst-mac
+SW1(config)# ip arp inspection validate ip
+SW1(config)# ip arp inspection validate src-mac
+```
+Which validation check(s) are active afterward?
+A. All three (`dst-mac`, `ip`, and `src-mac`)
+B. Only `src-mac`, because each new `ip arp inspection validate` command overwrites the previous one
+C. Only `dst-mac`
+D. None, because `validate` requires a VLAN number
 
-**Q2.** DAI 預設的 rate limit 是多少？適用於 trusted 還是 untrusted 介面？
+**Q2.** What is the default DAI rate limit on **untrusted** interfaces compared to **trusted** interfaces on real Cisco IOS switches?
+A. 15 pps on untrusted interfaces; unlimited (`None`) on trusted interfaces
+B. Unlimited on untrusted interfaces; 15 pps on trusted interfaces
+C. 15 pps on both trusted and untrusted interfaces
+D. 100 pps on untrusted interfaces; 100 pps on trusted interfaces
 
-**Q3.** 因 ARP 速率超標而 err-disabled 的介面，要用哪個 cause 設定自動恢復？
+**Q3.** Which global configuration command enables automatic recovery for switch ports err-disabled by DAI rate limiting?
+A. `errdisable recovery cause psecure-violation`
+B. `errdisable recovery cause dhcp-rate-limit`
+C. `errdisable recovery cause arp-inspection`
+D. `errdisable recovery cause dai-limit`
 
 <!-- AI-ONLY -->
-**Q1**：只剩 `src-mac`（後面的指令會覆蓋前面的）。要全開要寫成 `ip arp inspection validate src-mac dst-mac ip`。
-**Q2**：15 pps，預設套用在 untrusted 介面；trusted 介面預設不限速。
-**Q3**：`errdisable recovery cause arp-inspection`。
+**Q1 答案：B。** 中文大意：分三行依序輸入 `validate dst-mac`、`ip`、`src-mac` 後，最後哪些驗證有效？只剩最後一行 **`src-mac`**，因為 `ip arp inspection validate` 後下的會覆蓋前一次設定；三項都要開必須寫在同一行 `ip arp inspection validate src-mac dst-mac ip`。
+**Q2 答案：A。** 中文大意：真實 Cisco IOS 上，DAI 預設對 untrusted 與 trusted 介面的限速各是多少？untrusted 口預設 **15 pps**（burst interval 1 秒），trusted 口預設 **None（不限速）**。
+**Q3 答案：C。** 中文大意：因 DAI 超速而 err-disabled 的介面，自動恢復的 cause 指令是什麼？`errdisable recovery cause arp-inspection`。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- Cisco Catalyst Dynamic ARP Inspection Configuration Guide（`ip arp inspection vlan`、`trust`、`limit rate` 預設 15 pps / burst interval、`validate` 覆蓋行為、`filter ... [static]` 與 `errdisable recovery cause arp-inspection`）— https://www.cisco.com/ （經 WebSearch 查詢 Cisco 官方文件摘要確認，原文未直接開啟）
+- Cisco 社群：`%SW_DAI-4-DHCP_SNOOPING_DENY` 訊息格式 — https://community.cisco.com/t5/networking-documents/the-quot-sw-dai-4-dhcp-snooping-deny-quot-error-message-is/ta-p/3132652 （經 WebSearch 摘要確認）。
