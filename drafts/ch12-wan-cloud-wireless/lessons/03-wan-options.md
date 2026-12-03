@@ -110,12 +110,25 @@ MPLS 站點的接入方式很多樣：Ethernet 光纖、4G/5G、**CATV（有線�
 
 ## Check-in
 
-1. 某公司向 ISP 租兩條線接同一家 ISP，這叫什麼？
-2. 在 Layer 3 MPLS VPN 中，CE 路由器的 OSPF 鄰居是誰？
-3. 下列哪個是 T1 的速率？ A. 1.544 Mbps B. 2.048 Mbps C. 44.7 Mbps
+**Q1.** A company orders two separate WAN links that both connect to the **same** Internet Service Provider (ISP). Which ISP connectivity design is this?
+A. Single homed　B. Dual homed　C. Multihomed　D. Dual multihomed
+
+**Q2.** In a Layer 3 MPLS VPN deployment, which router does the Customer Edge (CE) router form an OSPF routing adjacency with?
+A. Another CE router directly across a transparent switch
+B. The Provider Edge (PE) router
+C. The Provider (P) core router
+D. The local access switch
+
+**Q3.** What is the bandwidth of a North American T1 leased line?
+A. 1.544 Mbps　B. 2.048 Mbps　C. 44.736 Mbps　D. 100 Mbps
 
 <!-- AI-ONLY -->
-1. Dual homed。
-2. PE 路由器。
-3. A（T1 = 1.544 Mbps；2.048 Mbps 是 E1；44.736 Mbps 約是 T3）。
+**Q1 答案：B。** 中文大意：公司向同一家 ISP 租用兩條線路，這屬於哪種連線設計？兩條線接同一個 ISP 稱為 dual homed；接兩個不同 ISP 各一條才叫 multihomed；接兩個 ISP 各兩條叫 dual multihomed。
+**Q2 答案：B。** 中文大意：在 Layer 3 MPLS VPN 中，CE 路由器會與誰建立 OSPF 鄰居關係？CE 與 PE（Provider Edge）交換路由；若是 Layer 2 MPLS VPN，ISP 網路對 CE 透明，CE 之間才會直接成為鄰居。
+**Q3 答案：A。** 中文大意：北美 T1 專線的速率是多少？T1 為 1.544 Mbps（2.048 Mbps 是歐洲 E1；44.736 Mbps 是 T3）。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- CCNA 200-301 v1.1 考綱 1.2.d（WAN）— https://learningnetwork.cisco.com/s/ccna-exam-topics （經 WebSearch 摘要確認）
+- Cisco MPLS VPN（CE／PE／P、L2 vs L3 MPLS VPN）與 WAN 基礎（T1/E1、HDLC/PPP、single/dual/multihomed）— https://www.cisco.com/ （經 WebSearch 摘要確認，原文未直接開啟）。

@@ -64,7 +64,7 @@ MIC 流程：送端算 MIC 附上 → 一起加密送出 → 收端解密後**�
 |---|---|---|---|
 | **LEAP**（Lightweight EAP） | Cisco | 帳密 + **雙方互送 challenge phrase（雙向認證，mutual authentication）**，用動態 WEP key | **脆弱**，已不建議使用 |
 | **EAP-FAST**（Flexible Authentication via Secure Tunneling） | Cisco | 三階段：① 伺服器產生並傳遞 **PAC**（Protected Access Credential，受保護的存取憑證）② 用 PAC 建立 **TLS（Transport Layer Security）隧道** ③ 在隧道內認證 client | 安全 |
-| **PEAP**（Protected EAP） | | 伺服器出示**數位憑證**、建立 TLS 隧道；client 在隧道內用 **MS-CHAP（Microsoft Challenge Handshake Authentication Protocol）** 等方式認證 | 安全；只要 AS 有憑證 |
+| **PEAP**（Protected EAP） | | 伺服器出示**數位憑證**、建立 TLS 隧道；client 在隧道內用 **MS-CHAPv2**（Microsoft Challenge Handshake Authentication Protocol v2）等方式認證 | 安全；只要 AS 有憑證 |
 | **EAP-TLS** | | **AS 與每台 client 都要有憑證**，互相驗證，不用在隧道內再驗 client | **最安全**，但佈署最麻煩 |
 
 重點對照：EAP-FAST 用 **PAC**，PEAP 用**憑證**；EAP-TLS 是**雙邊憑證**。很多企業選 PEAP 因為好佈署。
@@ -97,12 +97,31 @@ MIC 流程：送端算 MIC 附上 → 一起加密送出 → 收端解密後**�
 
 ## Check-in
 
-1. 公司用 EAP-TLS，需要在哪些地方安裝憑證？
-2. 802.1X 中，筆電、AP/WLC、RADIUS server 各是什麼角色？
-3. WEP 與 Open 認證，哪個有加密功能？
+**Q1.** An enterprise deploys 802.1X wireless authentication using **EAP-TLS**. Where must digital certificates be installed?
+A. Only on the RADIUS authentication server
+B. On both the RADIUS authentication server and every wireless client (supplicant)
+C. Only on the access point
+D. Neither side requires certificates; it uses a PAC instead
+
+**Q2.** In an 802.1X wireless network using lightweight APs and a WLC, what are the roles of the laptop, the WLC/AP, and the RADIUS server respectively?
+A. Authenticator; Supplicant; Authentication Server
+B. Supplicant; Authenticator; Authentication Server
+C. Authentication Server; Supplicant; Authenticator
+D. Supplicant; Authentication Server; Authenticator
+
+**Q3.** Between Open Authentication and WEP, which provides encryption (even though it is cryptographically broken and deprecated)?
+A. Open Authentication provides AES encryption
+B. WEP provides RC4 encryption, while Open Authentication provides no encryption or credential check on its own
+C. Both provide AES-CCMP encryption
+D. Neither provides any form of encryption
 
 <!-- AI-ONLY -->
-1. 認證伺服器與每一台 client 都要安裝憑證。
-2. Supplicant、Authenticator、Authentication Server。
-3. WEP（RC4 加密）；Open 本身不加密也不驗證。
+**Q1 答案：B。** 中文大意：企業採用 EAP-TLS 時，哪些地方必須安裝數位憑證？**EAP-TLS** 要求認證伺服器（AS）與每一台 client（supplicant）都安裝憑證進行雙向驗證，因此最安全但佈署最麻煩（只需伺服器憑證的是 PEAP；用 PAC 的是 EAP-FAST）。
+**Q2 答案：B。** 中文大意：在 802.1X 無線網路中，筆電、WLC/AP、RADIUS 伺服器各扮演什麼角色？依序為 **Supplicant（請求者）**、**Authenticator（認證者，split-MAC 中由 WLC 實質負責）**、**Authentication Server（認證伺服器）**。
+**Q3 答案：B。** 中文大意：Open 認證與 WEP 哪個有加密功能？WEP 使用 RC4 提供加密（但已可輕易破解，絕不該使用）；Open Authentication 本身不加密也不驗證憑證，僅常搭配後續 802.1X 或網頁登入使用。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- CCNA 200-301 v1.1 考綱 1.11（Wireless principles）、5.9（Wireless security protocols）— https://learningnetwork.cisco.com/s/ccna-exam-topics （經 WebSearch 摘要確認）
+- IEEE 802.1X（Supplicant／Authenticator／Authentication Server）與 EAP 方法比較（LEAP、EAP-FAST、PEAP-MSCHAPv2、EAP-TLS）— https://www.cisco.com/ （經 WebSearch 摘要確認，原文未直接開啟）。

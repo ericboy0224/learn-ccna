@@ -1,10 +1,8 @@
-# 第 12 章 · 城際與雲端（WAN、Cloud 與 Wireless）
-
 ```
 ╔═ 第 12 章 · 城際與雲端 ═╗
-   分公司連線、虛擬化、無線
-╚═════════════════════════╝
 ```
+
+# 第 12 章：城際與雲端（WAN、Cloud 與 Wireless）
 
 ## 故事開場
 
@@ -12,68 +10,107 @@
 
 ## 學習目標
 
-學完這章你能：
+學完這章，你能：
 
 1. 說出 two-tier（collapsed core）、three-tier、spine-leaf 的差別，指出 L2/L3 分界與各層職責，並解釋為何 STP Root 要和 HSRP Active 對齊。
-2. 比較 WAN 選項（leased line、MPLS、Internet）與 Internet 接法（single / dual homed、multihomed），並分辨 site-to-site（IPsec）、remote-access（TLS）VPN 與 GRE、DMVPN 的角色。
-3. 解釋 virtualization：Type 1 / Type 2 hypervisor、container 與 VM 的差別、VRF 的用途；並用 NIST 的五特性、三服務、四部署描述 cloud。
+2. 比較 WAN 選項（leased line、MPLS、Internet）與 ISP 接法（single / dual / multihomed），並分辨 site-to-site（IPsec）、remote-access（TLS）VPN 與 GRE、DMVPN 的角色。
+3. 解釋 virtualization：Type 1 / Type 2 hypervisor、container 與 VM 的差別、VRF 的用途；並用 NIST SP 800-145 的五特性、三服務、四部署描述 cloud。
 4. 說明 RF 基礎、2.4 GHz 的 1-6-11、SSID / BSSID / BSS / ESS，以及 Autonomous、Cloud-based、Lightweight（WLC + CAPWAP）三種 AP 架構與 AP 模式。
 5. 比較無線認證與加密（Open、WEP、802.1X + EAP、TKIP / CCMP / GCMP、WPA / WPA2 / WPA3）。
-6. 看懂 WLC 的 port 與 interface，並在 GUI 上判讀或建立 WPA2-PSK 的 WLAN。
+6. 看懂 WLC 的 port 與 interface，並在 Packet Tracer 的 WLC GUI 上建立與驗證 WPA2-PSK 的 WLAN。
 
-## 對應 CCNA 200-301 考綱
+## 對應 CCNA 200-301 考綱（v1.1 編號）
 
-編號與英文原名對照 Cisco 官方 CCNA 200-301 v1.0 exam topics（見文末「來源」）；各 lesson 的 `exam:` 欄位用同一套編號。
-
-- 1.1 Explain the role and function of network components（1.1.d Access points、1.1.e Controllers (Cisco DNA Center and WLC)、1.1.h PoE）
+- 1.1 Explain the role and function of network components（1.1.d Access points、1.1.e Controllers、1.1.h PoE）
 - 1.2 Describe characteristics of network topology architectures（1.2.a Two-tier、1.2.b Three-tier、1.2.c Spine-leaf、1.2.d WAN、1.2.e SOHO、1.2.f On-premise and cloud）
 - 1.11 Describe wireless principles（1.11.a Nonoverlapping Wi-Fi channels、1.11.b SSID、1.11.c RF、1.11.d Encryption）
 - 1.12 Explain virtualization fundamentals (server virtualization, containers, and VRFs)
-- 2.5 Interpret basic operations of Rapid PVST+ Spanning Tree Protocol（STP Root 與 FHRP 對齊的觀念）
-- 2.6 Describe Cisco Wireless Architectures and AP modes
+- 2.5 Interpret basic operations of Rapid PVST+ Spanning Tree Protocol（STP Root 與 FHRP 對齊觀念）
+- 2.6 Describe Cisco wireless architectures and AP modes
 - 2.7 Describe physical infrastructure connections of WLAN components (AP, WLC, access/trunk ports, and LAG)
-- 2.8 Describe AP and WLC management access connections (Telnet, SSH, HTTP, HTTPS, console, and TACACS+/RADIUS)
+- 2.8 Describe network device management access (Telnet, SSH, HTTP, HTTPS, console, TACACS+/RADIUS, and cloud managed)
 - 2.9 Interpret the wireless LAN GUI configuration for client connectivity, such as WLAN creation, security settings, QoS profiles, and advanced settings
 - 3.5 Describe the purpose, functions, and concepts of first hop redundancy protocols
 - 5.5 Describe IPsec remote access and site-to-site VPNs
 - 5.9 Describe wireless security protocols (WPA, WPA2, and WPA3)
 - 5.10 Configure and verify WLAN within the GUI using WPA2 PSK
 
+> 注意：Cisco 公告 CCNA 200-301 將由 v1.1 改版為 v2.0（預計 2027 年 2 月生效，確切日期與條目請以 Cisco Learning Network 公告為準），條目編號與措辭可能變動；本章沿用現有 v1.1 編號。
+
+## 章節內容
+
+| 類型 | 檔案 |
+|---|---|
+| Lessons（16） | `01-lan-architectures`、`02-stp-fhrp-sync`、`03-wan-options`、`04-vpn-gre`、`05-virtualization`、`06-cloud`、`07-containers`、`08-vrf`、`09-wireless-rf`、`10-wireless-service-sets`、`11-wireless-frames-autonomous`、`12-wlc-capwap`、`13-wireless-authentication`、`14-wireless-encryption-wpa`、`15-wlc-setup-ports-interfaces`、`16-wlan-gui-wpa2-psk` |
+| Challenges（5） | `01-gre-tunnel`（cli-sim）、`02-stp-hsrp-alignment`（troubleshoot）、`03-wlan-gui-readout`（scenario）、`04-channel-calc`（calc）、`05-packet-tracer-wlc-wlan-lab`（pt-lab） |
+| 測驗與 Boss | `quiz.md`（15 題）、`boss.md`（4 關）、`cheatsheet.md` |
+
 ## 來源影片
 
-| Day | 影片 ID | 標題 |
-|---|---|---|
-| 52 | `PvyEcLhmNBk` | LAN Architectures |
-| 52 Lab | `BgIEhyoETgU` | STP & FHRP Synchronization（無逐字稿，內容依 Day 52 講課與通用知識補齊） |
-| 53 | `BW3fQgdf4-w` | WAN Architectures |
-| 53 Lab | `_MMuU5viinM` | GRE Tunnels |
-| 54（part 1） | `_S3greGajJA` | Virtualization & Cloud |
-| 54（part 2） | `K731pAS22Aw` | Containers |
-| 54（part 3） | `Ge4644KUvh4` | VRF |
-| 54 Lab | `swqADfQk2jM` | Oracle VirtualBox |
-| 55 | `zuYiktLqNYQ` | Wireless Fundamentals |
-| 56 | `uX1h0F6wpBY` | Wireless Architectures |
-| 57 | `wHXKo9So5y8` | Wireless Security |
-| 58 | `r9o6GFI87go` | Wireless Configuration |
-| 58 Lab | `Il8ev78fcqw` | Wireless LANs |
+| Day | 影片 | YouTube ID | 長度 |
+|---|---|---|---|
+| 52 | LAN Architectures | `PvyEcLhmNBk` | 28 分 |
+| 52 Lab | STP & FHRP Synchronization | `BgIEhyoETgU` | 19 分 |
+| 53 | WAN Architectures | `BW3fQgdf4-w` | 37 分 |
+| 53 Lab | GRE Tunnels | `_MMuU5viinM` | 22 分 |
+| 54（part 1） | Virtualization & Cloud | `_S3greGajJA` | 38 分 |
+| 54（part 2） | Containers | `K731pAS22Aw` | 13 分 |
+| 54（part 3） | VRF | `Ge4644KUvh4` | 18 分 |
+| 54 Lab | Oracle VirtualBox | `swqADfQk2jM` | 8 分 |
+| 55 | Wireless Fundamentals | `zuYiktLqNYQ` | 35 分 |
+| 56 | Wireless Architectures | `uX1h0F6wpBY` | 38 分 |
+| 57 | Wireless Security | `wHXKo9So5y8` | 33 分 |
+| 58 | Wireless Configuration | `r9o6GFI87go` | 46 分 |
+| 58 Lab | Wireless LANs | `Il8ev78fcqw` | 17 分 |
 
-## 內容清單
+## 預估時間與前置
 
-- lessons/：16 個（01 LAN 架構、02 STP 與 FHRP 同步、03 WAN 選項、04 VPN 與 GRE、05 虛擬化、06 雲端、07 Container、08 VRF、09 無線 RF、10 Service Sets 與 AP 模式、11 802.11 訊息與 Autonomous AP、12 WLC 與 CAPWAP、13 無線認證、14 加密與 WPA、15 WLC 的 port / interface、16 WLAN GUI 與 WPA2-PSK）
-- challenges/：5 個（01 GRE 隧道、02 STP × HSRP 對齊、03 WLAN GUI 欄位判讀、04 2.4 GHz 頻道計算、05 WAN / VRF / 虛擬化配對與排錯）
-- quiz.md：14 題
-- boss.md：4 關（Hex 的城際入侵）
-- cheatsheet.md
+- 原影片合計約 5 小時 52 分（352 分鐘）；含閱讀、英文 Check-in、挑戰（含 Packet Tracer WLC 實作）與 Boss，約 8～11 小時。
+- 前置章節：ch05（VLAN、trunk）、ch06（STP、EtherChannel）、ch07（OSPF）、ch08（HSRP）、ch10（DHCP、QoS、NAT）、ch11（安全基礎）。
+- 建議安裝 **Cisco Packet Tracer**（挑戰 05 使用內建 WLC-2504 與 LAP-PT）；沒有的話可改由 AI 以 `cli-sim` 與 GUI 步驟問答陪練（XP 減半）。
 
-## 預估時間
+## 事實查核紀錄
 
-約 6–8 小時（lessons 約 4 小時、challenges 約 1.5 小時、quiz + boss 約 1–1.5 小時）。
+查核方式：本環境**無法直接開啟** cisco.com、rfc-editor.org、nist.gov、wi-fi.org 與 IEEE 原文，所有外部事實皆透過 WebSearch 查詢官方文件摘要、RFC 摘要與權威資料進行獨立驗證；本機無影片逐字稿。所有 IP 規劃（GRE 實驗、WLC PT Lab）、OSPF Tunnel cost 與 2.4 GHz 頻道重疊／週期計算皆以 `python3 -I` 腳本驗算（腳本未放入專案）。
 
-## 前置章節
+| 宣稱 | 依據 |
+|---|---|
+| CCNA 200-301 v1.1 考綱條目（1.1、1.2、1.11、1.12、2.6–2.9、5.5、5.9–5.10） | WebSearch 查詢 Cisco Learning Network 與 CCNA v1.1 考綱摘要（官方頁面未直接開啟） |
+| HSRP 預設 priority 100、合法範圍 **0–255**、`preempt` 與 v1／v2；STP `root primary`（24576）／`secondary`（28672） | WebSearch 查詢 Cisco IOS HSRP 與 Catalyst STP 官方文件摘要 |
+| GRE Tunnel `up/down` 原因、預設頻寬（舊 IOS 9 Kbps → OSPF cost 11111；新 IOS 15.x/IOS-XE 100 Kbps → cost 1000）與 Cisco Secure Client（前 AnyConnect） | WebSearch 查詢 Cisco GRE Technote 與 OSPF cost 文件摘要，並以 `python3 -I` 驗算 |
+| NIST SP 800-145 雲端定義（5 特性、3 服務模型、4 部署模型）與 PaaS 範例（AWS Elastic Beanstalk、Google App Engine） | WebSearch 查詢 NIST SP 800-145 摘要 |
+| VRF-lite 語法（傳統 `ip vrf` vs 新版 `vrf definition`）、獨立路由表與重疊 IP、VLAN 獨立學習（IVL）之差異 | WebSearch 查詢 Cisco Catalyst 9200/9500 VRF-lite 設定指南摘要 |
+| IEEE 802.11ax 正式核准年份（2021）vs Wi-Fi 6 認證推出年份（2019）；2.4 GHz 22 MHz (DSSS) vs 20 MHz (OFDM) 與 1-6-11 不重疊；5 GHz 20 MHz 不重疊 | WebSearch 查詢 IEEE / Wi-Fi Alliance / Cisco Wi-Fi 6 白皮書摘要；頻道算式以 `python3 -I` `Fraction` 驗算 |
+| CAPWAP（RFC 5415）UDP 5246 Control（預設 DTLS 加密）、UDP 5247 Data（預設不加密，可選 DTLS）與 Cisco WLC 四種部署容量（6000/3000/200/100） | WebSearch 查詢 RFC 5415 與 Cisco WLC 部署指南摘要 |
+| WEP（RC4 + 弱 CRC-32 ICV）、TKIP（RC4 + 64-bit Michael MIC + 48-bit IV/TSC）、CCMP（AES + CBC-MAC）、GCMP（AES + GMAC）；WPA3-Personal（SAE + 強制 PMF + CCMP-128）與 Enterprise 192-bit（GCMP-256） | WebSearch 查詢 Wi-Fi Alliance WPA3 Technology Overview 與無線安全規範摘要 |
+| 傳統 Cisco AireOS WLC（2504/5520）僅支援 static LAG（`mode on`），新版 Catalyst 9800 IOS-XE WLC 支援 LACP；WPA2-PSK 長度（8–63 ASCII 或 64 Hex）；WLC QoS 四級與 CPU ACL | WebSearch 查詢 Cisco AireOS / Catalyst 9800 官方文件摘要 |
+| Packet Tracer WLC-2504 + LAP-PT + 2960 + 2911 WPA2-PSK 實驗與 IP 規劃（`192.168.10.0/24`、`192.168.20.0/24`） | WebSearch 查詢 Cisco NetAcad PT WLC 教學摘要；IP 規劃以 `python3 -I` `ipaddress` 驗算 |
 
-建議先完成 ch05（VLAN、trunk）、ch06（STP、EtherChannel）、ch07（OSPF）、ch08（HSRP）、ch10（DHCP、QoS、NAT）、ch11（安全基礎）。本章最後的無線 controller 觀念，會在 ch13 的 SDN controller 再出現。
+**本次查核修正摘要（共修正 11 處事實、洩漏與規格錯誤）**
+
+1. `lesson 02`：HSRP priority 範圍原稿誤寫為 `1–255`，已修正為 Cisco IOS 正確範圍 **`0–255`**。
+2. `challenge 01`：原稿將 GRE Tunnel 預設頻寬寫死為 `100 Kbps`（OSPF cost 1000），已補充傳統舊版 IOS 預設為 `9 Kbps`（cost 11111），依 IOS 版本而異。
+3. `lesson 04` & `quiz Q6`：補充 Cisco AnyConnect 已更名為 **Cisco Secure Client**。
+4. `lesson 06` & `quiz Q10`：原稿將 `AWS Lambda`（Serverless/FaaS）當成主要 PaaS 範例，已補上典型 PaaS 範例 **AWS Elastic Beanstalk** 與 Google App Engine。
+5. `lesson 08`：原稿籠統稱「VLAN 不會建立獨立的 MAC address table」，已修正為準確表述（CAM 表以 VLAN+MAC 區分，VLAN 核心隔離的是 Layer 2 broadcast domain，VRF 則是獨立 Layer 3 routing table）。
+6. `lesson 09` & `challenge 04`：原稿將 2.4 GHz 寬度一律寫為 `22 MHz`、802.11ax 寫成 `2019`、且未限定 5 GHz 不重疊是指 20 MHz 通道；已修正區分 22 MHz（802.11b DSSS）與 20 MHz（802.11g/n/ax OFDM）、區分 2019 Wi-Fi 6 認證與 2021 IEEE 802.11ax 正式核准，並標明 5 GHz 20 MHz 條件。
+7. `challenge 04` 第 63 行：**移除個人本機暫存路徑洩漏**（原稿誤列本機 `/private/tmp/...` 暫存腳本路徑）。
+8. `lesson 14` & `quiz Q11`：修正三處無線安全錯誤——WEP 完整性並非「無」，而是脆弱非密碼學的 **CRC-32 ICV**；TKIP 補上 **Michael 64-bit MIC** 與 48-bit **TSC**；WPA3 釐清 **WPA3-Personal 預設採 CCMP-128 + SAE + 強制 PMF**，而 **GCMP-256** 強制用於 **WPA3-Enterprise 192-bit 模式**（同時保留 CCNA 演進對應）。
+9. `lesson 15` & `challenge 03`：原稿無條件稱「WLC 只支援 static LAG」，已修正限定為**傳統 Cisco AireOS WLC**（如 2504／5520），並註明新版 **Catalyst 9800 IOS-XE WLC 支援 LACP**；另為 `lesson 15`、`lesson 16` 補齊原本缺失的 `## Exam Keywords` 表與 `比喻在此為止`，並在 `lesson 16` 補上 PSK 長度上限（**8–63 ASCII**／**64 Hex**）。
+10. `README.md`：更新考綱 2.8 為 v1.1 措辭；原稿目錄列了不存在的 `challenge 05`、`boss.md`、`cheatsheet.md`，現已實際補齊全套缺檔（新增 `05-packet-tracer-wlc-wlan-lab.md`、`boss.md`、`cheatsheet.md`，並將 `quiz.md` 擴充至 15 題涵蓋 EAP／AireOS LAG）。
+11. 全章英文考試模式補齊：將 16 課 Check-in 全部改為英文題目選項 + 繁中解析附中文大意；所有 challenge 補齊英文任務句與英文驗收詞；清除玩家可見文本中的「逐字稿」「影片說法」字樣。
+
+**仍未能直接開啟官方原文驗證的項目**
+
+1. Cisco 官方文件頁面（HSRP、STP、GRE、VRF-lite、AireOS／Catalyst 9800 WLC、Wi-Fi 6/6E）、NIST SP 800-145、RFC 5415（CAPWAP）、Wi-Fi Alliance WPA3 PDF 與 IEEE 802.11 原文均無法直接開啟，僅透過 WebSearch 摘要查核。
+2. `lesson 02`、`08`、`challenge 01`、`03`、`05` 的 IOS `show` 輸出排版與錯誤訊息字串未在真實 IOS／Packet Tracer 實機執行驗證，實際排版以實機為準。
+3. Packet Tracer WLC-2504 + `LAP-PT` 實作（`challenges/05`）：未在實機 Packet Tracer 執行，各 PT 版本對 WLC Management VLAN 0（untagged）搭配 `native vlan 10` 及 DHCP 分配的模擬細節可能略有差異。
+4. Cisco WLC 各部署模式 AP 上限（6000／3000／200／100）隨硬體型號與 IOS-XE 版本持續更新，請以最新型錄為準。
 
 ## 來源
 
-- Cisco, CCNA 200-301 Exam Topics v1.0（考綱編號與英文原名）：https://learningcontent.cisco.com/documents/200-301-CCNA-v1.0.pdf
-  - 注意：考綱會改版（目前另有 v1.1 等版本），編號以考試當時的官方文件為準。
+- Cisco Learning Network CCNA 200-301 v1.1 Exam Topics — https://learningnetwork.cisco.com/s/ccna-exam-topics （經 WebSearch 摘要確認）
+- NIST SP 800-145（Cloud Computing）— https://csrc.nist.gov/pubs/sp/800/145/final （經 WebSearch 摘要確認）
+- IETF RFC 5415（CAPWAP）— https://www.rfc-editor.org/rfc/rfc5415 （經 WebSearch 摘要確認）
+- Wi-Fi Alliance WPA3 Technology Overview — https://www.wi-fi.org/system/files/Wi-Fi_CERTIFIED_WPA3_Technology_Overview_202101.pdf （經 WebSearch 摘要確認）
+- Cisco 官方技術文件（HSRP、GRE、VRF-lite、Wi-Fi 6／6E、AireOS／Catalyst 9800 WLC）— https://www.cisco.com/ （詳見各 lesson 與 challenge 的 `## 來源`）。

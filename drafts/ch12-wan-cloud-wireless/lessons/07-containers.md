@@ -28,7 +28,7 @@ xp: 10
 - **容器（container）**：把一個 App 與它需要的 **binaries 與 libraries（相依檔案）** 打包成軟體包。一般是一個 container 一個 App。
 - 與 VM 的最大差別：**Container 裡沒有自己的 OS**，大家共用 Host OS；VM 每台都要跑自己的 OS。下面所有優缺點都由這點而來。
 - **容器編排工具（container orchestrator）**：自動化部署、管理、擴縮大量 container 的軟體平台，例如 **Kubernetes**（最流行）、Docker Swarm。
-- **微服務（microservices）**：把一個大型應用拆成很多小服務（影片說可能有數百個），各自跑在 container 裡；大型系統的 container 數量可達上千個，無法手動管理，所以需要 orchestrator。
+- **微服務（microservices）**：把一個大型應用拆成很多小服務（可達數百個），各自跑在 container 裡；大型系統的 container 數量可達上千個，無法手動管理，所以需要 orchestrator。
 - **容器引擎（container engine）**：讓 container 跑起來的軟體，例如 Docker Engine（最常見）。Docker Engine 是 engine，**不是** orchestrator。
 
 ### VM vs Container
@@ -49,7 +49,7 @@ xp: 10
 1. **Container 跑在哪些東西上？** 硬體 → OS → Container engine → Containers。
 2. **哪些是 container orchestrator？（選兩個）** Kubernetes、Docker Swarm；Docker Engine 是 container engine，Hyper-V 是 Type 1 hypervisor。
 3. **VM 與 container 比較**：VM 較耗資源、較隔離；container 較輕快。
-4. **陷阱**：說 container 「比較安全隔離」是錯的，隔離度較高的是 VM。Container 的堆疊是 hardware → host OS → container engine → containers，沒有 hypervisor 這一層。Hyper-V 是 Microsoft 的 Type 1 hypervisor，與 container 無關（影片原話）。
+4. **陷阱**：說 container 「比較安全隔離」是錯的，隔離度較高的是 VM。Container 的堆疊是 hardware → host OS → container engine → containers，沒有 hypervisor 這一層（註：實務上也常把 container 跑在雲端 VM 裡面，但就概念架構而言 container 本身不需 hypervisor）。Hyper-V 是 Microsoft 的 Type 1 hypervisor，與 container 無關。
 
 ## Exam Keywords
 
@@ -68,12 +68,31 @@ xp: 10
 
 ## Check-in
 
-1. Container 和 VM 最根本的差別是什麼？
-2. Kubernetes 屬於 container engine 還是 orchestrator？
-3. 哪一個隔離性較強，VM 還是 container？
+**Q1.** What is the fundamental architectural difference between a container and a virtual machine (VM)?
+A. A container includes its own full guest OS, while a VM shares the host OS
+B. A container shares the host OS kernel and packages only the application and its dependencies, while each VM runs its own guest OS
+C. Containers require a Type 1 hypervisor, while VMs do not
+D. Containers take several minutes to boot, while VMs boot in milliseconds
+
+**Q2.** Which category does Kubernetes belong to?
+A. Type 1 hypervisor
+B. Container engine
+C. Container orchestrator
+D. Layer 2 virtual switch
+
+**Q3.** Between a traditional VM and a container, which provides stronger OS-level isolation?
+A. Container, because it shares the host kernel
+B. VM, because each VM runs its own separate guest operating system
+C. Both provide identical hardware isolation
+D. Neither provides any isolation
 
 <!-- AI-ONLY -->
-1. Container 沒有自己的 OS，共用 Host OS；VM 每台各有 guest OS。
-2. Orchestrator。
-3. VM。
+**Q1 答案：B。** 中文大意：Container 與 VM 最根本的架構差別是什麼？Container 不含獨立作業系統，共用 Host OS 核心，只打包應用程式與 binaries／libraries；每個 VM 則各自擁有完整的 guest OS。
+**Q2 答案：C。** 中文大意：Kubernetes 屬於哪一類工具？Kubernetes（以及 Docker Swarm）是 **container orchestrator**（容器編排工具）；Docker Engine 才是 container engine。
+**Q3 答案：B。** 中文大意：VM 與 container 哪個隔離性較強？**VM** 隔離性較強，因為各 VM 擁有獨立的 guest OS；container 共用同一個 Host OS 核心，一旦 Host OS 出問題會影響上面所有 container。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- CCNA 200-301 v1.1 考綱 1.12（Explain virtualization fundamentals: server virtualization, containers, and VRFs）— https://learningnetwork.cisco.com/s/ccna-exam-topics （經 WebSearch 摘要確認）
+- Docker Engine、Kubernetes 與 VM vs Container 架構比較 — 業界容器技術標準文件（https://docs.docker.com/ 、https://kubernetes.io/docs/ ，經 WebSearch 摘要確認，原文未直接開啟）。

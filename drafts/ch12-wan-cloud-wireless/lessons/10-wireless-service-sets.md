@@ -88,12 +88,31 @@ xp: 10
 
 ## Check-in
 
-1. 公司辦公室有三台 AP，都叫 `Corp`，這三台構成什麼 service set？它們的 BSSID 會一樣嗎？
-2. 兩台無線筆電在同一個 BSS，它們互傳資料是直接傳還是經 AP？
-3. 一台沒有無線網卡的印表機要連 Wi-Fi，該怎麼辦？
+**Q1.** Three APs in an office are connected to the wired switch network and advertise the same SSID `Corp`. Which service set do they form, and are their BSSIDs identical or unique?
+A. IBSS; identical BSSIDs
+B. ESS; each AP has a unique BSSID (its radio MAC address)
+C. BSS; identical BSSIDs
+D. MBSS; no BSSIDs are used
+
+**Q2.** Two wireless laptops are associated with the same infrastructure BSS. When Laptop A sends data to Laptop B, how does the traffic travel?
+A. Directly from Laptop A to Laptop B without passing through the AP
+B. From Laptop A to the AP, and then from the AP to Laptop B
+C. Through an IBSS ad-hoc link only
+D. Directly over the wired switch without using RF
+
+**Q3.** A legacy wired printer without a wireless NIC needs to join an existing Wi-Fi network. Which AP operating mode solves this?
+A. Repeater mode
+B. Workgroup Bridge (WGB) mode
+C. Monitor mode
+D. IBSS mode
 
 <!-- AI-ONLY -->
-1. ESS；BSSID 一定不同（各 AP 各自的 MAC），SSID 相同。
-2. 經 AP（infrastructure BSS 中客戶端不直接通訊）。
-3. 用 Workgroup Bridge：印表機有線接到 WGB，WGB 以無線客戶端身分連到 AP。
+**Q1 答案：B。** 中文大意：辦公室三台接有線交換器的 AP 廣播相同 SSID `Corp`，構成哪種 service set？它們的 BSSID 一樣嗎？構成 **ESS（Extended Service Set）**，共用同一個 SSID 但每台 AP 的 radio MAC address（BSSID）必為唯一。
+**Q2 答案：B。** 中文大意：同一個 infrastructure BSS 裡的兩台無線筆電互傳資料怎麼走？在基礎架構 BSS 中，client 之間不直接通訊，即使彼此就在旁邊也必須經過 AP 轉送。
+**Q3 答案：B。** 中文大意：沒有無線網卡的有線印表機如何接入 Wi-Fi？使用 **Workgroup Bridge（WGB）** 模式：印表機用網路線接上 WGB，再由 WGB 以無線客戶端身分連到 AP（uWGB 僅橋接 1 台，Cisco WGB 可橋接多台）。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- CCNA 200-301 v1.1 考綱 1.1.d（Access points）、1.11（SSID、wireless principles）與 2.6（AP modes）— https://learningnetwork.cisco.com/s/ccna-exam-topics （經 WebSearch 摘要確認）
+- IEEE 802.11 Service Sets（IBSS、BSS、ESS、MBSS、BSA、DS、BSSID）與 Cisco Workgroup Bridge／Repeater／Outdoor Bridge 概念 — https://www.cisco.com/ （經 WebSearch 摘要確認，原文未直接開啟）。

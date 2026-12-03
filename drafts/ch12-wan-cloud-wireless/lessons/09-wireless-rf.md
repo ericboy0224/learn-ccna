@@ -47,15 +47,15 @@ xp: 10
 - **頻率（frequency）**：每秒上下循環數，單位 **Hz**（kHz、MHz、GHz、THz）。**週期（period）= 1 / 頻率**；4 Hz 的週期是 0.25 秒。
 - Wi-Fi 使用 **UHF（Ultra High Frequency）／SHF（Super High Frequency）** 範圍內的兩個主要**頻段（band）**：
   - **2.4 GHz**（2.4–2.4835 GHz）：傳得較遠、穿牆較好，但使用的設備多、干擾較嚴重。
-  - **5 GHz**（約 5.150–5.825 GHz）：通道**不互相重疊**，較容易避免干擾。
-  - **Wi-Fi 6（802.11ax）** 另外擴展到 **6 GHz** 頻段（逐字稿也說不確定考試會不會考；嚴格說在 6 GHz 運作的版本稱為 Wi-Fi 6E，且 Cisco 文件指出 6 GHz 要求使用 WPA3）。
-  - 範圍細節不必背，記得兩個主要頻段即可。
+  - **5 GHz**（約 5.150–5.825 GHz）：標準 **20 MHz 通道彼此不互相重疊**（若啟用 40／80／160 MHz 頻道綁定則會合併相鄰通道），較容易避免干擾。
+  - **Wi-Fi 6（802.11ax）** 的擴充版 **Wi-Fi 6E** 另外支援 **6 GHz** 頻段（Cisco 文件指出 6 GHz 要求使用 WPA3）。
+  - 範圍細節不必背，記得 2.4 GHz 與 5 GHz 兩個主要頻段即可。
 
 ### 通道（channel）與 1-6-11
 
-- 每個頻段切成多個**通道（channel）**。2.4 GHz 的每個通道寬 **22 MHz**，且**相鄰通道會重疊**（例：channel 1 與 2~5 重疊）。
-- **相鄰 AP（Access Point，無線存取點）不要用重疊通道**，否則效能下降。
-- **2.4 GHz 要選不重疊（non-overlapping）通道時用 1、6、11**（北美；其他地區有其他組合，但考試記 1-6-11）。
+- 每個頻段切成多個**通道（channel）**。在 2.4 GHz 頻段中，相鄰通道的中心頻率只隔 **5 MHz**；傳統 802.11 / 802.11b（DSSS）通道寬 **22 MHz**，現代 802.11g/n/ax（OFDM）標準通道寬 **20 MHz**，無論 20 或 22 MHz，**相鄰通道都會重疊**（例：channel 1 與 2~5 距離小於 22 MHz）。
+- **相鄰 AP（Access Point，無線存取點）不要用重疊通道**，否則同頻／鄰頻干擾會讓效能大幅下降。
+- **2.4 GHz 要選不重疊（non-overlapping）通道時用 1、6、11**（北美；中心相隔 25 MHz，無論 20 或 22 MHz 模型都不重疊；其他地區可用 1、5、9、13 等，但考試記 1-6-11）。
 - AP 以**蜂巢狀（honeycomb）**排列，覆蓋範圍有重疊但頻道不重疊，就能無縫覆蓋大範圍。
 
 ```
@@ -74,9 +74,9 @@ xp: 10
 | 802.11g | 2003 | 2.4 GHz | 54 Mbps | |
 | 802.11n | 2009 | 2.4 / 5 GHz | 600 Mbps | **Wi-Fi 4** |
 | 802.11ac | 2013 | 5 GHz | 6.9 Gbps | **Wi-Fi 5** |
-| 802.11ax | 2019 | 2.4 / 5 GHz（含 6 GHz 擴充） | 9.6 Gbps | **Wi-Fi 6** |
+| 802.11ax | 2021 正式核准（2019 啟動 Wi-Fi 6 認證） | 2.4 / 5 GHz（Wi-Fi 6E 含 6 GHz） | 9.6 Gbps | **Wi-Fi 6** |
 
-> **來源說明**：逐字稿只說「建議背標準名稱、頻段、理論最高速率」，表格內容在畫面上、沒有逐字稿文字，所以這張表屬於「CCNA 通用知識補充」，已對照外部來源（見文末「來源」）。各來源的理論最高速率略有差異（例如 Cisco Wi-Fi 6 白皮書列 802.11ac 約 6.8 Gbps、802.11ax 約 10 Gbps；本表採常見的 6.9 / 9.6 Gbps），考試以逐字稿與 flashcards 的數字為準。速率是**理論值**，實際會低很多。沒有官方的 Wi-Fi 1、2、3。
+> 說明：不同資料來源的理論最高速率略有差異（例如 Cisco Wi-Fi 6 白皮書列 802.11ac 約 6.8 Gbps、802.11ax 約 10 Gbps；表列為常見 CCNA 參考值 6.9 / 9.6 Gbps）。這些都是**理論最大值**，實際吞吐量受干擾、距離與天線空間串流影響會低很多。Wi-Fi Alliance 沒有官方命名 Wi-Fi 1、2、3。
 
 ## 考試會怎麼考
 
@@ -97,7 +97,7 @@ xp: 10
 | 5 GHz band | 5 GHz 頻段 | A band with non-overlapping channels, so interference is easier to avoid. |
 | Non-overlapping channels | 不重疊通道 | Channels that do not share frequency range; in the 2.4 GHz band they are 1, 6 and 11. |
 | Reflection | 反射 | A signal bounces off a material such as metal, so little of it passes through (for example in an elevator). |
-| Wi-Fi 6 (802.11ax) | Wi-Fi 6 | The 2019 standard that also extends Wi-Fi into the 6 GHz range. |
+| Wi-Fi 6 (802.11ax) | Wi-Fi 6 | The 802.11ax standard (Wi-Fi 6 certification launched in 2019; IEEE ratified in 2021) supporting 2.4 and 5 GHz, extended to 6 GHz by Wi-Fi 6E. |
 
 ## 記憶口訣
 
@@ -107,18 +107,27 @@ xp: 10
 
 ## Check-in
 
-1. 同一樓層要放三台 AP，在 2.4 GHz 該選哪三個通道？
-2. 為什麼無線網路在 LAN 內也要加密，而有線通常不用？
-3. 有人把 AP 放在電梯井旁邊，訊號很差，最可能是哪種現象？
+**Q1.** Three adjacent access points are deployed on the same floor using the 2.4 GHz band. Which three channels should be assigned to avoid channel overlap?
+A. 1, 2, and 3　B. 1, 6, and 11　C. 2, 5, and 8　D. 3, 6, and 9
+
+**Q2.** Why is encryption essential inside a wireless LAN (WLAN), whereas wired switched Ethernet LAN traffic is often unencrypted at Layer 2?
+A. Wireless frames travel through the air and can be received by any device within RF range, whereas switches forward unicast frames only out the destination port
+B. Wireless networks do not support IPv4 addresses
+C. Ethernet switches encrypt all frames by default with AES
+D. Wi-Fi uses full-duplex point-to-point cables
+
+**Q3.** An AP is mounted next to a metal elevator shaft and users behind it experience very weak signal. Which RF propagation behavior is primarily responsible?
+A. Absorption by air　B. Reflection off the metal surface　C. Full-duplex collision　D. CSMA/CD backoff
 
 <!-- AI-ONLY -->
-1. 1、6、11。
-2. 無線訊號向四面八方傳播，範圍內所有設備都收得到所有 frame；有線 Switch 只轉發給目的端。
-3. Reflection（金屬反射訊號，穿透很少）。
+**Q1 答案：B。** 中文大意：同一樓層三台相鄰 AP 使用 2.4 GHz，應選哪三個頻道避免重疊？北美標準不重疊組合為 **1、6、11**（中心各間隔 25 MHz）。
+**Q2 答案：A。** 中文大意：為什麼無線 LAN 內就必須加密，而有線交換器 LAN 常不特別在 L2 加密？無線電波向四面八方傳播，範圍內所有設備都收得到 frame；有線交換器只把單播 frame 轉送到目的埠。
+**Q3 答案：B。** 中文大意：AP 裝在金屬電梯井旁導致後方訊號很差，主要是哪種 RF 現象？金屬表面會造成嚴重的 **Reflection（反射）**，讓訊號反彈而難以穿透。
 <!-- /AI-ONLY -->
 
 ## 來源
 
-- 802.11 各標準速率對照：Cisco, IEEE 802.11ax: The Sixth Generation of Wi-Fi — https://www.cisco.com/c/en/us/products/collateral/wireless/white-paper-c11-740788.html
-- Cisco Wi-Fi 6 whitepaper（各世代理論速率） — https://www.cisco.com/c/dam/en/us/products/collateral/about/wifi-6-whitepaper.pdf
-- Wi-Fi 6E 與 6 GHz：Cisco, Configure and Verify Wi-Fi 6E WLAN Layer 2 Security — https://www.cisco.com/c/en/us/support/docs/wireless/catalyst-9800-series-wireless-controllers/220712-configure-and-verify-wi-fi-6e-wlan-layer.html
+- 802.11 各標準速率對照：Cisco, IEEE 802.11ax: The Sixth Generation of Wi-Fi — https://www.cisco.com/c/en/us/products/collateral/wireless/white-paper-c11-740788.html （經 WebSearch 摘要確認）
+- Cisco Wi-Fi 6 whitepaper（各世代理論速率） — https://www.cisco.com/c/dam/en/us/products/collateral/about/wifi-6-whitepaper.pdf （經 WebSearch 摘要確認）
+- Wi-Fi 6E 與 6 GHz：Cisco, Configure and Verify Wi-Fi 6E WLAN Layer 2 Security — https://www.cisco.com/c/en/us/support/docs/wireless/catalyst-9800-series-wireless-controllers/220712-configure-and-verify-wi-fi-6e-wlan-layer.html （經 WebSearch 摘要確認）
+- IEEE 802.11ax-2021 正式核准年份（2021）與 Wi-Fi 6 認證推出年份（2019）、2.4 GHz 20 MHz (OFDM) vs 22 MHz (DSSS) 通道寬度 — 經 WebSearch 彙整 IEEE / Wi-Fi Alliance 公開摘要（原文未直接開啟）。

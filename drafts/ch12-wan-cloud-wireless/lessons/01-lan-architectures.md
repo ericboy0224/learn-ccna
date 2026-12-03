@@ -129,14 +129,28 @@ xp: 10
 
 ## Check-in
 
-叮！三題熱身，答完再往下。
+**Q1.** An organization deploys 12 IP phones and 4 wireless access points on a new floor. Which campus LAN layer typically provides Power over Ethernet (PoE) ports for these endpoints?
+A. Core layer　B. Distribution layer　C. Access layer　D. WAN edge
 
-1. 某樓層 Access Switch 要接 12 支 IP 電話與 4 台 AP，哪一層的連接埠通常要啟用 PoE？
-2. 下列哪個功能「不該」出現在三層式架構的 Core 層？ A. 路由 B. STP C. 高速轉發 D. 冗餘設備
-3. Spine-Leaf 中，Leaf-1 可以直接連到 Leaf-2 嗎？伺服器要接在哪種交換器上？
+**Q2.** Which function should be **avoided** in the core layer of a three-tier enterprise campus architecture?
+A. High-speed Layer 3 routing
+B. Spanning Tree Protocol (STP)
+C. Redundant links and devices
+D. Fast packet forwarding
+
+**Q3.** In a data center spine-leaf topology, which statement is true?
+A. Leaf switches connect directly to adjacent leaf switches
+B. Spine switches connect in a full mesh with each other
+C. Every leaf connects to every spine, and servers connect only to leaf switches
+D. Servers connect directly to spine switches for lower latency
 
 <!-- AI-ONLY -->
-1. Access 層。
-2. B（STP；Core 是全 Layer 3 連線，不跑 STP）。
-3. 不行，Leaf 不連 Leaf；伺服器只接 Leaf。
+**Q1 答案：C。** 中文大意：新樓層要接 12 支 IP 電話與 4 台 AP，哪一層通常負責提供 PoE 供電？終端設備（PC、IP 電話、AP）皆接在 Access 層，因此 PoE、port security、QoS marking 等都部署在 Access 層。
+**Q2 答案：B。** 中文大意：三層式架構的 Core 層應該避免哪一項功能？Core 層只追求高速轉送，全部採 Layer 3 連線，不應跑 STP，也應避免 QoS marking 或複雜安全過濾等耗資源的工作。
+**Q3 答案：C。** 中文大意：在資料中心 spine-leaf 拓樸中，哪項敘述正確？鐵則為每台 leaf 連到每台 spine、leaf 不連 leaf、spine 不連 spine、伺服器只接在 leaf 上。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- CCNA 200-301 v1.1 考綱 1.2（Two-tier、Three-tier、Spine-leaf、SOHO）與 1.1.h（PoE）— https://learningnetwork.cisco.com/s/ccna-exam-topics （經 WebSearch 摘要確認）
+- Cisco Campus LAN and Wireless LAN Design Guide（Three-tier、Collapsed Core、>3 Distribution 區塊加入 Core 層建議）與 Cisco Data Center Spine-and-Leaf Architecture 白皮書 — https://www.cisco.com/ （經 WebSearch 摘要確認，原文未直接開啟）。

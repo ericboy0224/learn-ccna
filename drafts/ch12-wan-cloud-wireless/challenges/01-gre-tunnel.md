@@ -11,6 +11,8 @@ topics: [gre, tunnel, ospf, wan]
 
 Rooty：「兩個分公司只靠 ISP 相連，但老闆要它們看起來像『直接接一條線』，還要能跑 OSPF。給我建一條 GRE 隧道，然後讓兩邊 LAN 的 PC 互 ping 得到。」
 
+English task: *Configure a GRE tunnel (`Tunnel0`) between R1 and R2 over the ISP network, add default routes to reach the remote tunnel endpoints, enable OSPF process 1 area 0 across the tunnel and LANs (with passive LAN interfaces), and verify end-to-end connectivity between PC1 and PC2.*
+
 （GRE 本身**不加密**，這裡只是用最簡單的隧道體驗「封裝」。）
 
 ## 拓樸
@@ -33,6 +35,8 @@ Rooty：「兩個分公司只靠 ISP 相連，但老闆要它們看起來像『�
 3. R1、R2 在 Tunnel0 與 LAN 介面跑 **OSPF process 1、area 0**，LAN 介面設為 passive，兩邊成為 OSPF 鄰居。
 4. `show ip route` 在 R1 上看到 `10.0.2.0/24` 經 `Tunnel0` 學到（O），R2 對稱。
 5. PC1 ping PC2 成功（前一兩個封包可能因 ARP 失敗）。
+
+English check: *`Tunnel0` is `up/up` on both R1 and R2, `show ip ospf neighbor` shows `FULL/  -` over `Tunnel0`, `show ip route` displays the remote `/24` LAN via `Tunnel0`, and PC1 successfully pings PC2.*
 
 ## 提示
 
@@ -92,7 +96,7 @@ R1# show ip route ospf
 O        10.0.2.0/24 [110/1001] via 192.168.1.2, 00:00:21, Tunnel0
 ```
 
-> 說明：OSPF 在 Tunnel 上預設為 point-to-point，故 Pri 0、State `FULL/  -`；Neighbor ID 是對端 router-id（沒設 router-id/loopback 時取最高的介面 IP：R2 的 200.0.0.2；R1 在 R2 上則是 192.168.1.1）。Tunnel 預設頻寬為 100 Kbps，OSPF cost = 100,000/100 = 1000，加上 LAN 介面 cost 1 = **1001**。
+> 說明：OSPF 在 Tunnel 上預設為 point-to-point，故 Pri 0、State `FULL/  -`；Neighbor ID 是對端 router-id（沒設 router-id/loopback 時取最高的介面 IP：R2 的 200.0.0.2；R1 在 R2 上則是 192.168.1.1）。Tunnel 預設頻寬依 IOS 版本而異：新版 IOS 15.x／IOS-XE 常為 **100 Kbps**（OSPF cost = 100,000 / 100 = 1000，加 LAN 介面 cost 1 = **1001**）；傳統舊版 IOS 預設 **9 Kbps**（OSPF cost = 100,000 / 9 = 11111，加 LAN 1 = **11112**），以實機為準。
 
 ### 故障注入與常見錯誤
 

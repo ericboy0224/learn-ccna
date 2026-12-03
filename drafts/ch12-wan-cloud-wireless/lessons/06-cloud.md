@@ -63,13 +63,13 @@ xp: 10
  實體機房       ░        ░         ░
 ```
 
-\* SaaS 的使用者仍可調整「使用者層級的應用程式設定」（NIST 原文：limited user-specific application configuration settings）。此圖依影片引用的 Microsoft 圖解簡化；NIST 的文字定義為準。
+\* SaaS 的使用者仍可調整「使用者層級的應用程式設定」（NIST 原文：limited user-specific application configuration settings）。此圖依常見雲端分層責任簡化，以 NIST SP 800-145 文字定義為準。
 
 | 模型 | 你拿到什麼 | 例子 |
 |---|---|---|
-| **SaaS** Software as a Service | 直接用**應用程式** | Microsoft Office 365、Gmail |
-| **PaaS** Platform as a Service | **開發平台**：部署自己寫的程式 | AWS Lambda、Google App Engine（影片所舉的例子） |
-| **IaaS** Infrastructure as a Service | **虛擬機、儲存、網路**，OS 自己裝 | Amazon EC2、Google Compute Engine |
+| **SaaS** Software as a Service | 直接用**應用程式** | Microsoft 365（Office 365）、Gmail、Salesforce |
+| **PaaS** Platform as a Service | **開發與執行平台**：部署自己寫的程式，免管底層 OS | **AWS Elastic Beanstalk**、**Google App Engine**、Azure App Service（註：AWS Lambda 屬 Serverless／FaaS，廣義亦常歸類在 PaaS 範疇） |
+| **IaaS** Infrastructure as a Service | **虛擬機、儲存、網路**，OS 自己裝 | Amazon EC2、Google Compute Engine、Azure Virtual Machines |
 
 IaaS 客戶的控制權最大，SaaS 最小。
 
@@ -123,12 +123,28 @@ IaaS 客戶的控制權最大，SaaS 最小。
 
 ## Check-in
 
-1. 在 AWS 網頁上開了一台 EC2 虛擬機，裝 Linux、架網站，這是哪種服務模型？
-2. 公司在自家機房架一套只給自己用的雲端平台，這是什麼部署模型？可以在 on-prem 嗎？
-3. 雲端把 CapEx 轉成什麼？
+**Q1.** A company launches an Amazon EC2 virtual machine in AWS, installs Linux, and manages the OS patches and web server software itself. Which cloud service model is this?
+A. SaaS　B. PaaS　C. IaaS　D. Community cloud
+
+**Q2.** An organization builds a cloud platform in its own on-premises data center exclusively for its own employees. Which cloud deployment model is this, and can a cloud exist on-premises?
+A. Public cloud; no, clouds must be off-premises
+B. Private cloud; yes, a private cloud can exist either on-premises or off-premises
+C. Hybrid cloud; no, on-premises is never considered cloud
+D. Community cloud; yes, only on-premises
+
+**Q3.** From a financial perspective, moving from buying physical servers to consuming public cloud services typically shifts spending from CapEx to what?
+A. Static routing
+B. OpEx (operating expenses)
+C. Colocation fees only
+D. Fixed hardware depreciation
 
 <!-- AI-ONLY -->
-1. IaaS。
-2. Private cloud；可以在 on-premises。
-3. OpEx（營運費用，按使用量付費）。
+**Q1 答案：C。** 中文大意：公司在 AWS 開 EC2 虛擬機並自行安裝管理 Linux 與網頁伺服器，屬哪種雲端服務模型？客戶取得虛擬硬體／運算資源並自行管理作業系統以上層級，屬於 **IaaS（Infrastructure as a Service）**。
+**Q2 答案：B。** 中文大意：組織在自家機房建置專供自身使用的雲端平台，屬哪種部署模型？雲端可以在地端（on-premises）嗎？專供單一組織使用的是 **Private cloud**，且依 NIST SP 800-145，private cloud 可建在 on-premises 或 off-premises（cloud 不等於 off-premises）。
+**Q3 答案：B。** 中文大意：上雲在財務上通常把 CapEx（資本支出）轉成什麼？轉成按使用量定期支付的 **OpEx（Operating Expenses，營運支出）**。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- NIST Special Publication 800-145：The NIST Definition of Cloud Computing（五基本特性、三服務模型、四部署模型）— https://csrc.nist.gov/pubs/sp/800/145/final （經 WebSearch 摘要確認，原文未直接開啟）
+- CCNA 200-301 v1.1 考綱 1.2.f（On-premise and cloud）— https://learningnetwork.cisco.com/s/ccna-exam-topics （經 WebSearch 摘要確認）。

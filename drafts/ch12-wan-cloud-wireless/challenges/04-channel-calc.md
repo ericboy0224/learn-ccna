@@ -11,7 +11,9 @@ topics: [rf, 2.4ghz, channels, overlap, frequency, period]
 
 Rooty 遞給你一張辦公室平面圖，上面有幾台 AP 已經被前任亂選了通道：「抱怨『Wi-Fi 時快時慢』的人，八成住在重疊的頻道上。給我算清楚：每個頻道佔哪一段頻率、兩個頻道重不重疊、一排 AP 最多能同時用幾個互不干擾的頻道。」
 
-這關只用到影片明講的事實：2.4 GHz 每個通道寬 **22 MHz**、相鄰通道會重疊、channel 1 約佔 2401–2423 MHz 且與 2~5 重疊、不重疊的組合是 **1、6、11**；以及頻率與週期互為倒數（4 Hz → 0.25 秒）。
+English task: *Calculate 2.4 GHz center frequencies and channel ranges (using the classic 22 MHz DSSS channel-width exam model), determine channel overlap in MHz, select maximum non-overlapping channel sets, and compute RF signal periods ($T = 1/f$).*
+
+本關採 CCNA 常見的經典 2.4 GHz（802.11b DSSS）**22 MHz** 簡化方框模型：相鄰通道中心間隔 5 MHz、channel 1 佔 2401–2423 MHz（與 2–5 重疊）、北美不重疊組合為 **1、6、11**；以及頻率與週期互為倒數（4 Hz → 0.25 秒）。（註：現代 802.11g/n/ax OFDM 使用 20 MHz 寬度，但因中心間隔同為 5 MHz，實務與考試仍使用 1、6、11 作為不重疊組合。）
 
 ## 拓樸
 
@@ -44,6 +46,8 @@ Rooty 遞給你一張辦公室平面圖，上面有幾台 AP 已經被前任亂�
 
 每類至少答對 2 題才算通過本關。
 
+English check: *At least 2 correct calculations with formulas shown for each of Types A (center/range), B (overlap check), C (maximum non-overlapping set), and D (period $T = 1/f$).*
+
 ## 提示
 
 - **L1**：每個頻道有「中心」與「寬度」。兩個頻道要不要重疊，看中心距離和寬度的關係。
@@ -60,11 +64,11 @@ Rooty 遞給你一張辦公室平面圖，上面有幾台 AP 已經被前任亂�
 4. **D**：給 f（4 Hz、50 Hz、1 kHz、2.4 GHz、5 GHz 皆可）。T = 1 / f，注意單位換算：2.4 GHz = 2.4 × 10⁹ Hz。
 5. 出題時可附帶「說出 1、6、11 為何不重疊」：相鄰兩者中心距離 25 MHz ≥ 22 MHz。
 
-### 已驗算範例（`python3 -I` 實際跑過，腳本：`/private/tmp/claude-501/-Users-eric-orca-projects-learn-ccna/20988c2f-cc2e-4731-96bc-9a7d5508753d/scratchpad/ch12_c04_calc.py`）
+### 已驗算範例（已用 `python3 -I` 腳本以 `Fraction` 精確驗算）
 
 | # | 類型 | 題目 | 答案 |
 |---|---|---|---|
-| 1 | A | channel 1 | 中心 2412 MHz，範圍 2401–2423 MHz（與影片中 channel 1 的 2401–2423 一致） |
+| 1 | A | channel 1 | 中心 2412 MHz，範圍 2401–2423 MHz |
 | 2 | A | channel 6 | 中心 2437 MHz，範圍 2426–2448 MHz |
 | 3 | A | channel 11 | 中心 2462 MHz，範圍 2451–2473 MHz |
 | 4 | B | channel 1 與 6 | d = 5 → 中心距離 25 MHz ≥ 22 → 不重疊（0 MHz） |
@@ -102,6 +106,5 @@ Rooty 遞給你一張辦公室平面圖，上面有幾台 AP 已經被前任亂�
 
 ## 來源
 
-- 逐字稿 `zuYiktLqNYQ`：22 MHz 通道寬度、channel 1 = 2401–2423 MHz 並與 2~5 重疊、1-6-11、週期 = 1/頻率（4 Hz → 0.25 秒）。
-- 「中心頻率 = 2407 + 5n MHz」（channel 1 = 2412 MHz）是通用 2.4 GHz Wi-Fi 頻道規劃，本檔以影片的 2401–2423 MHz 反推驗證一致；未另做外部查證。
+- IEEE 802.11 2.4 GHz 頻道中心頻率公式（`2407 + 5n` MHz，n = 1..11）、22 MHz（DSSS）vs 20 MHz（OFDM）通道寬度與 1-6-11 不重疊規劃 — 經 WebSearch 查詢 IEEE 802.11 摘要確認，所有範例數字皆以 `python3 -I` 驗算。
 <!-- /AI-ONLY -->

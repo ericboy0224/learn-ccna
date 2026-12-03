@@ -17,7 +17,7 @@ xp: 10
 
 叮！連上 Wi-Fi 像**進入公司大樓**：先在大廳看有哪些公司的招牌（beacon / probe）→ 到櫃台出示證件（authentication）→ 領訪客證、登記樓層（association）→ 才能搭電梯上樓（傳送資料）。
 
-> **比喻在此為止**：影片為了簡化，把 authentication 講成「送密碼」。實務上現代 WPA2/WPA3 網路的 802.11 authentication 只是形式上的 open 步驟，真正驗證密碼（PSK）或帳號憑證（802.1X）發生在 association 之後的 4-way handshake／EAP（見下一組課 L13、L14）。比喻中的「證件先查、再領訪客證」順序不要當成真實流程。
+> **比喻在此為止**：為了幫助理解，此處簡化了認證順序。實務上現代 WPA2／WPA3 網路的 802.11 authentication 只是形式上的 open 步驟，真正驗證密碼（PSK）或帳號憑證（802.1X）發生在 association 之後的 4-way handshake／EAP（見 L13、L14）。比喻中的「證件先查、再領訪客證」順序不要當成真實封包時序。
 
 ## 正式說明
 
@@ -53,7 +53,7 @@ xp: 10
 狀態 3：已認證 + 已關聯 → 可以透過 AP 傳資料
 ```
 
-> **補充（CCNA 通用知識補充，來源見文末）**：Cisco 文件指出 open authentication 本質上是 NULL 認證，真正的認證在 association 之後（802.1X/EAP 或 WPA2 的 4-way handshake）；在那之前 AP 會擋掉除 802.1X 以外的 data frame。考試仍按影片的三階段狀態回答。
+> **實務補充**：Cisco 文件指出 open authentication 本質上是 NULL 認證，現代 WPA2／WPA3 真正的加密驗證發生在 association 之後（802.1X／EAP 或 4-way handshake）；完成前 AP 會阻擋除 802.1X 以外的 data frame。理解這點可避免實務抓封包時困惑，考試概念仍依三階段狀態作答。
 
 ### 三種 802.11 訊息類型
 
@@ -111,16 +111,31 @@ xp: 10
 
 ## Check-in
 
-1. Beacon 是誰送給誰？屬於哪種訊息類型？
-2. 為什麼 autonomous AP 即使只有一個 SSID 也建議用 trunk？
-3. Meraki 雲端 AP 的使用者上網流量會經過 Meraki 雲端伺服器嗎？
+**Q1.** Who sends an 802.11 Beacon frame, and which frame type does it belong to?
+A. The client; Control frame
+B. The AP periodically; Management frame
+C. The WLC only; Data frame
+D. The switch; Management frame
+
+**Q2.** Why is a switch port connected to an autonomous AP typically configured as an 802.1Q trunk even if the AP advertises only one SSID?
+A. Because CAPWAP requires a trunk port on every AP
+B. To separate AP management traffic (for example, VLAN 99) from wireless client data traffic (for example, VLAN 10)
+C. Because autonomous APs cannot use access ports at all
+D. To disable Spanning Tree Protocol
+
+**Q3.** In a Cisco Meraki cloud-based AP deployment, does normal user data traffic travel through the Meraki cloud servers?
+A. Yes, all user traffic is tunneled to the cloud
+B. No, only management and control traffic goes to the cloud; user data is forwarded directly onto the local wired network
+C. Yes, unless FlexConnect is disabled
+D. No, cloud-based APs do not connect to the cloud at all
 
 <!-- AI-ONLY -->
-1. AP 定期廣播給 client；Management frame。
-2. 管理流量（AP/交換器管理）應與資料流量分開，放在獨立管理 VLAN（如 VLAN 99），所以需要 trunk。
-3. 不會，使用者資料直接走有線網路；只有管理/控制資訊上雲。
+**Q1 答案：B。** 中文大意：Beacon 訊框是誰送的？屬於哪種 802.11 訊框類型？由 AP 定期廣播給範圍內 client（供 passive scanning 探索用），屬於 **Management frame**。
+**Q2 答案：B。** 中文大意：為什麼 autonomous AP 即使只有一個 SSID 也通常建議接 trunk？因為安全實務上會把 AP 的管理流量（如 VLAN 99）與無線使用者的資料流量（如 VLAN 10）分開在不同 VLAN，所以需要 trunk。
+**Q3 答案：B。** 中文大意：Cisco Meraki 雲端管理型 AP 的使用者資料會送到 Meraki 雲端嗎？不會；只有設定、監控與 RF 管理控制流量上雲，使用者資料直接由 AP 轉送至本地有線網路。
 <!-- /AI-ONLY -->
 
 ## 來源
 
-- Cisco, Ascertain Methods for 802.11 WLAN and Fast-Secure Roaming on CUWN（open authentication 為 NULL 認證、association 後才進行 802.1X/EAP 與 4-way handshake） — https://www.cisco.com/c/en/us/support/docs/wireless-mobility/wireless-lan-wlan/116493-technote-technology-00.html
+- Cisco, Ascertain Methods for 802.11 WLAN and Fast-Secure Roaming on CUWN（open authentication 為 NULL 認證、association 後才進行 802.1X/EAP 與 4-way handshake） — https://www.cisco.com/c/en/us/support/docs/wireless-mobility/wireless-lan-wlan/116493-technote-technology-00.html （經 WebSearch 摘要確認）
+- CCNA 200-301 v1.1 考綱 2.6（Cisco wireless architectures）、2.7（WLAN physical connections）— https://learningnetwork.cisco.com/s/ccna-exam-topics （經 WebSearch 摘要確認）。

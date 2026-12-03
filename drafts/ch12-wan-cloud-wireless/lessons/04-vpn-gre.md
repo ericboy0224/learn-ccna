@@ -21,7 +21,7 @@ xp: 10
 - **GRE**：只是把明信片**裝進另一個信封**（新 header），沒上鎖，但什麼樣的郵件都收（包含廣播、多播）。
 - **GRE over IPsec**：先裝進 GRE 信封，再整個鎖進保險箱。又彈性又安全。
 
-> 比喻在此為止：真實的 IPsec 加密靠 session key（金鑰）與加密演算法，不是「保險箱」這麼單純；影片也說明這只是簡化版流程。
+> 比喻在此為止：真實的 IPsec 加密靠 session key（金鑰）與加密演算法（如 AES），並包含 IKE 協商與完整性驗證，不是「保險箱」這麼單純。
 
 ## 正式說明
 
@@ -55,7 +55,7 @@ xp: 10
 ### 2. 遠端存取 VPN（remote-access VPN，用 TLS）
 
 - 讓**單一終端裝置**（筆電、手機）從不安全的網路安全地連回公司。
-- 裝置裝 **VPN client**（例如 Cisco AnyConnect），與公司的 firewall/路由器（當 TLS server）建立 **TLS 隧道**。
+- 裝置裝 **VPN client**（例如 Cisco Secure Client，前身為 **Cisco AnyConnect**），與公司的 firewall/路由器（當 TLS server）建立 **TLS 隧道**。
 - **TLS（Transport Layer Security）** 就是 HTTPS 用的安全協定，前身是 Netscape 開發的 **SSL（Secure Sockets Layer）**，標準化後由 IETF 改名為 TLS。
 - 通常是**隨需（on-demand）**連線。
 
@@ -92,7 +92,7 @@ Tunnel0                192.168.1.1     YES manual up                    down
 
 封裝結構（Lab 以 simulation 模式看到的）：原始 ICMP ping 的 IP header（192.168.1.1 → 192.168.1.2，tunnel 介面位址）外面加 **GRE header**，再加一層**外層 IP header**（100.0.0.2 → 200.0.0.2，兩端 WAN 介面）。隧道兩端也可以成為 OSPF 鄰居並交換 LAN 路由，因為 GRE 支援 multicast。
 
-> 實作細節放在挑戰 `01-gre-tunnel`。GRE 設定不在 CCNA 考試範圍（考綱 5.5 只要求 describe；影片也明說不需要），但它是理解「隧道」最簡單的方式。
+> 實作細節放在挑戰 `01-gre-tunnel`。GRE 設定不在 CCNA 考試範圍（考綱 5.5 只要求 describe），但它是理解「隧道封裝」最簡單的方式。另外，本例中的 `100.0.0.0/30` 與 `200.0.0.0/30` 為實驗室模擬的 WAN 公網位址。
 
 ## 考試會怎麼考
 
@@ -122,18 +122,33 @@ Tunnel0                192.168.1.1     YES manual up                    down
 
 ## Check-in
 
-1. 員工在咖啡廳用筆電連回公司，最可能用哪種 VPN？用什麼協定？
-2. 為什麼 OSPF 不能直接跑在純 IPsec 隧道上？
-3. GRE tunnel 的 Tunnel0 介面狀態 up/down，最先該檢查什麼？
+**Q1.** A remote employee connects a laptop from a coffee shop back to the corporate network. Which type of VPN and protocol are most commonly used?
+A. Site-to-site VPN using GRE only
+B. Remote-access VPN using TLS (for example, Cisco Secure Client / AnyConnect)
+C. Layer 2 MPLS VPN using HDLC
+D. Site-to-site VPN using static ARP
+
+**Q2.** Why can OSPF not run directly across a traditional crypto-map IPsec site-to-site tunnel without GRE?
+A. OSPF uses TCP port 443, which IPsec blocks
+B. OSPF relies on multicast packets, while traditional IPsec tunnels only support unicast traffic
+C. IPsec does not support IPv4 addresses
+D. OSPF requires unencrypted serial lines
+
+**Q3.** On R1, `show ip interface brief` shows `Tunnel0` in the `up/down` state. What should you check first?
+A. Whether the router has a route to the `tunnel destination` IP address (and whether the `tunnel source` interface is up)
+B. Whether STP is enabled on Tunnel0
+C. Whether PortFast is enabled on GigabitEthernet0/0/0
+D. Whether the WAN link uses Token Ring
 
 <!-- AI-ONLY -->
-1. Remote-access VPN，TLS（例如 Cisco AnyConnect）。
-2. OSPF 用 multicast 傳訊息，IPsec 只支援 unicast。
-3. 本端路由表有沒有到 tunnel destination 的路由（以及 tunnel source 介面是否 up）。
+**Q1 答案：B。** 中文大意：員工在咖啡廳用筆電連回公司，最常使用哪種 VPN 與協定？單一終端隨需連回公司使用 remote-access VPN，常見採 TLS（例如 Cisco Secure Client，前身 AnyConnect）。
+**Q2 答案：B。** 中文大意：為什麼 OSPF 不能直接跑在傳統純 IPsec 隧道上？因為 OSPF 仰賴 multicast（如 `224.0.0.5`）交換 Hello 與路由，而傳統 IPsec 僅支援 unicast，因此常搭配 GRE over IPsec。
+**Q3 答案：A。** 中文大意：GRE `Tunnel0` 顯示 `up/down` 時最先應檢查什麼？檢查本機路由表是否有到達 `tunnel destination` 的路由（以及 `tunnel source` 實體介面是否為 up，且路由未遞迴指向 Tunnel 本身）。
 <!-- /AI-ONLY -->
 
 ## 來源
 
-- Cisco，Determine What Impacts GRE Tunnel Interface States（up/down 的原因）：https://www.cisco.com/c/en/us/support/docs/ip/generic-routing-encapsulation-gre/118361-technote-gre-00.html
-- 其餘（IPsec 只支援 unicast、GRE over IPsec、DMVPN、TLS、Lab 輸出）依逐字稿 BW3fQgdf4-w 與 _MMuU5viinM。
+- Cisco，Determine What Impacts GRE Tunnel Interface States（`up/down` 常見原因）：https://www.cisco.com/c/en/us/support/docs/ip/generic-routing-encapsulation-gre/118361-technote-gre-00.html （經 WebSearch 摘要確認）
+- CCNA 200-301 v1.1 考綱 5.5（Describe IPsec remote access and site-to-site VPNs）— https://learningnetwork.cisco.com/s/ccna-exam-topics （經 WebSearch 摘要確認）
+- Cisco Secure Client（原 AnyConnect）與 GRE over IPsec／DMVPN 概念 — https://www.cisco.com/ （經 WebSearch 摘要確認，原文未直接開啟）。
 

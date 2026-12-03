@@ -63,7 +63,7 @@ D2(config-if)# standby 10 ip 10.0.10.1
 D2(config-if)# standby 10 preempt
 ```
 
-> `standby 10 priority 110`：HSRP 預設 priority 是 100（範圍 1–255），數字大者當 Active；`preempt` 讓優先權較高的設備回來時搶回 Active（Cisco 建議每個 HSRP 介面都設 preempt）。`standby version 2` 為選用；IOS 預設是 HSRP v1，同一 group 的兩台必須同版本。（來源見文末）
+> `standby 10 priority 110`：HSRP 預設 priority 是 100（範圍 **0–255**，設為 0 亦為合法值），數字大者當 Active；`preempt` 讓優先權較高的設備回來時搶回 Active（Cisco 建議每個 HSRP 介面都設 preempt）。`standby version 2` 為選用；IOS 預設是 HSRP v1，同一 group 的兩台必須同版本。（來源見文末）
 
 ## 指令與輸出
 
@@ -123,22 +123,34 @@ Vl10        10   110 P Active  local           10.0.10.3       10.0.10.1
 
 ## Check-in
 
-1. 某 VLAN 的 Root Bridge 是 D1，HSRP Active 是 D2。Access 交換器通往 D2 的 port 被 STP 擋住。PC 的封包會怎麼走？
-2. `show standby brief` 看到某介面 State 欄是 `Standby`，代表什麼？
-3. 要讓 D1 當 VLAN 20 的 STP Root，應下哪條指令？
+**Q1.** For VLAN 10, D1 is the STP root bridge and D2 is the HSRP active router. The uplink from access switch A1 to D2 is blocked by STP. What path does traffic from PC1 on A1 take to reach the default gateway?
+A. PC1 → A1 → D2 directly
+B. PC1 → A1 → D1 → D2 (suboptimal extra hop across the D1–D2 link)
+C. Traffic is permanently dropped by A1
+D. HSRP automatically moves the STP root bridge to D2
+
+**Q2.** In the output of `show standby brief`, an interface displays `Standby` under the `State` column. What does this indicate?
+A. The router is currently forwarding traffic sent to the virtual IP address
+B. The router is the backup gateway and will take over if the Active router fails
+C. HSRP is disabled on this interface
+D. The router has the highest bridge priority for STP
+
+**Q3.** Which global configuration command configures D1 to become the primary STP root bridge for VLAN 20 (assuming other switches use the default priority)?
+A. `standby 20 root primary`
+B. `spanning-tree vlan 20 root primary`
+C. `spanning-tree vlan 20 priority 40000`
+D. `interface vlan 20 root primary`
 
 <!-- AI-ONLY -->
-1. PC → Access → D1（STP 讓 Access 只走通往 D1 的那條）→ 經 D1↔D2 連線 → D2（Active）→ 往外。多繞一跳。
-2. 該路由器是 Standby，Active 掛掉時會接手。
-3. `spanning-tree vlan 20 root primary`（或 `spanning-tree vlan 20 priority 4096` 之類更小的值）。
-
-註：Day 52 Lab（BgIEhyoETgU）逐字稿缺漏，內容依 Day 52 講課（PvyEcLhmNBk：D1/D2 為 multilayer switch、SVI 當預設閘道、搭配 HSRP/VRRP、STP 會封鎖部分連線）與下列 Cisco 官方文件補齊。
+**Q1 答案：B。** 中文大意：VLAN 10 的 STP Root 是 D1、HSRP Active 是 D2，且 A1 到 D2 的上行線被 STP 擋住，PC1 送到預設閘道的封包會怎麼走？封包只能沿 STP 放行的路徑 PC1 → A1 → D1，再跨 D1↔D2 互連線送到 D2（Active），多繞一跳且浪費互連頻寬。STP 與 HSRP 不會自動同步（D 錯）。
+**Q2 答案：B。** 中文大意：`show standby brief` 顯示 State 為 `Standby` 代表什麼？代表該路由器目前是備援閘道，當 Active 路由器失效時會接手轉送。
+**Q3 答案：B。** 中文大意：哪條全域指令能把 D1 設成 VLAN 20 的主要 STP Root Bridge？正確語法是 `spanning-tree vlan 20 root primary`（或直接指定較小且為 4096 倍數的 priority）。
 <!-- /AI-ONLY -->
 
 ## 來源
 
 - Cisco，Configuring STP（`spanning-tree vlan root primary/secondary`、24576、extended system ID）：https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst2960x/software/15-2_3_e/consolidated_guide/b_1523e_consolidated_2960x_cg/m_lay2_stp_cg_old.html
-- Cisco，Configuring HSRP（預設 priority 100、preempt、預設 v1）：https://www.cisco.com/c/en/us/td/docs/routers/ios/config/17-x/ntw-servs/b-network-services/m_fhp-hsrp-0.html
+- Cisco，Configuring HSRP（預設 priority 100、範圍 0–255、preempt、預設 v1）：https://www.cisco.com/c/en/us/td/docs/routers/ios/config/17-x/ntw-servs/b-network-services/m_fhp-hsrp-0.html （經 WebSearch 摘要確認）
 - Cisco，HSRP Version 2：https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/ipapp_fhrp/configuration/15-mt/fhp-15-mt-book/fhp-hsrp-v2.html
 - 「STP root 與 HSRP active 同台」屬業界常見最佳實務（Cisco Community 討論、Cisco vPC 設計指南皆有提及），未找到單一官方章節逐字規定，故本課稱「常見最佳實務」。
 

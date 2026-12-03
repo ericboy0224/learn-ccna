@@ -11,6 +11,8 @@ topics: [stp, hsrp, lan-architecture, two-tier]
 
 Rooty 收到客訴：「業務部（VLAN 10）的上網速度慢，D1 到 D2 之間的連線永遠塞滿。」你要用 `show` 指令找出原因，再下指令修好，讓 VLAN 10 的流量不必在 D1、D2 之間多繞一跳。
 
+English task: *Troubleshoot suboptimal traffic forwarding in VLAN 10 caused by misaligned STP root bridge and HSRP active router placement. Align both roles on the same distribution switch and verify with `show spanning-tree vlan 10` and `show standby brief`.*
+
 ## 拓樸
 
 ```
@@ -37,6 +39,8 @@ Rooty 收到客訴：「業務部（VLAN 10）的上網速度慢，D1 到 D2 之
 2. 修正後，VLAN 10 的 **STP Root 與 HSRP Active 在同一台**（任選 D1 或 D2，但要說明該怎麼設）。
 3. 用 `show spanning-tree vlan 10` 與 `show standby brief` 證明已對齊。
 4. （加分）設計 VLAN 20 的方案，讓 D1、D2 各自分擔一半 VLAN。
+
+English check: *The suboptimal path is explained, and both the STP root bridge (`This bridge is the root`) and HSRP `Active` state for VLAN 10 reside on the same distribution switch (with `preempt` configured when modifying HSRP priority).*
 
 ## 提示
 

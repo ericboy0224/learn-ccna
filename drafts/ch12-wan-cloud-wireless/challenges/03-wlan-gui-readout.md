@@ -11,6 +11,8 @@ topics: [wlc, wlan-gui, wpa2-psk, dynamic-interface, qos, lag]
 
 Rooty 把兩張 WLC 的畫面「文字版截圖」推到你面前：「考試只會給你截圖，要你看出哪個欄位不對。新分公司的訪客 Wi-Fi `guest` 設好了，但手機連得上 SSID、拿到的卻是管理網段的 IP，而且有人說密碼存不起來。找出所有問題，並說出該改成什麼。」
 
+English task: *Audit the AireOS WLC GUI configuration (Interfaces, WLAN General, Security Layer 2, QoS) and the switch LAG configuration against the requirements table. Identify all seven misconfigurations, provide the corrected values/commands, and explain why the AP uses an access port while the WLC uses a trunk.*
+
 另外，交換器端也有一個疑點：WLC 與 SW1 之間的 LAG 一直起不來。
 
 ## 拓樸
@@ -73,6 +75,8 @@ SW1(config-if-range)# channel-group 1 mode active
 5. 指出 SW1 的 LAG 設定錯在哪，並寫出正確指令，說明原因。
 6. 回答：為什麼 AP 接 access port，只有 WLC 接 trunk？
 
+English check: *All 7 errors (VLAN ID 200, Status Enabled, Interface `guest`, Auth Key Mgmt PSK, ASCII PSK 8–63 chars, QoS Bronze, and switch LAG `channel-group 1 mode on`) are identified and corrected, and split-MAC CAPWAP trunking is explained.*
+
 ## 提示
 
 - **L1**：照需求表一列一列對。Interfaces 頁、General 頁、Security 頁、QoS 頁，各自哪個欄位和需求不一樣？
@@ -89,9 +93,9 @@ SW1(config-if-range)# channel-group 1 mode active
 | 2 | WLAN > General | Status 未勾 | **Enabled** | 沒啟用，SSID 不會對外廣播（最容易忘） |
 | 3 | WLAN > General | Interface = management | **guest**（對應 VLAN 200 的 dynamic interface） | 預設是 management，client 才會拿到管理網段 IP |
 | 4 | Security > Auth Key Mgmt | 802.1X | **PSK**（取消 802.1X） | 需求是 WPA2-PSK；802.1X 需要 RADIUS，這裡沒有 |
-| 5 | Security > PSK | `guest1`（6 字元） | **至少 8 個 ASCII 字元**，例如 `guest-wifi-2024` | 小於 8 字元存檔時會出現 PSK ASCII 至少 8 字元的錯誤 |
+| 5 | Security > PSK | `guest1`（6 字元） | **8–63 個 ASCII 字元**（或 64 個 Hex 字元），例如 `guest-wifi-2024` | ASCII PSK 必須為 8–63 字元，小於 8 字元存檔會報錯 |
 | 6 | QoS | Platinum | **Bronze**（background） | Platinum 是語音；訪客流量用最低優先 Bronze（預設是 Silver） |
-| 7 | SW1 LAG | `mode active` | **`channel-group 1 mode on`** | WLC 只支援 static LAG，不支援 PAgP / LACP，不能用 `active` / `desirable` |
+| 7 | SW1 LAG | `mode active` | **`channel-group 1 mode on`** | 傳統 Cisco AireOS WLC 只支援 static LAG，不支援 PAgP / LACP，不能用 `active` / `desirable`（註：新版 Catalyst 9800 IOS-XE 才支援 LACP） |
 
 SW1 正確設定：
 
@@ -133,7 +137,7 @@ Group  Port-channel  Protocol    Ports
 
 ## 來源
 
-- 逐字稿 `r9o6GFI87go`（WLAN GUI、QoS 四級、PSK 至少 8 字元、WLC 只支援 static LAG、`channel-group 1 mode on`）。
-- `show etherchannel summary` 的 `Po1(SU)` / `(P)` 寫法對照 Cisco：Troubleshoot EtherChannels on Catalyst 9000 Series Switches，https://www.cisco.com/c/en/us/support/docs/switches/catalyst-9300-series-switches/220367-troubleshoot-etherchannels-on-catalyst-9.html
-- 考綱 2.7、2.9、5.10 的英文原名：https://learningcontent.cisco.com/documents/200-301-CCNA-v1.0.pdf
+- Cisco AireOS WLC GUI（WLAN、QoS 四級、PSK 8–63 ASCII／64 Hex、AireOS static LAG `mode on`）— https://www.cisco.com/ （經 WebSearch 摘要確認）
+- `show etherchannel summary` 的 `Po1(SU)` / `(P)` 寫法對照 Cisco：Troubleshoot EtherChannels on Catalyst 9000 Series Switches — https://www.cisco.com/c/en/us/support/docs/switches/catalyst-9300-series-switches/220367-troubleshoot-etherchannels-on-catalyst-9.html （經 WebSearch 摘要確認）
+- CCNA 200-301 v1.1 考綱 2.7、2.9、5.10 — https://learningnetwork.cisco.com/s/ccna-exam-topics （經 WebSearch 摘要確認）。
 <!-- /AI-ONLY -->

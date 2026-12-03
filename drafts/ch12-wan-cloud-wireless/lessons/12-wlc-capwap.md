@@ -17,7 +17,7 @@ xp: 10
 
 叮！Autonomous AP 像 800 家**各自為政的小商店**，老闆各自決定營業時間。Lightweight AP + WLC 像**連鎖超商**：店員（AP）只負責收銀與迎客（收發無線訊號），總部（WLC）統一決定促銷、排班、安全規範。
 
-> **比喻在此為止**：超商店員與總部是靠電話與公文聯絡；AP 與 WLC 則是靠 CAPWAP 隧道，而且**所有 client 資料流量**都要穿過這條隧道送到 WLC，不只是「請示」而已。另外，依逐字稿，隧道斷線時還能本地轉發的是 FlexConnect 模式的 AP；商店比喻裡沒有對應的概念。
+> **比喻在此為止**：超商店員與總部是靠電話與公文聯絡；AP 與 WLC 則是靠 CAPWAP 隧道，而且**所有 client 資料流量**（在 Local 模式下）都要穿過這條隧道送到 WLC，不只是「請示」而已。另外，隧道斷線時還能本地轉發的是 FlexConnect 模式的 AP；商店比喻裡沒有對應的概念。
 
 ## 正式說明
 
@@ -119,12 +119,31 @@ Lightweight（split-MAC）            Autonomous（local-MAC）
 
 ## Check-in
 
-1. Lightweight AP 與 WLC 的資料隧道使用 UDP 哪個 port？預設有加密嗎？
-2. 同一台 lightweight AP 底下的兩台筆電互傳資料，流量會繞去哪裡？
-3. 想在小型分公司用最少設備做無線集中管理，最適合哪種 WLC 部署？
+**Q1.** Which UDP port does the CAPWAP **data** tunnel use between a lightweight AP and a WLC, and is it encrypted by default?
+A. UDP 5246; encrypted by default
+B. UDP 5247; not encrypted by default (can optionally use DTLS)
+C. TCP 5247; encrypted by default
+D. UDP 5246; not encrypted by default
+
+**Q2.** Two wireless laptops are associated with the **same** lightweight AP operating in default **Local** mode. When Laptop A sends traffic to Laptop B, what path does the traffic take?
+A. Switched locally inside the AP without leaving the AP
+B. Sent through the CAPWAP data tunnel to the WLC, and then sent back to the AP for delivery to Laptop B
+C. Sent directly from Laptop A to Laptop B over IBSS
+D. Dropped unless FlexConnect is enabled
+
+**Q3.** A small branch office wants centralized wireless management for 15 APs with minimal extra hardware (no separate WLC appliance or server). Which WLC deployment model fits best?
+A. Unified WLC (up to ~6000 APs)
+B. Cloud-based WLC VM (up to ~3000 APs)
+C. Cisco Mobility Express (WLC function embedded in an AP, up to ~100 APs)
+D. Autonomous APs configured individually
 
 <!-- AI-ONLY -->
-1. UDP 5247；預設不加密（可用 DTLS 加密）。
-2. 先經 CAPWAP data 隧道送到 WLC，再由 WLC 送回 AP 給目的筆電。
-3. Cisco Mobility Express（WLC 功能內建在某台 AP，支援約 100 台 AP）。
+**Q1 答案：B。** 中文大意：CAPWAP 資料隧道使用哪個 UDP 埠？預設有加密嗎？依 RFC 5415，CAPWAP Control 隧道用 UDP 5246（預設 DTLS 加密），**Data 隧道用 UDP 5247（預設不加密，可選啟用 DTLS）**。
+**Q2 答案：B。** 中文大意：連在同一個 Local 模式 lightweight AP 底下的兩台筆電互傳資料，流量會經過哪裡？在預設的 split-MAC Local 模式下，所有使用者資料都先經 CAPWAP data 隧道送到 WLC，再由 WLC 轉回 AP 送給目的端。
+**Q3 答案：C。** 中文大意：小型分公司有 15 台 AP，想用最少額外硬體做到無線集中管理，最適合哪種 WLC 部署？**Cisco Mobility Express**（將 WLC 功能內建在其中一台 AP 內，支援約 100 台 AP）。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- IETF RFC 5415：Control And Provisioning of Wireless Access Points (CAPWAP) Protocol Specification（UDP 5246 Control / DTLS、UDP 5247 Data）— https://www.rfc-editor.org/rfc/rfc5415 （經 WebSearch 摘要確認，原文未直接開啟）
+- Cisco Wireless LAN Controller 部署模型（Unified ~6000、Cloud ~3000、Embedded ~200、Mobility Express ~100）與 AP 模式（Local、FlexConnect、Monitor、Sniffer、Rogue Detector、SE-Connect、Bridge/Mesh）— https://www.cisco.com/ （經 WebSearch 摘要確認，各型號實際上限依產品型錄為準）。

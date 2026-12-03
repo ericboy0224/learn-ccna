@@ -17,6 +17,8 @@ xp: 10
 
 叮！WLC 的 **port（連接埠）** 像大樓的**實體大門與電梯口**（插線的地方）；**interface（介面）** 像大樓裡的**虛擬櫃台**（每個櫃台負責一個部門 VLAN）。在 WLC 世界裡，這兩個詞**不能再混著用**。
 
+> **比喻在此為止**：真實的 WLC 邏輯 interface 是綁定到實體 port（或 LAG）並對應特定 802.1Q VLAN ID 的軟體介面，並非實體空間；一個 distribution system port（trunk）上可以同時對應許多個 dynamic interface。
+
 ## 正式說明
 
 ### 拓樸（對應 Day 58 講課）
@@ -38,7 +40,7 @@ xp: 10
 - SW1 為每個 VLAN 設 SVI（.1，當預設閘道）；WLC 在各 VLAN 用 .100（或 .10）。
 - **AP 接 access port（VLAN 10）**；**只有 WLC 接 trunk**（因為 split-MAC：所有 client 流量都經 CAPWAP 隧道送到 WLC，由 WLC 對應 VLAN）。
 - **AP 的電**：靠交換器的 **PoE** 供電，只用一條網路線。
-- WLC 與交換器之間可用 **LAG**（等同 EtherChannel，在 WLC 世界叫 LAG）增加頻寬與備援。**WLC 只支援 static LAG，不支援 PAgP/LACP**，所以交換器端要用 `channel-group 1 mode on`。
+- WLC 與交換器之間可用 **LAG**（Link Aggregation Group，等同 EtherChannel，在 WLC 世界叫 LAG）增加頻寬與備援。**傳統 Cisco AireOS WLC（如 CCNA 課程與 Packet Tracer 使用的 2504／3504／5508／5520）只支援 static LAG，不支援 PAgP／LACP**，所以交換器端必須用 `channel-group 1 mode on`。（註：較新的 **Cisco Catalyst 9800 IOS-XE WLC** 已支援動態 LACP，實務上依平台而定；CCNA 傳統 WLC 考題記 `mode on`。）
 
 ### 交換器設定
 
@@ -127,9 +129,22 @@ SW1(config)# ntp master
 
 1. **哪種 port 能用來與另一台 WLC 組 HA？** Redundancy port。
 2. **WLC 用哪種 interface 把 WLAN 對應到 VLAN？** Dynamic interface。
-3. **WLC 的 LAG 用哪種模式？** `channel-group … mode on`（靜態，不支援 PAgP/LACP）。
+3. **傳統 AireOS WLC 的 LAG 用哪種模式？** `channel-group … mode on`（靜態，不支援 PAgP/LACP；Catalyst 9800 另支援 LACP）。
 4. **哪種 port 可組 LAG 傳資料？** Distribution system port。
 5. **陷阱**：**port ≠ interface**。AP 接 access port；DHCP option 43 是告訴 AP 它的 WLC 在哪。
+
+## Exam Keywords
+
+| English term | 中文 | 一句英文定義 |
+|---|---|---|
+| Distribution system port | 分配系統埠 | A physical WLC port carrying client and management traffic, typically connected to a switch trunk or LAG. |
+| Service port | 服務埠 | A dedicated physical WLC port for out-of-band management and recovery, connected to a switch access port. |
+| Redundancy port | 備援埠 | A physical WLC port that directly connects two WLCs to form a high-availability (HA) pair. |
+| Management interface | 管理介面 | The logical WLC interface used for management access (SSH/HTTPS/SNMP/RADIUS) and CAPWAP tunnels with APs. |
+| Dynamic interface | 動態介面 | A logical WLC interface that maps a WLAN (SSID) to a wired VLAN, IP subnet, gateway and DHCP server. |
+| Virtual interface | 虛擬介面 | A logical WLC interface used to support client functions such as DHCP relay and web authentication. |
+| LAG (Link Aggregation Group) | 鏈路聚合群組 | Bundles multiple WLC distribution system ports into one logical link; legacy AireOS WLCs require static `mode on` on the switch. |
+| DHCP option 43 | DHCP 選項 43 | A DHCP option that provides the WLC IP address to lightweight APs located in a different subnet from the WLC. |
 
 ## 記憶口訣
 
@@ -138,12 +153,26 @@ SW1(config)# ntp master
 
 ## Check-in
 
-1. 交換器要和 WLC 組 EtherChannel，該用 `mode active`、`mode desirable` 還是 `mode on`？
-2. AP 與 WLC 在不同子網，AP 怎麼知道 WLC 的 IP？
-3. 想讓 SSID `guest` 的流量走 VLAN 200，WLC 上要建什麼？
+**Q1.** A Cisco Catalyst switch connects to a legacy Cisco AireOS WLC (such as a 2504 or 5520) using a Link Aggregation Group (LAG). Which `channel-group` mode must be configured on the switch?
+A. `mode active`　B. `mode desirable`　C. `mode on`　D. `mode passive`
+
+**Q2.** Lightweight APs reside in VLAN 10 while the WLC management interface is in a different subnet (VLAN 99). Which DHCP option informs the APs of the WLC's IP address so they can establish CAPWAP tunnels?
+A. DHCP option 3　B. DHCP option 43　C. DHCP option 6　D. DHCP option 82
+
+**Q3.** On a Cisco WLC, which logical interface must be created to map the `guest` WLAN to VLAN 200?
+A. Service port interface
+B. Redundancy management interface
+C. Dynamic interface
+D. Console interface
 
 <!-- AI-ONLY -->
-1. `mode on`（WLC 只支援靜態 LAG）。
-2. DHCP option 43（由 DHCP server 告知 WLC 的 IP）。
-3. 一個 dynamic interface（VLAN ID 200，含 IP、遮罩、gateway、DHCP server），再把 `guest` WLAN 綁到這個 interface。
+**Q1 答案：C。** 中文大意：交換器與傳統 AireOS WLC 建立 LAG 時，交換器端應設哪種 `channel-group` 模式？AireOS WLC 只支援靜態 LAG，不支援 LACP（`active`/`passive`）或 PAgP（`desirable`/`auto`），必須用 `mode on`。（新版 Catalyst 9800 IOS-XE 才支援 LACP。）
+**Q2 答案：B。** 中文大意：AP 與 WLC 不同子網時，哪個 DHCP option 告知 AP WLC 的 IP 位址？答案是 **DHCP option 43**（同子網時 AP 可用廣播 CAPWAP discovery 找到 WLC）。
+**Q3 答案：C。** 中文大意：要把 `guest` WLAN 對應到 VLAN 200，WLC 上要建哪種邏輯介面？**Dynamic interface**（設定 VLAN ID 200、IP、遮罩、gateway、DHCP server，再將 WLAN 綁定至該介面）。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- CCNA 200-301 v1.1 考綱 2.7（AP, WLC, access/trunk ports, and LAG）與 2.8（Management access）— https://learningnetwork.cisco.com/s/ccna-exam-topics （經 WebSearch 摘要確認）
+- Cisco AireOS WLC Static LAG（`mode on`）vs Catalyst 9800 IOS-XE LACP 支援比較 — https://www.cisco.com/ （經 WebSearch 查詢 Cisco 官方文件摘要確認，原文未直接開啟）
+- Cisco WLC Port vs Interface（Service／Distribution／Console／Redundancy port；Management／Virtual／Dynamic／Service-port／Redundancy management interface）與 DHCP Option 43 — https://www.cisco.com/ （經 WebSearch 摘要確認）。

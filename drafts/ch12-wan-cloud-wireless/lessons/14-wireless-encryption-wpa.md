@@ -25,12 +25,12 @@ xp: 10
 
 | 協定 | 加密 | 完整性（MIC） | 重點 | 用於 |
 |---|---|---|---|---|
-| **WEP**（Wired Equivalent Privacy） | RC4 | 無 | 不安全 | 原始 802.11 |
-| **TKIP**（Temporal Key Integrity Protocol） | 以 WEP 為基礎的改良版 | 有 MIC | 暫時方案：能在舊硬體上跑 | **WPA** |
-| **CCMP**（Counter/CBC-MAC Protocol） | **AES（Advanced Encryption Standard）counter mode** | **CBC-MAC**（Cipher Block Chaining Message Authentication Code） | 較安全；**硬體要支援**，只支援 WEP/TKIP 的舊設備不能用 | **WPA2** |
-| **GCMP**（Galois/Counter Mode Protocol） | **AES counter mode** | **GMAC**（Galois Message Authentication Code） | **最安全、效率最高**，吞吐量比 CCMP 好 | **WPA3** |
+| **WEP**（Wired Equivalent Privacy） | RC4 | **CRC-32 ICV**（弱、非密碼學校驗，容易偽造） | 不安全，已淘汰 | 原始 802.11 |
+| **TKIP**（Temporal Key Integrity Protocol） | RC4（以 WEP 為基礎的改良版） | **Michael**（64-bit MIC） | 暫時方案：能在舊硬體上跑；現已廢棄 | **WPA** |
+| **CCMP**（Counter/CBC-MAC Protocol） | **AES（Advanced Encryption Standard）counter mode** | **CBC-MAC**（Cipher Block Chaining Message Authentication Code） | 較安全；**硬體要支援**，只支援 WEP/TKIP 的舊設備不能用 | **WPA2**（亦用於 WPA3-Personal 預設加密） |
+| **GCMP**（Galois/Counter Mode Protocol） | **AES counter mode** | **GMAC**（Galois Message Authentication Code） | **更安全、效率更高**，吞吐量比 CCMP 好 | **WPA3**（特別是 WPA3-Enterprise 192-bit 模式強制使用 GCMP-256） |
 
-TKIP 做了哪些強化（知道大意即可）：加入 **MIC**；用 key mixing 讓**每個 frame 的 key 都不同**；**IV 從 24 bits 加倍到 48 bits**；MIC 含發送者 MAC；加入**時間戳記**與 **sequence number** 防止**重放攻擊（replay attack，重送已送過的舊 frame）**。
+TKIP 做了哪些強化（知道大意即可）：以 64-bit **Michael** 演算法取代 WEP 脆弱的 CRC-32 ICV 提供密碼學 **MIC**；用 key mixing 讓**每個 frame 的 key 都不同**；**IV 從 24 bits 加倍到 48 bits**；加入 48-bit 序列計數器（**TSC**，TKIP Sequence Counter）防止**重放攻擊（replay attack，重送已送過的舊 frame）**。
 
 AES 是目前最安全且全球通用的加密演算法；CCMP 用「counter mode」因為速度快。
 
@@ -40,25 +40,25 @@ AES 是目前最安全且全球通用的加密演算法；CCMP 用「counter mod
 
 | | WPA | WPA2 | WPA3 |
 |---|---|---|---|
-| 加密 + 完整性 | **TKIP** | **CCMP** | **GCMP** |
-| 發佈 | | | 2018 |
-| Personal mode（PSK） | ✓ | ✓ | ✓（影片說法：以 SAE 保護 4-way handshake） |
-| Enterprise mode（802.1X） | ✓ | ✓ | ✓ |
+| CCNA 演進對應的加密 + 完整性 | **TKIP** | **CCMP** | **GCMP**（實務規範：WPA3-Personal 預設採 CCMP-128；WPA3-Enterprise 192-bit 模式採用 GCMP-256） |
+| 發佈 | 2003 | 2004 | 2018 |
+| Personal mode（PSK / SAE） | ✓（PSK） | ✓（PSK） | ✓（以 **SAE** 取代舊有 PSK 交握，保護 4-way handshake） |
+| Enterprise mode（802.1X） | ✓ | ✓ | ✓（含 192-bit 安全套件選項） |
 
 兩種模式（三代都有）：
 
-- **個人模式（Personal mode）**：用 **PSK（Pre-Shared Key，預先共用金鑰）**，就是家用 Wi-Fi 密碼。PSK **不會**在空中傳送；用**四向交握（4-way handshake）**與 PSK 產生加密金鑰。常見於 SOHO（Small Office／Home Office）。
-- **企業模式（Enterprise mode）**：用 **802.1X + 認證伺服器（authentication server，RADIUS）**，可搭配任何 EAP 方法（PEAP、EAP-TLS …）。
+- **個人模式（Personal mode）**：用 **PSK（Pre-Shared Key，預先共用金鑰）**，就是家用 Wi-Fi 密碼。PSK **不會**在空中明文傳送；用**四向交握（4-way handshake）**搭配 PSK 衍生加密金鑰。常見於 SOHO（Small Office／Home Office）。
+- **企業模式（Enterprise mode）**：用 **802.1X + 認證伺服器（authentication server，RADIUS）**，可搭配各種 EAP 方法（PEAP、EAP-TLS …）。
 
 WPA3 的新增安全功能：
 
 | 功能 | 作用 |
 |---|---|
 | **PMF**（Protected Management Frames，受保護的管理訊框） | 保護 802.11 management frame 不被竊聽或偽造；WPA2 是選配，**WPA3 強制** |
-| **SAE**（Simultaneous Authentication of Equals，對等同步認證） | 保護 Personal mode 的 **4-way handshake** |
-| **前向保密（forward secrecy）** | 攻擊者即使先錄下空中的 frame，之後也無法解密 |
+| **SAE**（Simultaneous Authentication of Equals，對等同步認證） | 取代 WPA2-Personal 的 PSK 驗證交握、保護 **4-way handshake**，強力抵禦離線字典猜密碼攻擊 |
+| **前向保密（forward secrecy）** | 攻擊者即使先錄下空中的加密 frame，日後拿到密碼也無法回頭解密 |
 
-> **與官方文件的差異（以官方為準）**：Wi-Fi Alliance 的 WPA3 技術概述說明，WPA3-Personal 是用 **SAE 取代 WPA2-Personal 的 PSK 驗證方式**（密碼仍是共用的），並更能抵抗離線猜密碼；影片的說法是「SAE 保護 Personal mode 的 4-way handshake」。考試題目採影片說法即可：看到 Personal mode 的 handshake 保護，答 SAE。
+> **規範備註**：Wi-Fi Alliance 的 WPA3 技術概述明確指出，WPA3-Personal 以 SAE 取代舊式 PSK 認證並使用 AES-CCMP-128（或可選 GCMP），而 WPA3-Enterprise 192-bit 安全模式要求使用 **GCMP-256**。在 CCNA 考題中，通常把三代演進對應記為 **WPA → TKIP、WPA2 → CCMP、WPA3 → GCMP**，看到「保護 Personal mode 交握／防離線暴力破解」選 **SAE** 即可。
 
 ### 預告：WLC GUI 會看到什麼
 
@@ -92,17 +92,26 @@ WPA3 的新增安全功能：
 
 ## Check-in
 
-1. 舊設備只支援 TKIP，它最多能達到哪一代 WPA 認證？
-2. 家裡 Wi-Fi 用密碼連線屬於哪種模式？公司 RADIUS 登入呢？
-3. 為什麼說 TKIP 是「暫時方案」？
+**Q1.** A legacy wireless device only supports TKIP in hardware and cannot run AES-CCMP. What is the highest WPA certification generation it can support?
+A. WEP only　B. WPA (first generation)　C. WPA2　D. WPA3
+
+**Q2.** A home Wi-Fi network uses a shared passphrase, while a corporate office Wi-Fi authenticates users against a RADIUS server. Which two WPA modes are these respectively?
+A. Enterprise mode; Personal mode
+B. Personal mode (PSK / SAE); Enterprise mode (802.1X)
+C. Open mode; WEP mode
+D. TKIP mode; GCMP mode
+
+**Q3.** Which WPA3 security feature replaces the vulnerable WPA2-Personal PSK handshake to resist offline dictionary attacks and provide forward secrecy?
+A. TKIP Michael MIC　B. CRC-32 ICV　C. SAE (Simultaneous Authentication of Equals)　D. LEAP
 
 <!-- AI-ONLY -->
-1. WPA（第一代，用 TKIP）。CCMP 需要硬體支援，只支援 WEP/TKIP 的舊硬體無法使用 CCMP，所以到不了 WPA2。
-2. Personal mode（PSK）；Enterprise mode（802.1X）。
-3. WEP 被破解後，硬體仍是為 WEP 設計，所以需要一個以 WEP 為基礎、能在舊硬體上跑的過渡方案，直到新標準與新硬體出現。
+**Q1 答案：B。** 中文大意：只支援 TKIP 的舊硬體最高能支援到哪一代 WPA？答案是第一代 **WPA**（因為 WPA2 需要硬體支援 AES-CCMP）。
+**Q2 答案：B。** 中文大意：家用密碼連線與企業 RADIUS 認證分別對應哪種模式？家用為 **Personal mode（PSK / SAE）**，企業為 **Enterprise mode（802.1X）**。
+**Q3 答案：C。** 中文大意：WPA3 哪個功能取代舊有 PSK 交握、抵抗離線字典攻擊並提供前向保密？答案是 **SAE（Simultaneous Authentication of Equals）**。
 <!-- /AI-ONLY -->
 
 ## 來源
 
-- Wi-Fi Alliance, Wi-Fi CERTIFIED WPA3 Technology Overview（WPA3-Personal 以 SAE 取代 PSK） — https://www.wi-fi.org/system/files/Wi-Fi_CERTIFIED_WPA3_Technology_Overview_202101.pdf
-- Cisco, Configure and Verify Wi-Fi 6E WLAN Layer 2 Security（6 GHz 要求 WPA3） — https://www.cisco.com/c/en/us/support/docs/wireless/catalyst-9800-series-wireless-controllers/220712-configure-and-verify-wi-fi-6e-wlan-layer.html
+- Wi-Fi Alliance, Wi-Fi CERTIFIED WPA3 Technology Overview（SAE、PMF、前向保密、CCMP-128 與 Enterprise 192-bit GCMP-256） — https://www.wi-fi.org/system/files/Wi-Fi_CERTIFIED_WPA3_Technology_Overview_202101.pdf （經 WebSearch 摘要確認）
+- Cisco, Configure and Verify Wi-Fi 6E WLAN Layer 2 Security（6 GHz 要求 WPA3） — https://www.cisco.com/c/en/us/support/docs/wireless/catalyst-9800-series-wireless-controllers/220712-configure-and-verify-wi-fi-6e-wlan-layer.html （經 WebSearch 摘要確認）
+- WEP CRC-32 ICV 與 TKIP Michael 64-bit MIC / 48-bit TSC — 經 WebSearch 彙整 IEEE 802.11i 與無線安全文件摘要（原文未直接開啟）。

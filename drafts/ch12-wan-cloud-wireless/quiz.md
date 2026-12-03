@@ -1,7 +1,7 @@
 ---
 id: ch12-quiz
 title: 第 12 章測驗：城際與雲端
-questions: 14
+questions: 15
 pass: 80%
 xp: 50
 ---
@@ -101,7 +101,7 @@ D. TLS remote-access VPN with a VPN client on every router
 
 <!-- AI-ONLY -->
 答案：C
-解析：OSPF 使用 multicast，純 IPsec 只支援 unicast，動態路由跑不起來；GRE 支援 broadcast/multicast 但本身不加密。把兩者結合成 GRE over IPsec：GRE 負責載運路由協定，IPsec 負責加密。D 的 TLS remote-access VPN 是給單一終端裝置（例如 Cisco AnyConnect）隨需連回公司，不是分公司之間的永久連線。
+解析：OSPF 使用 multicast，純 IPsec 只支援 unicast，動態路由跑不起來；GRE 支援 broadcast/multicast 但本身不加密。把兩者結合成 GRE over IPsec：GRE 負責載運路由協定，IPsec 負責加密。D 的 TLS remote-access VPN 是給單一終端裝置（例如 Cisco Secure Client，前身 AnyConnect）隨需連回公司，不是分公司之間的永久連線。
 中文大意：兩個分公司經 Internet 互連，需要跑 OSPF 且全程加密，哪個方案符合？
 <!-- /AI-ONLY -->
 
@@ -183,22 +183,22 @@ D. On-premises colocation
 
 <!-- AI-ONLY -->
 答案：B
-解析：PaaS 提供開發/執行平台，客戶只管自己的應用程式與資料，OS 與伺服器由服務商管（例如 AWS Lambda、Google App Engine）。SaaS 是直接使用現成的應用程式（Microsoft 365、Gmail）；IaaS 是拿到虛擬機、儲存、網路，OS 要自己裝（Amazon EC2）；colocation 是租機架空間，不是雲端服務模型。順帶一提：NIST 的 5 個基本特性是 on-demand self-service、broad network access、resource pooling、rapid elasticity、measured service。
+解析：PaaS 提供開發/執行平台，客戶只管自己的應用程式與資料，OS 與伺服器由服務商管（例如 AWS Elastic Beanstalk、Google App Engine）。SaaS 是直接使用現成的應用程式（Microsoft 365、Gmail）；IaaS 是拿到虛擬機、儲存、網路，OS 要自己裝（Amazon EC2）；colocation 是租機架空間，不是雲端服務模型。順帶一提：NIST SP 800-145 的 5 個基本特性是 on-demand self-service、broad network access、resource pooling、rapid elasticity、measured service。
 中文大意：公司要把自己寫的程式部署到服務商管理的平台，不想管 OS 與伺服器，這是哪種雲端服務模型？
 <!-- /AI-ONLY -->
 
 ### Q11 [wireless-security] [難度 2]
 Which two statements about WPA2 and WPA3 are true? (Choose two.)
 
-A. WPA2 uses CCMP, which is based on AES, while WPA3 uses GCMP
-B. WPA3 Personal mode uses SAE to protect the 4-way handshake
-C. WPA2 uses TKIP and WPA3 uses CCMP
+A. WPA2 uses CCMP (AES-based), while WPA3 introduces GCMP (mandatory in Enterprise 192-bit mode) and SAE
+B. WPA3 Personal mode uses SAE to replace the vulnerable PSK handshake and protect against offline dictionary attacks
+C. WPA2 uses TKIP and WPA3 uses CCMP only
 D. The PSK is transmitted in clear text during the 4-way handshake in WPA2 Personal
 E. Protected Management Frames (PMF) are mandatory in WPA2 and optional in WPA3
 
 <!-- AI-ONLY -->
 答案：A、B
-解析：WPA / WPA2 / WPA3 分別對應 TKIP / CCMP / GCMP；CCMP 用 AES counter mode + CBC-MAC，GCMP 用 AES counter mode + GMAC，WPA3 的 Personal mode 以 SAE（Simultaneous Authentication of Equals）保護 4-way handshake，並帶來 forward secrecy。C 錯：TKIP 是 WPA（第一代）。D 錯：PSK 不會在空中傳送，是用 4-way handshake 與 PSK 產生金鑰。E 剛好反了：PMF 在 WPA2 是選配，WPA3 強制。
+解析：CCNA 演進對應為 WPA → TKIP、WPA2 → CCMP、WPA3 → GCMP（依 Wi-Fi Alliance 規範，WPA3-Personal 預設用 CCMP-128 搭配 SAE 與強制 PMF，WPA3-Enterprise 192-bit 模式強制使用 GCMP-256）。SAE（Simultaneous Authentication of Equals）取代舊式 PSK 交握，可抵禦離線字典破解並提供 forward secrecy。C 錯：TKIP 是 WPA（第一代）。D 錯：PSK 不會在空中明文傳送。E 剛好反了：PMF 在 WPA2 是選配，WPA3 強制。
 中文大意：關於 WPA2 與 WPA3，哪兩項正確？（選兩個）
 <!-- /AI-ONLY -->
 
@@ -263,4 +263,19 @@ D. Configure a service port interface for VLAN 200
 答案：C
 解析：WLAN 的預設 Interface 是 management，client 連上後就會拿到管理網段的 IP。要把 SSID 對應到 VLAN 200，需要先建立一個 dynamic interface（VLAN ID 200、IP、mask、gateway、DHCP server），再在 WLAN 的 General 頁籤把 Interface 改成它。Status 已是 Enabled，WPA2-PSK（WPA2 Policy + AES + PSK）也已正確。A、B 會讓安全設定偏離需求；D 的 service port 是帶外管理用，與 WLAN 對應 VLAN 無關。
 中文大意：在 WLC GUI 建立 guest WLAN（VLAN 200），client 卻拿到管理網段的 IP，應修正哪個設定？
+<!-- /AI-ONLY -->
+
+### Q15 [8021x-eap-lag] [難度 2]
+Which two statements about enterprise wireless authentication and legacy Cisco AireOS WLC connectivity are true? (Choose two.)
+
+A. EAP-TLS requires digital certificates installed on both the authentication server (RADIUS) and every wireless client (supplicant).
+B. PEAP requires digital certificates installed on every wireless client but not on the RADIUS server.
+C. When bundling links between a Cisco switch and a legacy AireOS WLC (such as a 2504 or 5520), the switch must use static EtherChannel (`channel-group N mode on`).
+D. When bundling links between a Cisco switch and a legacy AireOS WLC, the switch must use PAgP `mode desirable`.
+E. In 802.1X with lightweight APs, the RADIUS server acts as the supplicant.
+
+<!-- AI-ONLY -->
+答案：A、C
+解析：EAP-TLS 要求伺服器與每台 client 雙方都安裝憑證進行雙向認證（最安全但佈署成本高，A 對）；PEAP 只需認證伺服器有憑證，client 在 TLS 隧道內用帳密（如 MS-CHAPv2）驗證（B 剛好講反）。傳統 Cisco AireOS WLC（如 2504／5520）只支援 static LAG，不支援 LACP 或 PAgP，因此交換器端必須設定 `channel-group N mode on`（C 對、D 錯；註：新版 Catalyst 9800 IOS-XE 才支援 LACP）。802.1X 中，筆電才是 supplicant，RADIUS 是 authentication server，WLC／AP 是 authenticator（E 錯）。
+中文大意：關於企業無線認證與傳統 Cisco AireOS WLC 連線，哪兩項正確？（選兩個）
 <!-- /AI-ONLY -->

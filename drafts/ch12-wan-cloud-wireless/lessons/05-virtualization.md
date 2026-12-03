@@ -65,12 +65,12 @@ VM 之間、VM 對外靠 hypervisor 上的 **virtual switch（vSwitch）**：
 
 - vSwitch 的介面和一般 Switch 一樣可以是 access / trunk，並用 **VLAN（Virtual LAN）** 在 Layer 2 分隔 VM（例：兩台 VM 在 VLAN 10、一台在 VLAN 20）。hypervisor 通常會提供 vSwitch，也可以改跑 Cisco 的虛擬交換器。
 - vSwitch 再接到伺服器的實體 **NIC（Network Interface Card）**，通往外部實體交換器。
-- 資料中心常見：伺服器的 NIC 接到兩台實體交換器，用 **vPC（virtual port channel）** 形成 port channel 做備援（影片明說 CCNA 不用會，知道就好）。
+- 資料中心常見：伺服器的 NIC 接到兩台實體交換器，用 **vPC（virtual port channel）** 形成 port channel 做備援（屬進階資料中心主題，CCNA 不考設定，知道概念即可）。
 
-### 動手體驗（影片 Lab，非考試內容）
+### 動手體驗（非考試實作）
 
-- 在 Windows 主機（host OS）上安裝免費的 Type 2 hypervisor **Oracle VirtualBox**，再建立一台 **Ubuntu**（Linux 的一個 distribution，簡稱 distro）VM，OS 安裝檔用 `.iso`。Lab 中範例設定：RAM 1 GB、虛擬硬碟 10 GB。
-- 完成後的堆疊是：硬體 → Windows（host OS）→ VirtualBox（Type 2 hypervisor）→ Ubuntu（guest OS）。這個 Lab 的目的只是讓你看見 Type 2 的層次，CCNA 不考怎麼建 VM。
+- 若想在本機親眼看到 Type 2 hypervisor 的分層，可在 Windows／macOS（host OS）上安裝免費的 **Oracle VirtualBox**，再以 `.iso` 安裝檔建立一台 **Ubuntu**（Linux distribution，簡稱 distro）VM（例如分配 1 GB RAM、10 GB 虛擬硬碟）。
+- 完成後的堆疊是：硬體 → Host OS → VirtualBox（Type 2 hypervisor）→ Ubuntu（guest OS）。CCNA 不考如何操作 VirtualBox，但要能分清每一層的角色。
 
 ```
    VM1(V10)  VM2(V10)  VM3(V20)
@@ -108,12 +108,31 @@ VM 之間、VM 對外靠 hypervisor 上的 **virtual switch（vSwitch）**：
 
 ## Check-in
 
-1. VirtualBox 屬於哪種 hypervisor？跑在它上面的 OS 叫什麼？
-2. 資料中心的伺服器多半採用哪一型 hypervisor？為什麼？
-3. 同一台伺服器上的兩個 VM 要在 Layer 2 隔開，應該怎麼做？
+**Q1.** Oracle VirtualBox runs as an application on top of Windows to host an Ubuntu VM. Which type of hypervisor is VirtualBox, and what is the Ubuntu OS called?
+A. Type 1 (bare-metal); host OS
+B. Type 2 (hosted); guest OS
+C. Type 1 (hosted); guest OS
+D. Type 2 (bare-metal); host OS
+
+**Q2.** Why do enterprise data centers primarily deploy Type 1 hypervisors (such as VMware ESXi or Microsoft Hyper-V)?
+A. They run directly on server hardware without a host OS layer, providing higher efficiency and performance
+B. They only allow one VM per physical server
+C. They eliminate the need for physical NICs
+D. They automatically replace Layer 3 routers
+
+**Q3.** How can two VMs running on the same physical server be isolated from each other at Layer 2?
+A. Assign them to different VLANs on the hypervisor's virtual switch (vSwitch)
+B. Disable the physical NIC completely
+C. Install a Type 2 hypervisor inside each VM
+D. Use the same IP address on both VMs
 
 <!-- AI-ONLY -->
-1. Type 2（hosted）；guest OS。
-2. Type 1，因為直接跑在硬體上，自己吃資源少、效率高。
-3. 把它們接在 virtual switch 的不同 VLAN（access port 指定不同 VLAN）。
+**Q1 答案：B。** 中文大意：在 Windows 上安裝 VirtualBox 來跑 Ubuntu VM，VirtualBox 屬哪一型 hypervisor？Ubuntu 叫什麼？跑在 host OS 之上的 VirtualBox 是 Type 2（hosted）hypervisor；VM 裡面的 Ubuntu 是 guest OS。
+**Q2 答案：A。** 中文大意：資料中心為何多採用 Type 1 hypervisor？因為 Type 1 直接跑在硬體上（bare-metal），少了 host OS 的額外負擔，效能與資源利用率更高。
+**Q3 答案：A。** 中文大意：同一台實體伺服器上的兩個 VM 如何在 Layer 2 隔開？在 hypervisor 的 virtual switch（vSwitch）上將它們的虛擬連接埠指定到不同 VLAN（access port 設不同 VLAN）。
 <!-- /AI-ONLY -->
+
+## 來源
+
+- CCNA 200-301 v1.1 考綱 1.12（Explain virtualization fundamentals: server virtualization, containers, and VRFs）— https://learningnetwork.cisco.com/s/ccna-exam-topics （經 WebSearch 摘要確認）
+- Type 1（bare-metal）vs Type 2（hosted）hypervisor 與 vSwitch 概念 — 業界虛擬化標準架構（經 WebSearch 彙整確認）。
