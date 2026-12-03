@@ -1,5 +1,5 @@
 ---
-version: 2026.12.03-5
+version: 2026.12.03-6
 updated: 2026-12-03
 repo: ericboy0224/learn-ccna
 raw_base: https://raw.githubusercontent.com/ericboy0224/learn-ccna/main
@@ -9,7 +9,7 @@ raw_base: https://raw.githubusercontent.com/ericboy0224/learn-ccna/main
 
 AI 遊戲主持人每次開場都會讀取本檔的線上版本（`raw_base/content/STATUS.md`），與本機版本比對。`version` 不同就代表有更新。
 
-目前開放：**ch01 新手村**（原課程 Day 1–4）、**ch02 乙太街**（Day 5–10）、**ch03 路由十字路口**（Day 11–12）、**ch04 子網道場**（Day 13–15）、**ch05 VLAN 住宅區**（Day 16–19, 36）、**ch06 迴圈迷宮**（Day 20–23）、**ch07 動態路由高速公路**（Day 24–28）、**ch08 備援與IPv6新城**（Day 29–33）。其餘章節製作中，狀態為 `coming-soon`。
+目前開放：**ch01 新手村**（原課程 Day 1–4）、**ch02 乙太街**（Day 5–10）、**ch03 路由十字路口**（Day 11–12）、**ch04 子網道場**（Day 13–15）、**ch05 VLAN 住宅區**（Day 16–19, 36）、**ch06 迴圈迷宮**（Day 20–23）、**ch07 動態路由高速公路**（Day 24–28）、**ch08 備援與IPv6新城**（Day 29–33）、**ch09 ACL關卡**（Day 34–35）。其餘章節製作中，狀態為 `coming-soon`。
 
 | 章 | 狀態 | 對應 Day | 預估學習時間 |
 |---|---|---|---|
@@ -21,7 +21,7 @@ AI 遊戲主持人每次開場都會讀取本檔的線上版本（`raw_base/cont
 | ch06-loop-maze | ready | 20–23 | |
 | ch07-dynamic-routing | ready | 24–28 | |
 | ch08-redundancy-ipv6 | ready | 29–33 | |
-| ch09-acl-checkpoint | coming-soon | 34–35 | |
+| ch09-acl-checkpoint | ready | 34–35 | |
 | ch10-ip-services | coming-soon | 37–47 | |
 | ch11-hacker-defense | coming-soon | 48–51 | |
 | ch12-wan-cloud-wireless | coming-soon | 52–58 | |
