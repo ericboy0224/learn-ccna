@@ -13,6 +13,8 @@ topics: [subnet-mask, default-gateway, same-subnet, ping-troubleshooting]
 
 你只能用 `ipconfig`、`ping` 與 `show ip interface brief` 調查，不能直接看答案。
 
+English task: *Find and fix every IP address, subnet mask and default gateway misconfiguration on the PCs so that all hosts can ping each other; use only ipconfig, ping and show ip interface brief.*
+
 ## 拓樸
 
 ```
@@ -44,9 +46,9 @@ GigabitEthernet0/2     unassigned      YES unset  administratively down down
 
 ## 驗收條件
 
-1. 玩家指出並修正全部錯誤設定（共 3 個，在 PC-B、PC-C、PC-D）。
-2. 修正後，以下 ping 全部成功：PC-A ↔ PC-B、PC-A ↔ PC-C、PC-A ↔ PC-D、PC-B ↔ PC-C、PC-C ↔ PC-D。
-3. 玩家用自己的話解釋每個錯誤為什麼會造成那種症狀（尤其是「為什麼 PC-B 只 ping 得到 PC-A」）。
+1. Identify and fix all misconfigurations（共 3 個，在 PC-B、PC-C、PC-D）。
+2. After the fix, these pings all succeed：PC-A ↔ PC-B、PC-A ↔ PC-C、PC-A ↔ PC-D、PC-B ↔ PC-C、PC-C ↔ PC-D。
+3. Explain the root cause of each symptom (wrong mask / wrong default gateway / wrong subnet)，用自己的話解釋每個錯誤為什麼會造成那種症狀（尤其是「為什麼 PC-B 只 ping 得到 PC-A」）。
 
 ## 提示
 

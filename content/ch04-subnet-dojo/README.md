@@ -32,7 +32,7 @@
 | 類型 | 檔案 |
 |---|---|
 | Lessons（5） | `01-cidr-and-masks`、`02-magic-number`、`03-cross-octet-same-subnet`、`04-vlsm`、`05-vlsm-lab` |
-| Challenges（5） | `01-subnet-speedrun`（calc）、`02-vlsm-planner`（calc）、`03-router-ip-lab`（cli-sim）、`04-mask-mystery`（troubleshoot）、`05-slash24-30-flashcards`（calc） |
+| Challenges（6） | `01-subnet-speedrun`（calc）、`02-vlsm-planner`（calc）、`03-router-ip-lab`（cli-sim）、`04-mask-mystery`（troubleshoot）、`05-slash24-30-flashcards`（calc）、`06-vlsm-two-router-pt-lab`（pt-lab，40 XP） |
 | 測驗與 Boss | `quiz.md`（15 題）、`boss.md`（5 關）、`cheatsheet.md` |
 
 ## 來源影片
@@ -79,6 +79,7 @@
 | 22 | **刪除**：「IANA 依公司大小發整個 Class」的歸屬說法 → 改為「位址依組織大小整塊配發」 | 已改 |
 | 23 | **修正**：challenge 03／04、boss 5、quiz Q13 的 PC 輸出原為模擬器格式（`PC-B> ipconfig`）→ 改為 Windows 命令提示字元格式，並註明 TTL 起始值依 OS 而異 | 已修 |
 | 24 | 考綱條目 1.6、1.7 | 標題由搜尋確認（Odom, CCNA 200-301 Official Cert Guide 與 Cisco 考綱 PDF 摘要）；官方頁面無法直接開啟，1.7 措辭在不同版本略有差異，請以 Cisco Learning Network 官方公告為準 |
+| 25 | **回補（2026-12-07）**：lesson 01–05 Check-in 改為英文題幹與選項（解析維持繁中並加中文大意）；challenge 01–05 補 `English task:` 行並把驗收條件關鍵字改英文；新增 challenge 06（pt-lab）。全部 Check-in 答案與 pt-lab 的 IP 規劃以 `python3 -I` + `ipaddress` 重新驗算，原答案**皆無錯誤**；改題時補強兩處選項歧義（lesson 02 Q2 明寫「保留最多主機」）。pt-lab 的 `ip route` 語法來自 Cisco 指令參考（**外部**，見 challenge 06 `## 來源`）；2911／2960 的介面名稱與 Router 對 Router 線材未在官方文件逐字查到，標示「以 Packet Tracer 實機為準」 | 通過（**計算**／**外部**） |
 
 **審稿備註**
 

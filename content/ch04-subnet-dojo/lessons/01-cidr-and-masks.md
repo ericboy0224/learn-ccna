@@ -152,18 +152,21 @@ Mask 的 octet 值：**128、192、224、240、248、252、254、255**，每次�
 
 ## Check-in
 
-**Q1.** `/27` 的 subnet mask 是什麼？每個子網有幾台可用主機？
+**Q1.** What is the subnet mask of a /27 network, and how many usable host addresses does each /27 subnet provide?
+A. 255.255.255.192 / 62　B. 255.255.255.224 / 30　C. 255.255.255.240 / 14　D. 255.255.255.224 / 32
 
-**Q2.** 公司需要 100 台主機的 subnet，最小要用哪個 prefix？
+**Q2.** A department needs a subnet for 100 hosts. Which prefix length is the smallest subnet that satisfies the requirement?
+A. /24　B. /25　C. /26　D. /27
 
-**Q3.** 為什麼 `/31` 可以用在兩台路由器之間，卻不能用在有 PC 的區網？
+**Q3.** Which statement explains why a /31 prefix can be used on a point-to-point link between two routers (RFC 3021) but not on a typical LAN with PCs?
+A. A /31 has no usable addresses on any link　B. A point-to-point link needs no network or broadcast address, so both addresses can be host addresses　C. A /31 is reserved for loopback interfaces only　D. A LAN needs a default gateway and a /31 cannot hold one
 
 <!-- AI-ONLY -->
-**A1.** `255.255.255.224`；主機位元 5，2^5 − 2 = 30 台。
+**Q1** 答案：B。中文大意：/27 的 mask 與每個子網可用主機數？/27 ＝ 255.255.255.224，主機位元 5，2^5 − 2 = 30。A 是 /26（62 台）、C 是 /28（14 台）、D 把 −2 漏掉了。
 
-**A2.** `/25`。`/26` 只有 62 台不夠；`/25` 有 2^7 − 2 = 126 台，夠 100 台。
+**Q2** 答案：B。中文大意：100 台主機最小要用哪個 prefix？/26 只有 2^6 − 2 = 62 台不夠；/25 有 2^7 − 2 = 126 台，夠用。/24 也夠但不是「最小」。
 
-**A3.** 區網需要網路位址與廣播位址（讓 PC 能做廣播，如 ARP），/31 只有 2 個地址，扣掉這兩個就沒得用。點對點連線只有兩端，不需要網路／廣播位址，所以兩個位址可以直接給兩台路由器。
+**Q3** 答案：B。中文大意：為什麼 /31 能用在路由器之間的點對點連線、卻不能用在有 PC 的區網？LAN 需要網路位址與廣播位址（例如 ARP 廣播），/31 只有 2 個位址，扣掉就沒了；點對點連線只有兩端，RFC 3021 允許兩個位址都當主機位址。D 錯：/31 不能用在 LAN 的原因是位址數，不是 gateway 本身。
 <!-- /AI-ONLY -->
 
 ## 來源

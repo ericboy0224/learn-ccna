@@ -11,14 +11,16 @@ topics: [subnetting, block-size, mask-conversion, slash-24-to-30]
 
 Rooty 把一副「閃電卡」推到你面前：「考試時 /24 到 /30 佔了一大半。每題 15 秒，不准寫二進位，只准用魔術數字。10 題答對 9 題，才算道場速算合格。」
 
+English task: *Given an IP address and a /24-/30 prefix, give the network address, broadcast address and number of usable hosts within 15 seconds, without writing binary.*
+
 ## 拓樸
 
 沒有設備，純心算。每回合 10 題，主持人**每題只給 IP/prefix，限時 15 秒**。
 
 ## 驗收條件
 
-- 10 題至少對 9 題過關。每題要答：網路位址、廣播位址、可用主機數（依題型）。
-- 通關前，玩家要先默寫出下面這張「閃電表」（最右兩欄可留空，由玩家填）。
+- Pass: at least 9 of 10 correct. Each answer: network address, broadcast address, usable hosts (depending on the question).
+- Before the round, the player writes down this cheat table（"flash table"）（最右兩欄可留空，由玩家填）。
 
 | Prefix | Mask 最後 octet | Block size | 可用主機 |
 |---|---|---|---|

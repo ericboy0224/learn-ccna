@@ -151,18 +151,21 @@ L        192.168.5.225/32 is directly connected, GigabitEthernet0/2
 
 ## Check-in
 
-**Q1.** LAN1 規劃為 `192.168.5.128/26`。R1 的 Gi0/0 若用最後一個可用位址，IP 與 mask 要輸入什麼？
+**Q1.** LAN1 is planned as 192.168.5.128/26. Which command assigns the last usable address to the R1 GigabitEthernet0/0 interface?
+A. ip address 192.168.5.190 255.255.255.192　B. ip address 192.168.5.191 255.255.255.192　C. ip address 192.168.5.190 255.255.255.128　D. ip address 192.168.5.129 255.255.255.192
 
-**Q2.** PC4 在 `192.168.5.208/28`，若 PC4 取第一個可用位址，它的 default gateway 應是 R2 的哪個 IP？（R2 取最後一個可用位址）
+**Q2.** PC4 is in 192.168.5.208/28 and uses the first usable address. R2 uses the last usable address in that subnet. What default gateway must be configured on PC4?
+A. 192.168.5.208　B. 192.168.5.209　C. 192.168.5.222　D. 192.168.5.223
 
-**Q3.** `ip route 192.168.5.128 255.255.255.192 192.168.5.225` 的三個參數各是什麼意思？
+**Q3.** What does the command `ip route 192.168.5.128 255.255.255.192 192.168.5.225` configure?
+A. A route to network 192.168.5.128/26 whose next hop is 192.168.5.225　B. A route to host 192.168.5.225 via 192.168.5.128　C. A default route via 192.168.5.225　D. A route to 192.168.5.128/26 with administrative distance 225
 
 <!-- AI-ONLY -->
-**A1.** `ip address 192.168.5.190 255.255.255.192`（廣播位址是 `.191`，最後可用是 `.190`）。
+**Q1** 答案：A。中文大意：LAN1 為 192.168.5.128/26，R1 Gi0/0 用最後一個可用位址，指令是？`.128/26` 廣播位址 `.191`，最後可用 `.190`，mask 為 255.255.255.192。B 是廣播位址；C 的 mask 錯（/25）；D 是第一個可用位址。
 
-**A2.** `192.168.5.222`。`192.168.5.208/28` 的範圍 `.209 - .222`，廣播 `.223`。PC4 = `.209`，gateway = `.222`。
+**Q2** 答案：C。中文大意：PC4 取第一個可用位址，gateway 是 R2 的哪個 IP？`192.168.5.208/28` 的可用範圍 `.209–.222`，廣播 `.223`。PC4 = `.209`，R2（最後一個可用）= `.222`，gateway = `.222`。A 是網路位址、B 是 PC4 自己、D 是廣播位址。
 
-**A3.** 目的網路 `192.168.5.128`、目的網路的 mask `255.255.255.192`（/26）、next hop `192.168.5.225`（下一跳的 IP）。
+**Q3** 答案：A。中文大意：這條 static route 的意義？格式 `ip route <目的網路> <目的網路 mask> <next hop>`：目的網路 `192.168.5.128`、mask `255.255.255.192`（/26）、next hop `192.168.5.225`（`192.168.5.224/30` 的第一個可用位址）。D 錯：AD 要寫在 next hop 之後，且預設 static 為 1。
 <!-- /AI-ONLY -->
 
 

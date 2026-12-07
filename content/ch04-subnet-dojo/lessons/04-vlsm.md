@@ -81,23 +81,28 @@ xp: 10
 
 ## Check-in
 
-**Q1.** 一個 VLSM 規劃要為 20 台、60 台、2 台（點對點）三個網路切 `172.16.5.0/24`。請依序寫出三個子網（大到小）。
+**Q1.** A VLSM design splits 172.16.5.0/24 into a 60-host LAN, a 20-host LAN and a point-to-point link (allocated largest first). Which allocation is correct?
+A. 172.16.5.0/26, 172.16.5.64/27, 172.16.5.96/30　B. 172.16.5.0/25, 172.16.5.128/26, 172.16.5.192/30　C. 172.16.5.0/27, 172.16.5.32/26, 172.16.5.96/30　D. 172.16.5.0/26, 172.16.5.64/27, 172.16.5.92/30
 
-**Q2.** 需求 30 台主機，該用 `/27` 還是 `/26`？為什麼？
+**Q2.** A LAN needs exactly 30 usable host addresses (router interface included). Which prefix is the best fit?
+A. /26　B. /27　C. /28　D. /29
 
-**Q3.** 為什麼 VLSM 要從最大的子網開始分配？
+**Q3.** Why should a VLSM design allocate the largest subnet first?
+A. Larger subnets use a different routing protocol　B. Subnets must start on a multiple of their block size, so placing large blocks first avoids alignment gaps and overlaps　C. A router cannot route to a small subnet before a large one is defined　D. Broadcast addresses must be unique across all subnets
 
 <!-- AI-ONLY -->
 先用腳本驗算：60 台 → 2^6 − 2 = 62 → /26；20 台 → 2^5 − 2 = 30 → /27；2 台 → /30。
 
-**A1.**
+**Q1** 答案：A。中文大意：依 VLSM 由大到小分配 60 台、20 台、點對點，哪組正確？
 1. 60 台：`172.16.5.0/26`（廣播 `.63`）
 2. 20 台：`172.16.5.64/27`（廣播 `.95`）
 3. 點對點：`172.16.5.96/30`（廣播 `.99`）
 
-**A2.** 30 台主機要 2^h − 2 ≥ 30：`/27` 剛好 2^5 − 2 = 30，夠；所以用 `/27`（`/26` 太浪費）。注意：這是剛好用完，沒有成長空間，若題目說「至少 30 台」就是 `/27`。
+B 每個 prefix 都太大（浪費，不是最小）；C 的 `172.16.5.32/26` 網路位址不是 64 的倍數（腳本回報 host bits set），且與第一個子網重疊；D 的 `172.16.5.92/30`（.92–.95）與 `172.16.5.64/27`（.64–.95）重疊。
 
-**A3.** 因為網路位址必須對齊 block size 的倍數；大的先放不會被對齊限制擠出縫隙，剩下的空間集中在尾端可以再切。
+**Q2** 答案：B。中文大意：剛好 30 台可用主機該用哪個 prefix？/27 恰好 2^5 − 2 = 30，夠用；/26 太浪費；/28 只有 14 台不夠。注意這是剛好用完、沒有成長空間，但題目要求的是最小可行 prefix。
+
+**Q3** 答案：B。中文大意：為什麼 VLSM 要從最大的子網開始？網路位址必須對齊自身 block size 的倍數；先放大的不會被對齊限制擠出縫隙或重疊，剩下的空間集中在尾端可再切。其他選項都不是技術事實。
 <!-- /AI-ONLY -->
 
 
