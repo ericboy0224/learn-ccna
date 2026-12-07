@@ -15,6 +15,8 @@ topics: [administratively-down, disabled, duplex-mismatch, show-interfaces-statu
 - **工單 B：** PC3 的網路孔完全沒反應，網路卡連燈都不亮。
 - **工單 C：** PC1 與 PC3 互 ping 都通，但傳大檔案時速度極慢，工程師說「線是新的」。
 
+English task: *Troubleshoot three tickets. For each one, identify the device and interface, name the show command and the field that proves it, give the fix with the configuration mode, and verify the result.*
+
 玩家一次只能向我要一個指令的輸出（你說指令，我給輸出）。
 
 ## 拓樸
@@ -32,10 +34,10 @@ topics: [administratively-down, disabled, duplex-mismatch, show-interfaces-statu
 
 每張工單玩家要說出：
 
-1. **哪一台設備、哪個介面**有問題。
-2. **用哪個指令的哪個欄位**看出來（要指到 Status／Duplex／counters）。
-3. **修正指令**與進入的模式。
-4. 修好後用哪個指令確認。
+1. **Identify** the device and the interface that has the problem.
+2. **Name** the show command and the field (Status / Duplex / counters) that reveals it.
+3. **Provide** the fix command and the configuration mode it is entered in.
+4. **Verify** the fix with the correct show command.
 
 另外問一題總結：三張工單分別是 Layer 幾的問題？（A、B：Layer 1 管理性關閉；C：Layer 1／2 設定不一致導致 collisions。以 Lab 影片的分類為準，Status 欄是 Layer 1、Protocol 欄是 Layer 2。）
 

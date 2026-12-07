@@ -76,16 +76,25 @@ PC3 回信時：SW2 學到 PC3（Fa0/1），目的 PC1 已知 → 直接從 Fa0/
 
 ## Check-in
 
-**Q1.** SW1 的 MAC table 是空的，PC1（接在 Fa0/1）傳 frame 給 PC2（接在 Fa0/2）。SW1 會學到什麼？這個 frame 會被送到哪些 interface？（SW1 共有 Fa0/1–Fa0/4 在用）
+**Q1.** The MAC address table of SW1 is empty. PC1 (on Fa0/1) sends a unicast frame to PC2 (on Fa0/2). SW1 has Fa0/1 through Fa0/4 in use. Which statement is true?
+A. SW1 learns PC2's MAC address on Fa0/2 and forwards the frame only to Fa0/2.
+B. SW1 learns PC1's MAC address on Fa0/1 and floods the frame out Fa0/2, Fa0/3, and Fa0/4.
+C. SW1 learns PC1's MAC address on Fa0/1 and floods the frame out all four interfaces.
+D. SW1 drops the frame because the destination MAC address is unknown.
 
-**Q2.** 哪兩種 frame 交換器會 flood？（選兩個）A. Known unicast　B. Unknown unicast　C. Broadcast　D. FCS 錯誤的 frame
+**Q2.** Which two types of frames does a switch flood? (Choose two.)
+A. Known unicast　B. Unknown unicast　C. Broadcast　D. Frames with an FCS error
 
-**Q3.** Dynamic MAC address 預設多久沒活動會被移除？
+**Q3.** By default, how long does a switch keep a dynamic MAC address entry with no activity before removing it?
+A. 60 seconds　B. 120 seconds　C. 300 seconds　D. 600 seconds
 
 <!-- AI-ONLY -->
-**A1.** 學到「PC1 的 MAC ↔ Fa0/1」。PC2 的位置未知，屬 unknown unicast → flood 到 Fa0/2、Fa0/3、Fa0/4（不含 Fa0/1）。
-**A2.** B 與 C。D 錯：FCS 錯誤的 frame 會被丟棄，不是 flood。若玩家選 A，說明 known unicast 目的在表中，直接轉送。
-**A3.** 5 分鐘（300 秒）。
+**Q1** 答案：B。switch 用 frame 的 **source** MAC 學習：PC1 ↔ Fa0/1。PC2 位置未知（unknown unicast）→ flood 到除了進入埠之外的所有埠 Fa0/2、Fa0/3、Fa0/4。C 錯：不會從收到 frame 的埠送回去。
+中文大意：SW1 的 MAC table 是空的，PC1 傳 unicast frame 給 PC2，何者正確？
+**Q2** 答案：B、C。D 錯：FCS 錯誤的 frame 會被丟棄。若玩家選 A，說明 known unicast 目的在表中，直接轉送。
+中文大意：交換器會 flood 哪兩種 frame？
+**Q3** 答案：C（300 秒＝5 分鐘）。
+中文大意：沒有活動的 dynamic MAC 項目預設多久被移除？
 <!-- /AI-ONLY -->
 
 ## 來源

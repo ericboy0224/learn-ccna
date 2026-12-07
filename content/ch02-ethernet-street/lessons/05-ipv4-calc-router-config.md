@@ -134,16 +134,24 @@ BIA（Burned-In Address）是燒錄的 MAC，可以用指令改掉另一個 addr
 
 ## Check-in
 
-**Q1.** `155.200.201.141` 所在的網路，網路位址、廣播位址與可用主機數是多少？
+**Q1.** A host has the address `155.200.201.141` on a classful network. What are the network address, broadcast address, and number of usable hosts?
 
-**Q2.** 路由器介面 `show ip interface brief` 顯示 `administratively down / down`，該用什麼指令修？（在哪個模式？）
+**Q2.** `show ip interface brief` shows a router interface as `administratively down / down`. Which command fixes it, and in which mode?
+A. `no shutdown` in global configuration mode
+B. `no shutdown` in interface configuration mode
+C. `enable` in user EXEC mode
+D. `ip address` in privileged EXEC mode
 
-**Q3.** 下列哪個位址是 private IPv4？A. 172.32.1.1　B. 172.20.1.1　C. 169.254.3.3　D. 11.0.0.1
+**Q3.** Which address is a private IPv4 address?
+A. 172.32.1.1　B. 172.20.1.1　C. 169.254.3.3　D. 11.0.0.1
 
 <!-- AI-ONLY -->
-**A1.** Class B → 網路 155.200.0.0；廣播 155.200.255.255；可用 65,534。
-**A2.** 進入該介面的 interface configuration mode（`interface g0/0`）後輸入 `no shutdown`。
-**A3.** B。172.16–172.31 才是私有；A 超出；C 是 APIPA；D 是公網位址。
+**Q1** 答案：Class B → 網路 155.200.0.0；廣播 155.200.255.255；可用 65,534。
+中文大意：155.200.201.141 所在 classful 網路的網路位址、廣播位址與可用主機數？
+**Q2** 答案：B。進入 `interface g0/0` 後輸入 `no shutdown`。
+中文大意：介面顯示 administratively down/down，用什麼指令、在哪個模式修？
+**Q3** 答案：B。私有範圍 172.16.0.0–172.31.255.255（RFC 1918）；A 超出；C 是 APIPA（169.254.0.0/16，link-local，不是 RFC 1918）；D 是公網位址。
+中文大意：哪個是 private IPv4？
 <!-- /AI-ONLY -->
 
 ## 來源

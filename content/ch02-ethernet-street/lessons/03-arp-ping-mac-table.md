@@ -117,16 +117,23 @@ Total Mac Addresses for this criterion: 1
 
 ## Check-in
 
-**Q1.** PC1 要 ping 同網段的 PC3，但 ARP table 沒有 PC3。PC1 的第一個發出的訊息是什麼？目的 MAC 是多少？
+**Q1.** PC1 pings PC3 in the same subnet, but PC1 has no ARP entry for PC3. What is the first message PC1 sends, and what is its destination MAC address?
+A. ICMP Echo Request to 0000.0000.0000
+B. ARP Request to FFFF.FFFF.FFFF
+C. ARP Request to PC3's MAC address
+D. ICMP Echo Request to FFFF.FFFF.FFFF
 
-**Q2.** 把這 4 個訊息依發生順序排：ICMP Echo Reply、ARP Request、ICMP Echo Request、ARP Reply。
+**Q2.** Place these messages in the order in which they occur: ICMP Echo Reply, ARP Request, ICMP Echo Request, ARP Reply.
 
-**Q3.** 你想只清掉 Gi0/1 上學到的 MAC，指令是什麼？
+**Q3.** Which command clears only the dynamic MAC addresses learned on interface GigabitEthernet0/1?
 
 <!-- AI-ONLY -->
-**A1.** ARP Request，目的 MAC `FFFF.FFFF.FFFF`（broadcast）。
-**A2.** ARP Request → ARP Reply → ICMP Echo Request → ICMP Echo Reply。
-**A3.** `clear mac address-table dynamic interface GigabitEthernet0/1`（可寫 `gi0/1`）。常見錯：少了 `dynamic`；或把 `interface` 後面的介面名寫錯（要寫 `GigabitEthernet0/1` 或縮寫 `gi0/1`）。
+**Q1** 答案：B。PC1 不知道 PC3 的 MAC，所以先送 ARP Request，目的 MAC 是 broadcast `FFFF.FFFF.FFFF`。
+中文大意：PC1 要 ping 同網段的 PC3 但沒有 ARP 項目，第一個訊息是什麼、目的 MAC 是多少？
+**Q2** 答案：ARP Request → ARP Reply → ICMP Echo Request → ICMP Echo Reply。
+中文大意：把四個訊息依發生順序排列。
+**Q3** 答案：`clear mac address-table dynamic interface GigabitEthernet0/1`（可寫 `gi0/1`）。常見錯：少了 `dynamic`，或介面名稱寫錯。
+中文大意：只清除 Gi0/1 上學到的 dynamic MAC，用哪個指令？
 <!-- /AI-ONLY -->
 
 ## 來源

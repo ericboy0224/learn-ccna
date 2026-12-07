@@ -21,6 +21,8 @@ topics: [vlsm, subnet-planning, address-allocation]
 | WAN-A（兩台路由器之間） | 2 台 |
 | WAN-B（兩台路由器之間） | 2 台 |
 
+English task: *Design a VLSM addressing plan for 172.16.50.0/24 (Sales 120, Dev 60, HR 28, two point-to-point WAN links) by allocating the largest subnet first, with no overlapping subnets.*
+
 ## 拓樸
 
 ```
@@ -38,12 +40,12 @@ topics: [vlsm, subnet-planning, address-allocation]
 
 ## 驗收條件
 
-玩家交出一張表，每一列有：網路名稱、prefix、網路位址、廣播位址、可用範圍。通過條件：
+玩家交出一張表，每一列有：network name、prefix length、network address、broadcast address、usable host range。Pass conditions:
 
-1. 分配順序從最大需求開始（Sales → Dev → HR → WAN-A → WAN-B）。
-2. 每個子網容量夠用，且是容納需求的**最小** prefix。
-3. 沒有任何兩個子網重疊，每個網路位址都是自身 block size 的倍數。
-4. 玩家指出分配完後最後剩餘的未使用空間範圍。
+1. Allocate in descending order of size (largest requirement first)，順序為（Sales → Dev → HR → WAN-A → WAN-B）。
+2. Each subnet is the **smallest** prefix that fits its host requirement.
+3. No two subnets overlap, and every network address is a multiple of its own block size.
+4. State the remaining unused address range after the allocation.
 
 玩家用的每一個提示都要記錄；用到 L3 才過關的話 XP 減半。
 

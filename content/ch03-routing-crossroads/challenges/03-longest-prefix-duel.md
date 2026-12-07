@@ -10,11 +10,13 @@ topics: [longest-prefix-match, administrative-distance, connected-local-route, r
 
 **Rooty：** 「路由器每秒要選幾百萬次路。你一次選一個，我看你的腦袋夠不夠快。」
 
+English task: *For each destination IP, determine how many routes match, which route the router selects (longest prefix match, then administrative distance, then metric), and what happens to the packet.*
+
 這是「選路決鬥」：Rooty 會丟出一張 routing table 與幾個封包的目的 IP，你要回答每個封包**符合幾條路由、最後選哪一條、會怎麼處理**。共三種題型，每種連對 3 題算過關（整關 9 題，錯題不扣 XP，但連對才算數）。
 
-- **A 型：由介面 IP 推出 C 與 L 路由**（網路位址 / 前綴 / 廣播位址）
-- **B 型：最長前綴比對選路**（主打）
-- **C 型：前綴相同時比 AD，再比 metric**
+- **Type A: derive the C and L routes from an interface IP**（network address / prefix length / broadcast address）
+- **Type B: longest prefix match**（主打）
+- **Type C: same prefix → compare administrative distance (AD), then metric**
 
 ## 拓樸
 
@@ -33,10 +35,10 @@ S     10.1.1.128/25 [1/0] via 192.168.15.5
 
 ## 驗收條件
 
-1. 連續答對每種題型各 3 題。
-2. 每題要說出「符合幾條」與「選中哪一條（前綴）」，不能只說下一跳。
-3. 若沒有任何路由符合，必須說「drop」，而不是 flood。
-4. 玩家要能用一句話解釋規則：先比前綴長度，其次 AD，再 metric。
+1. Answer 3 questions in a row correctly for each type.
+2. For each question, state **how many routes match** and **which route (prefix) is selected**; naming only the next hop is not enough.
+3. If no route matches, the answer must be "drop" (not flood).
+4. Explain the rule in one sentence: longest prefix first, then lowest AD, then lowest metric（先比前綴長度，其次 AD，再 metric）。
 
 ## 提示
 

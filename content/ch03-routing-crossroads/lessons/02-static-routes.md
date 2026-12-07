@@ -195,20 +195,25 @@ S     192.168.4.0/24 [1/0] via 192.168.24.4, GigabitEthernet0/1
 
 ## Check-in
 
-**Q1.** 下列哪個指令正確設定「到 172.20.0.0/16，下一跳 10.1.1.2」？
+**Q1.** Which command correctly configures a static route to the 172.20.0.0/16 network with next hop 10.1.1.2?
 
 A. `ip route 172.20.0.0/16 10.1.1.2`　B. `ip route 172.20.0.0 255.255.0.0 10.1.1.2`　C. `ip route 10.1.1.2 172.20.0.0 255.255.0.0`　D. `ip route 172.20.0.0 0.0.255.255 10.1.1.2`
 
-**Q2.** PC1 能 ping 到 PC4，但 PC4 ping 不到 PC1。最可能是什麼問題？
+**Q2.** PC1 pings PC4 and the ping times out. A packet capture shows the ICMP echo request arrives at PC4, but no echo reply ever reaches PC1. What is the most likely cause?
 
-**Q3.** routing table 有一行：`S 10.5.0.0/16 is directly connected, GigabitEthernet0/1`。這條路由是怎麼設定的？
+A. A missing return route to 192.168.1.0/24 on a router in the path　B. The static route toward PC4 has the wrong next hop on R1　C. The interface on PC4 is administratively down　D. PC1 has the wrong default gateway
+
+**Q3.** The routing table contains this entry: `S 10.5.0.0/16 is directly connected, GigabitEthernet0/1`. How was this route created?
+
+A. `ip route 10.5.0.0 255.255.0.0 GigabitEthernet0/1`　B. `ip address 10.5.0.1 255.255.0.0` on GigabitEthernet0/1　C. `ip route 10.5.0.0 255.255.0.0 10.5.0.1`　D. `network 10.5.0.0` under a routing protocol
 
 <!-- AI-ONLY -->
-Q1 答案：B。必須用「網路位址 + 點分十進位遮罩 + next hop」。A 用了 /16；C 順序錯；D 是 wildcard 不是 subnet mask。
+**Q1** 答案：B。中文大意：哪個指令能正確設定「到 172.20.0.0/16、下一跳 10.1.1.2」的 static route？必須用「網路位址 + 點分十進位 subnet mask + next hop」。A 用了 /16 寫法（`ip route` 不接受）；C 順序錯；D 是 wildcard mask，不是 subnet mask。
 
-Q2 答案：回程路由缺失（單向可達）。封包到得了 PC4，但 R4 或路徑上某台 router 沒有去 192.168.1.0/24 的路由，回覆被 drop。引導：問玩家「去程能通代表去程路由都齊全，回程呢？」
+**Q2** 答案：A。中文大意：PC1 ping PC4 逾時，但抓封包發現 echo request 已到達 PC4、echo reply 沒回到 PC1，最可能原因？去程能到 PC4，代表去程路由都齊全；問題在回程：路徑上某台 router 缺少去 192.168.1.0/24 的路由，reply 被 drop。B、C 都會讓 request 到不了 PC4；D 一樣讓 request 出不去。引導：問玩家「request 到了 PC4，這說明去程還是回程有問題？」
+（事實修正：原題寫「PC1 能 ping 到 PC4，但 PC4 ping 不到 PC1」，兩者互相矛盾，因為 ping 成功本身就需要 reply 回得來，已改寫為現在的情境。）
 
-Q3 答案：只指定 exit-interface：`ip route 10.5.0.0 255.255.0.0 g0/1`（directly attached static route）。代碼是 S 而不是 C；即使顯示 directly connected 也不是 C 路由。
+**Q3** 答案：A。中文大意：路由表出現 `S 10.5.0.0/16 is directly connected, GigabitEthernet0/1`，這條怎麼來的？只指定 exit interface 的 static route（directly attached static route）。代碼是 S 而不是 C；即使顯示 directly connected，也不是 connected 路由。B 會產生 C 與 L 路由；C 會顯示 `via 10.5.0.1`；D 的代碼不是 S。
 <!-- /AI-ONLY -->
 
 ## 來源

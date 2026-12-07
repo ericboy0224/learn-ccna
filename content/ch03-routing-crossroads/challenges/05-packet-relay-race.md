@@ -10,11 +10,13 @@ topics: [life-of-a-packet, arp, encapsulation, l2-vs-l3, default-gateway, mac-ad
 
 **Rooty：** 「封包不會迷路，迷路的是你。給你一張地圖和每個介面的 MAC 尾碼，告訴我：封包走在每一段路上時，信封（L3）和貨運單（L2）上各寫什麼。」
 
+English task: *Identify the source and destination MAC addresses on each link and the source and destination IP addresses of a packet traveling from PC1 to PC4, and explain why only the Layer 2 addresses change at each hop.*
+
 這是 Day 12 Lab 的紙上版（原版在 Packet Tracer 用 Simulation mode 驗證）。共三題：
 
-1. **Q1**：PC1 ping PC4，求圖上 A–F 六段連線上的 source / destination MAC，以及 L3 的 source / destination IP。
-2. **Q2**：PC1 ping PC3（同網段），求 A、B 兩段的 MAC。
-3. **Q3**：把 Q1 倒過來：PC4 ping PC1，再答一次 A–F。
+1. **Q1**：PC1 pings PC4. Determine the source / destination MAC on each of links A–F, and the L3 source / destination IP.
+2. **Q2**：PC1 pings PC3 (same subnet). Determine the MACs on links A and B.
+3. **Q3**：Reverse it: PC4 pings PC1. Answer A–F again.
 
 ## 拓樸
 
@@ -42,12 +44,12 @@ topics: [life-of-a-packet, arp, encapsulation, l2-vs-l3, default-gateway, mac-ad
 
 ## 驗收條件
 
-1. Q1：A–F 六段的 (src MAC, dst MAC) 全對，並說出 L3 的 src IP 與 dst IP 在全程是否改變。
-2. Q2：A、B 兩段正確，並說明為什麼這次 dst MAC 不是 gateway。
-3. Q3：A–F 六段（方向相反）全對。
-4. 玩家能回答兩個延伸問題：
-   - 第一次 ping（所有 ARP table 都是空的）時，路徑上總共會發生幾組 ARP request / reply？
-   - 從 PC1 看，PC4 回的 ICMP echo reply 到達時 TTL 是多少？（假設 PC4 是 Windows，初始 TTL 128。）
+1. Q1: all six (src MAC, dst MAC) pairs for A–F are correct, and the player states whether the L3 source and destination IPs change along the path.
+2. Q2: links A and B are correct, and the player explains why the destination MAC is not the default gateway this time.
+3. Q3: all six links A–F (reverse direction) are correct.
+4. The player answers two follow-up questions:
+   - On the first ping (all ARP tables empty), how many ARP request / reply exchanges occur along the path?
+   - What TTL does the ICMP echo reply have when it arrives at PC1? (Assume PC4 is Windows with an initial TTL of 128.)
 
 ## 提示
 

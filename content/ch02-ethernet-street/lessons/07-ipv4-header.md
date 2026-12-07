@@ -93,16 +93,20 @@ TTL：「**過一台，減一點，歸零就消失**」。
 
 ## Check-in
 
-**Q1.** IHL 欄位值為 5，標頭長度是多少 bytes？最大值 15 時呢？
+**Q1.** The IHL field of an IPv4 header contains the value 5. What is the header length in bytes? What is the maximum header length when IHL is 15?
 
-**Q2.** 一個封包裡面裝的是 UDP segment，Protocol 欄位值是多少？
+**Q2.** A packet carries a UDP segment. What is the value of the Protocol field?
+A. 1　B. 6　C. 17　D. 89
 
-**Q3.** 為什麼 IPv4 header checksum 發現錯誤時，router 會丟封包？它能檢查資料有沒有出錯嗎？
+**Q3.** A router drops a packet whose IPv4 header checksum is wrong. Does this checksum also protect the payload data? Explain.
 
 <!-- AI-ONLY -->
-**A1.** 5 × 4 = 20 bytes；15 × 4 = 60 bytes（Options 最多 40 bytes）。
-**A2.** 17（TCP = 6、ICMP = 1、OSPF = 89）。
-**A3.** 標頭若出錯，裡面的位址、TTL 等資訊不可信，轉發會出事，所以丟棄。不能：checksum 只覆蓋 IPv4 標頭；資料的錯誤由 TCP／UDP 自己的 checksum 檢查。
+**Q1** 答案：5 × 4 = 20 bytes；15 × 4 = 60 bytes（Options 最多 40 bytes）。
+中文大意：IHL 值為 5 時標頭多長？IHL 最大 15 時呢？
+**Q2** 答案：C（17；TCP = 6、ICMP = 1、OSPF = 89）。
+中文大意：封包內裝 UDP segment，Protocol 欄位值是多少？
+**Q3** 答案：不能。標頭若出錯，位址、TTL 等資訊不可信，轉發會出事，所以丟棄；checksum 只覆蓋 IPv4 標頭，資料的錯誤由 TCP／UDP 自己的 checksum 檢查。
+中文大意：header checksum 錯誤時 router 為何丟封包？它能保護 payload 嗎？
 <!-- /AI-ONLY -->
 
 ## 來源

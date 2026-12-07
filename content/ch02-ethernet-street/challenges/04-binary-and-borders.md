@@ -9,6 +9,8 @@ topics: [binary, dotted-decimal, ipv4-class, network-address, broadcast-address,
 
 **Rooty：** 「Switchy 的燈泡（128、64、32、16、8、4、2、1）今天要你全部點亮。我丟地址給你，你在 30 秒內報出它屬於哪一類、網路位址、廣播位址、第一戶、最後一戶、可以住幾台。」
 
+English task: *Convert binary and decimal, identify the class and default mask, calculate the network address, broadcast address, first and last usable host and the number of usable hosts, and decide whether an address is private, APIPA, or public. Answer 8 in a row.*
+
 這是一個「無限出題」的計算挑戰：玩家連續答對 **8 題**（可用提示，但用 L3 就不算）即過關。
 
 ## 題目產生規則
@@ -34,10 +36,10 @@ topics: [binary, dotted-decimal, ipv4-class, network-address, broadcast-address,
 
 ## 驗收條件
 
-1. 每題答案與下方驗算值完全一致。
-2. RANGE 題五個值全對才算對（部分對給提示，不算過關）。
-3. 玩家能說出：為什麼主機數要減 2？廣播 IP 的 frame 目的 MAC 是什麼？
-4. 連續 8 題通過；用 L3 的題不算。
+1. Every answer matches the verified value below exactly.
+2. RANGE questions: all five values (network, broadcast, first host, last host, usable hosts) must be correct; partial answers get a hint and do not count.
+3. **Explain**: why do we subtract 2 from the number of hosts? What is the destination MAC of a frame sent to the broadcast IP?
+4. 8 correct answers in a row; questions that needed an L3 hint do not count.
 
 ## 提示
 

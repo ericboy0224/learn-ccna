@@ -119,20 +119,23 @@ Class A、B、C 的算法完全一樣，只是數字比較大。
 
 ## Check-in
 
-**Q1.** `172.20.200.5/21` 的網路位址與廣播位址是什麼？
+**Q1.** What are the network and broadcast addresses of host 172.20.200.5/21?
+A. 172.20.200.0 / 172.20.207.255　B. 172.20.192.0 / 172.20.199.255　C. 172.20.200.0 / 172.20.200.255　D. 172.20.200.0 / 172.20.215.255
 
-**Q2.** `10.5.130.1/17` 與 `10.5.100.1/17` 在同一個子網嗎？
+**Q2.** Host 10.5.130.1/17 sends a packet to 10.5.100.1/17. Which statement is true?
+A. Both hosts are in 10.5.0.0/17, so they communicate directly　B. The hosts are in different subnets (10.5.128.0/17 and 10.5.0.0/17), so a router is required　C. Both hosts are in 10.5.0.0/16, so no router is needed　D. The hosts are in different subnets because their last octets differ
 
-**Q3.** 要把 `172.16.0.0/16` 切成至少 30 個子網，prefix 該用幾？
+**Q3.** You must divide 172.16.0.0/16 into at least 30 subnets. Which prefix length should you choose to keep the most hosts per subnet?
+A. /20　B. /21　C. /22　D. /19
 
 <!-- AI-ONLY -->
 先用 `python3 -I` 驗算過：`172.20.200.5/21`，有趣 octet 是第 3 個，mask 248，block = 8，200 / 8 = 25 整，所以 200 在 200 到 207。
 
-**A1.** 網路 `172.20.200.0/21`，廣播 `172.20.207.255`。
+**Q1** 答案：A。中文大意：172.20.200.5/21 的網路與廣播位址？網路 `172.20.200.0/21`，廣播 `172.20.207.255`。B 是用錯 block（192–199）；C 是 /24 的答案；D 範圍 16 太大（是 /20）。
 
-**A2.** 不在同一個子網。`/17` 的 block = 128（第 3 個 octet）：130 落在 128 到 255，網路 `10.5.128.0/17`；100 落在 0 到 127，網路 `10.5.0.0/17`。兩台要互通得經過 router。
+**Q2** 答案：B。中文大意：10.5.130.1/17 與 10.5.100.1/17 能直接通訊嗎？/17 的 block = 128（第 3 個 octet）：130 落在 128–255，網路 `10.5.128.0/17`；100 落在 0–127，網路 `10.5.0.0/17`，不同子網，要經過 router。C 把 /17 誤當 /16；D 理由錯（要看 mask 切在哪，不是看最後一個 octet）。
 
-**A3.** 2^5 = 32 ≥ 30，借 5 bit，prefix = /21。
+**Q3** 答案：B。中文大意：把 /16 切成至少 30 個子網，保留最多主機該用哪個 prefix？2^5 = 32 ≥ 30，借 5 bit，prefix = /21。A（/20）只有 16 個子網，不夠；C（/22）有 64 個但主機較少；D（/19）只有 8 個。
 <!-- /AI-ONLY -->
 
 

@@ -13,14 +13,16 @@ topics: [subnetting, block-size, network-address, broadcast-address, host-count]
 
 你要用魔術數字（block size = 256 − mask）心算，**不准用計算機寫二進位**（草稿紙可以）。`/24 - /30` 的速算表在 lesson 02 的「3.5 閃電速算」；想專攻 `/25 - /30` 請玩 challenge 05。
 
+English task: *For each IP address and prefix, determine the network address, broadcast address, first and last usable host address, and the number of usable hosts, using the block-size (magic number) method only.*
+
 ## 拓樸
 
 沒有設備，純計算。題目分五種題型，每回合隨機抽 5 題，答對 4 題以上過關。
 
 ## 驗收條件
 
-- 玩家每題給出完整答案（依題型所需欄位）。
-- 回合通過條件：5 題至少對 4 題；全對才算「滿分」，並記入隱藏成就「子網掩碼速算」進度（累積 10 題連對才解鎖）。
+- The player gives a complete answer for each question (network address, broadcast address, usable host range and count, or mask, depending on the question type).
+- Pass condition: at least 4 of 5 correct; 全對才算「滿分」，並記入隱藏成就「子網掩碼速算」進度（累積 10 題連對才解鎖）。
 - 玩家可要求「無限題庫」，難度逐步提高：先 `/24 - /30`，再跨 octet（`/17 - /23`），最後 `/8 - /16`。
 
 ## 題目產生規則（給主持人）

@@ -10,12 +10,14 @@ topics: [static-route, next-hop, two-way-reachability, show-ip-route, connected-
 
 **Rooty：** 「十字路口的三個路燈（R1、R2、R3）剛裝好，全是出廠狀態。東邊的 PC1 想寄信給西邊的 PC2，現在連一台路燈都不知道對方在哪。你，把整條路指通。」
 
-你要做的事：
+English task: *Configure the hostname, interface IP addresses and `no shutdown` on R1, R2 and R3, then configure static routes so that PC1 and PC2 have two-way reachability.*
 
-1. 為三台 router 設定 hostname、介面 IP、`no shutdown`（可加 `description`）。
-2. 為 PC1、PC2 設定 IP 與 default gateway（在模擬中口頭告訴我即可）。
-3. 用 static route 讓 PC1 與 PC2 **雙向**互通。
-4. R2 的兩條 static route 請刻意用**不同寫法**練習：去 `192.168.1.0/24` 用「fully specified（介面 + next hop）」，去 `192.168.3.0/24` 用「只寫 next hop」。
+你要做的事（To do）：
+
+1. **Configure** hostname、interface IP address、`no shutdown`（可加 `description`）on all three routers.
+2. **Assign** IP address 與 default gateway to PC1、PC2（在模擬中口頭告訴我即可）。
+3. **Configure** static routes so PC1 and PC2 can reach each other in **both directions**（雙向互通）。
+4. R2 的兩條 static route 請刻意用**不同寫法**練習：to `192.168.1.0/24` use a *fully specified* static route（exit interface + next hop），to `192.168.3.0/24` use a *next-hop only* static route。
 
 > 交換器 SW1、SW2 用預設即可，不必設定。
 
@@ -42,14 +44,14 @@ topics: [static-route, next-hop, two-way-reachability, show-ip-route, connected-
 
 ## 驗收條件
 
-全部以指令輸出驗收，不接受口頭宣稱：
+全部以指令輸出驗收，不接受口頭宣稱（verify with command output only）：
 
-1. 三台 router 的 `show ip interface brief` 顯示已設定的介面 `up / up`。
-2. `R1# show ip route` 有 C/L 路由各兩組，以及 `S 192.168.3.0/24 [1/0] via 192.168.12.2`。
+1. `show ip interface brief` on all three routers shows the configured interfaces `up / up`.
+2. `R1# show ip route` shows two C and two L routes, plus `S 192.168.3.0/24 [1/0] via 192.168.12.2`。
 3. `R2# show ip route` 有 `S 192.168.1.0/24 [1/0] via 192.168.12.1, GigabitEthernet0/0`（fully specified）與 `S 192.168.3.0/24 [1/0] via 192.168.13.3`（next hop only）。
 4. `R3# show ip route` 有 `S 192.168.1.0/24 [1/0] via 192.168.13.2`。
-5. `PC1> ping 192.168.3.10` 成功（第一次可能因為 ARP 掉 1–2 個，之後必須全通）；反向 `PC2> ping 192.168.1.10` 也成功。
-6. 能回答：R1 為什麼**不需要**知道 `192.168.13.0/24`？
+5. `PC1> ping 192.168.3.10` succeeds（第一次可能因為 ARP 掉 1–2 個，之後必須全通）；the reverse `PC2> ping 192.168.1.10` also succeeds.
+6. Explain: why does R1 **not** need a route to `192.168.13.0/24`?（R1 為什麼不需要知道 `192.168.13.0/24`？）
 
 ## 提示
 

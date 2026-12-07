@@ -9,13 +9,15 @@ topics: [ip-address, subnet-mask, no-shutdown, show-ip-interface-brief, descript
 
 **Rooty：** 「乙太街盡頭的路由器 R1，三個介面都貼著『封閉中』。三條街分別是 Class A、B、C。把每條街『最後一個可用位址』配給 R1 的介面，開門、貼門牌（description）、存檔。PC 用每條街『第一個可用位址』。」
 
+English task: *Configure the hostname R1, assign the last usable address of each network to Gi0/0, Gi0/1 and Gi0/2 (use a subnet mask, not a prefix length), add descriptions, enable the interfaces with no shutdown, verify with show ip interface brief, and save the configuration.*
+
 你要做的事：
 
-1. 把 R1 的 hostname 設成 `R1`。
-2. 為 Gi0/0、Gi0/1、Gi0/2 設定下表的 IP（用**遮罩**，不是 /prefix）、description，並啟用介面。
-3. 用指令證明三個介面都是 `up / up`，且 Method 是 `manual`。
-4. 把設定存到 startup-config。
-5. 設定三台 PC 的 IP（本題 PC 設定口頭回報即可），並用 ping 驗證 PC1 能到 PC2 與 PC3（R1 本身已經是它們的 gateway，PC 事先已指向 R1）。
+1. **Set** R1 的 hostname 為 `R1`。
+2. **Configure** Gi0/0、Gi0/1、Gi0/2 的 IP address（用 **subnet mask**，不是 /prefix）、description，並 `no shutdown`。
+3. **Verify**：用指令證明三個介面都是 `up / up`，且 Method 是 `manual`。
+4. **Save** 設定到 startup-config。
+5. 設定三台 PC 的 IP（本題 PC 設定口頭回報即可），並用 ping 驗證 PC1 能到 PC2 與 PC3（R1 本身已經是它們的 default gateway，PC 事先已指向 R1）。
 
 ## 拓樸
 
@@ -35,11 +37,11 @@ topics: [ip-address, subnet-mask, no-shutdown, show-ip-interface-brief, descript
 
 ## 驗收條件
 
-1. `show ip interface brief`：g0/0、g0/1、g0/2 顯示正確 IP、Method `manual`、Status `up`、Protocol `up`；g0/3 維持 `administratively down`。
-2. `show interfaces description` 看得到三個介面的 description。
-3. `show interfaces g0/0` 第一行 `is up, line protocol is up`，且 `Internet address is …/8`。
-4. `show startup-config` 看得到設定（證明已存檔）。
-5. 玩家能解釋：Status 欄與 Protocol 欄分別代表哪一層？為什麼不會看到 Status down／Protocol up？
+1. `show ip interface brief`: g0/0, g0/1, g0/2 show the correct IP address, Method `manual`, Status `up`, Protocol `up`; g0/3 stays `administratively down`.
+2. `show interfaces description` lists the description of all three interfaces.
+3. `show interfaces g0/0`: first line `is up, line protocol is up`, and `Internet address is …/8`.
+4. `show startup-config` contains the configuration (proves it was saved).
+5. **Explain**: which layer do the Status and Protocol columns represent? Why will you never see Status down / Protocol up?
 
 ## 提示
 

@@ -35,7 +35,7 @@
 | 類型 | 檔案 |
 |---|---|
 | Lessons（7） | `01-ethernet-frame-mac`、`02-mac-learning-flooding`、`03-arp-ping-mac-table`、`04-ipv4-binary-classes`、`05-ipv4-calc-router-config`、`06-switch-interfaces`、`07-ipv4-header` |
-| Challenges（5） | `01-who-sent-what`（cli-sim）、`02-address-the-gates`（cli-sim）、`03-tune-the-switch-ports`（cli-sim）、`04-binary-and-borders`（calc）、`05-three-tickets`（troubleshoot） |
+| Challenges（6） | `01-who-sent-what`（cli-sim）、`02-address-the-gates`（cli-sim）、`03-tune-the-switch-ports`（cli-sim）、`04-binary-and-borders`（calc）、`05-three-tickets`（troubleshoot）、`06-packet-tracer-gateway-lab`（pt-lab） |
 | 測驗與 Boss | `quiz.md`（15 題）、`boss.md`（4 關）、`cheatsheet.md` |
 
 ## 來源影片
@@ -85,6 +85,7 @@
 | 20 | 分片範例：10000 B、MTU 1500 → 7 片，offset 0/185/370/555/740/925/1110，末片 1120 B | `python3 -I` 驗算通過 |
 | 21 | 所有 challenge 04 的二進位、網路／廣播／可用位址、PRIV 判斷；lesson 05 範例 | `ipaddress` 模組驗算通過 |
 | 22 | 考綱條目編號 | v1.1 的 1.13 子項（MAC learning and aging、frame switching、frame flooding、MAC address table）由搜尋確認；1.7、1.10 的措辭未能由官方頁面取得，僅標示編號，請以官方 PDF 為準 |
+| 23 | **回補（英文考試模式／PT Lab）**：7 個 lesson 的 Check-in 改為英文題目與選項（解析繁中＋`中文大意`）；5 個 challenge 加 `English task:` 並將驗收條件關鍵字改英文；新增 `06-packet-tracer-gateway-lab`（pt-lab）。所有 check-in 計算以 `python3 -I` 重驗（143／11001111、155.200.0.0/16、192.168.1.255、172.20.1.1 為 private、172.32.1.1 非 private），未發現事實錯誤；僅替換 lesson 06 Q2 中尚未教過的 `trunk` 干擾選項。PT lab 的 IP 規劃以 `ipaddress` 驗算；`show arp` 欄位來自 Cisco 文件（**外部**），PT 專屬輸出標明以實際顯示為準 | 已修 |
 
 **審稿備註**
 

@@ -146,22 +146,24 @@ L        192.168.13.1/32 is directly connected, GigabitEthernet0/0
 
 ## Check-in
 
-**Q1.** R1 的 g0/1 設為 `10.1.1.1/24` 並已啟用。R1 收到目的地 `10.1.1.1` 的封包，會怎麼處理？
+**Q1.** R1 interface g0/1 is configured with `10.1.1.1/24` and is up/up. R1 receives a packet destined to `10.1.1.1`. What does R1 do with it?
 
-A. 從 g0/1 轉送出去　B. 自己接收　C. 丟棄　D. 廣播到所有介面
+A. Forwards it out g0/1　B. Processes it locally (the packet is for the router itself)　C. Drops it　D. Broadcasts it out all interfaces
 
-**Q2.** 設定 IP 並啟用介面後，會自動出現哪兩種路由？（選兩個）
+**Q2.** After you configure an IP address on an interface and enable it, which two route types are automatically added to the routing table? (Choose two.)
 
 A. S　B. C　C. L　D. O
 
-**Q3.** Router 收到封包，routing table 中沒有任何路由符合目的地。和 switch 遇到未知目的 MAC 相比，router 會怎麼做？
+**Q3.** A router receives a packet, and no route in the routing table matches the destination address and no default route exists. What does the router do?
+
+A. Floods the packet out all interfaces except the incoming one　B. Drops the packet　C. Sends the packet to the default gateway of the sender　D. Broadcasts an ARP request for the destination IP address
 
 <!-- AI-ONLY -->
-Q1 答案：B。`10.1.1.1/32` 的 L 路由比 `10.1.1.0/24` 的 C 路由更具體，L 代表「給我自己的」，所以 R1 自己接收（de-encapsulate 後處理內容）。A 是 C 路由的行為，但被更長前綴蓋過；D 錯，router 不廣播。
+**Q1** 答案：B。中文大意：R1 的 g0/1 是 10.1.1.1/24，收到目的地為 10.1.1.1 的封包會怎麼處理？`10.1.1.1/32` 的 L（local）路由比 `10.1.1.0/24` 的 C 路由更具體（longest prefix match），L 代表「給我自己的」，所以 R1 自己接收（de-encapsulate 後處理內容）。A 是 C 路由的行為，但被更長的前綴蓋過；D 錯，router 不廣播。
 
-Q2 答案：B、C。啟用介面 + 設 IP 自動產生 Connected 與 Local。S 是手動 static，O 是 OSPF，兩者都不是自動出現的。
+**Q2** 答案：B、C。中文大意：設定 IP 並啟用介面後，會自動出現哪兩種路由（選兩個）？Connected（C）與 Local（L）。S 是手動設定的 static，O 是 OSPF，兩者都不會自動出現。
 
-Q3 答案：Router 直接 **drop** 封包，不會 flood（switch 才會 flood unknown unicast）。若玩家答「flood」，先問他是不是把 switch 和 router 搞混，再用「指路員查無此地就丟信」的比喻修正。
+**Q3** 答案：B。中文大意：router 沒有任何符合的路由（也沒有預設路由）時怎麼辦？直接 drop，不會 flood（switch 遇到 unknown unicast 才會 flood）；router 也不會幫忙問 ARP，因為沒有路由就沒有 next hop。若玩家答 flood，先問他是不是把 switch 和 router 搞混，再用「指路員查無此地就丟信」的比喻修正（比喻在此為止）。
 <!-- /AI-ONLY -->
 
 ## 來源

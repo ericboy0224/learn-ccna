@@ -32,7 +32,7 @@
 | 類型 | 檔案 |
 |---|---|
 | Lessons（4） | `01-routing-basics`、`02-static-routes`、`03-default-route-ad`、`04-life-of-a-packet` |
-| Challenges（5） | `01-first-static-routes`（cli-sim）、`02-fix-the-crossroads`（troubleshoot）、`03-longest-prefix-duel`（calc）、`04-half-open-crossroads`（troubleshoot）、`05-packet-relay-race`（scenario） |
+| Challenges（6） | `01-first-static-routes`（cli-sim）、`02-fix-the-crossroads`（troubleshoot）、`03-longest-prefix-duel`（calc）、`04-half-open-crossroads`（troubleshoot）、`05-packet-relay-race`（scenario）、`06-static-default-floating-lab`（pt-lab，XP 40） |
 | 測驗與 Boss | `quiz.md`（15 題）、`boss.md`（4 關）、`cheatsheet.md` |
 
 ## 來源影片
@@ -78,6 +78,7 @@
 | 19 | **刪除**：lesson 03 以「Day 24 逐字稿」為 AD 255 的依據 → 改引 Cisco 文件 | 已修 |
 | 20 | 所有 LPM、C／L 計算、B 型／C 型範例表（challenge 03）、boss 關卡 1 | `python3 -I` + `ipaddress` 驗算通過 |
 | 21 | 考綱條目編號 3.1／3.2／3.3 | 依 v1.1 考綱；官方頁面無法直接開啟，編號為搜尋摘要與既有知識，請以官方 PDF 為準 |
+| 22 | **回補（英文考試模式＋Packet Tracer Lab）**：4 個 lesson 的 Check-in 改為英文題目與選項；5 個 challenge 的任務／驗收改為英文關鍵字並補 `English task:`；新增 `06-static-default-floating-lab`（pt-lab）。**修正**：lesson 02 Check-in Q2 原寫「PC1 能 ping 到 PC4，但 PC4 ping 不到 PC1」，ping 成功本身需要回程路由，題幹自相矛盾 → 改為「echo request 抵達 PC4 但 reply 沒回到 PC1」（答案仍是回程路由缺失）。Floating static（AD 大於主路由才安裝、AD 255 不安裝）來自 **外部**：Cisco *Floating Static Route* 技術文件；IP 規劃以 `python3 -I`＋`ipaddress` 驗算（無重疊、host 位址皆有效）；Packet Tracer 輸出行序與時間欄位以實機為準 | 已修 |
 
 **審稿備註**
 

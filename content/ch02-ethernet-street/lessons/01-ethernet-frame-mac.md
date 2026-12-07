@@ -81,16 +81,21 @@ Frame 欄位大小：**7 1 6 6 2 ... 4**（前導碼 7、SFD 1、目的 6、來�
 
 ## Check-in
 
-**Q1.** 某台設備的 MAC 位址是 `3C5A.B4F1.0A22`，它的 OUI 是什麼？
+**Q1.** A device has the MAC address `3C5A.B4F1.0A22`. What is its OUI?
+A. 3C5A.B4F1　B. 3C5A.B4　C. F1.0A22　D. 3C5A
 
-**Q2.** 下列哪一個 frame 欄位用來讓接收端偵測傳輸錯誤？A. Preamble　B. SFD　C. Type　D. FCS
+**Q2.** Which Ethernet frame field allows the receiver to detect transmission errors?
+A. Preamble　B. SFD　C. Type　D. FCS
 
-**Q3.** 判斷：「MAC 位址長 48 bytes。」對或錯？
+**Q3.** True or False: A MAC address is 48 bytes long.
 
 <!-- AI-ONLY -->
-**A1.** `3C5A.B4`（前 3 bytes＝前 6 個十六進位字元）。
-**A2.** D。FCS 用 CRC 偵測錯誤；Preamble 負責時脈同步；SFD 標示前導碼結束；Type 指出封裝的協定。
-**A3.** 錯。MAC 是 48 **bits**（6 bytes）。若答錯，追問「1 byte 幾 bits？」，並提醒 IPv4 位址是 32 bits。
+**Q1** 答案：B（`3C5A.B4`，前 3 bytes＝前 6 個十六進位字元）。
+中文大意：某設備的 MAC 是 3C5A.B4F1.0A22，它的 OUI 是什麼？
+**Q2** 答案：D。FCS 用 CRC 偵測錯誤；Preamble 負責時脈同步；SFD 標示前導碼結束；Type 指出封裝的協定。
+中文大意：哪個 frame 欄位讓接收端偵測傳輸錯誤？
+**Q3** 答案：False。MAC 是 48 **bits**（6 bytes）。若答錯，追問「1 byte 幾 bits？」，並提醒 IPv4 位址是 32 bits。
+中文大意：「MAC 位址長 48 bytes」對或錯？
 <!-- /AI-ONLY -->
 
 ## 來源

@@ -9,7 +9,9 @@ topics: [speed, duplex, interface-range, shutdown, show-interfaces-status, descr
 
 **Rooty：** 「這條街是 172.16.0.0/16，一台路由器 R1、兩台交換器 SW1、SW2、四台電腦。連到設備的上聯線要手動鎖死速度與雙工；連到電腦的不用動。沒在用的埠全部關掉——開著的空插座是給壞人用的。」
 
-你要做的事（六步）：hostname → IP → speed／duplex → description → 關閉未使用介面 → 存檔。
+English task: *Configure hostnames, the router IP address, manual speed 100 and duplex full on the uplinks, descriptions, shut down every unused port, and save all three configurations.*
+
+你要做的事（六步）：hostname → IP address → speed／duplex → description → shutdown unused interfaces → save。
 
 ## 拓樸
 
@@ -28,11 +30,11 @@ topics: [speed, duplex, interface-range, shutdown, show-interfaces-status, descr
 
 ## 驗收條件
 
-1. `R1# show ip interface brief`：g0/0 為 `172.16.255.254`、up/up；g0/1、g0/2 為 administratively down。
-2. 兩台交換器 `show interfaces status`：上聯線 Duplex `full`、Speed `100`（手動設定後沒有 `a-` 前綴）；未使用埠 Status `disabled`；每個埠的 Name 欄有 description。
-3. 玩家能說出：為什麼路由器未使用介面不用另外 shutdown，而交換器要？
-4. 玩家能說出：如果只在 SW1 手動鎖 100/full、SW2 保持 auto，SW2 會變成什麼？（答：100／half → duplex mismatch）
-5. 三台設備都已存檔（可用不同方法：`copy running-config startup-config`、`write memory`、`write`）。
+1. `R1# show ip interface brief`: g0/0 is `172.16.255.254`, up/up; g0/1 and g0/2 are administratively down.
+2. `show interfaces status` on both switches: uplinks show Duplex `full` and Speed `100` (no `a-` prefix after manual configuration); unused ports show Status `disabled`; every port has a description in the Name column.
+3. **Explain**: why does a router not need an explicit shutdown on unused interfaces, while a switch does?
+4. **Explain**: if only SW1 is hard-coded to 100/full and SW2 stays auto, what does SW2 end up with? (Answer: 100 / half → duplex mismatch)
+5. All three devices are saved (`copy running-config startup-config`, `write memory`, or `write`).
 
 ## 提示
 

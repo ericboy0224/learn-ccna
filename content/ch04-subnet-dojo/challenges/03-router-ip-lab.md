@@ -29,6 +29,8 @@ topics: [vlsm, ip-address-config, static-routes, show-ip-interface-brief]
 - WAN 子網：R1 用第一個可用位址，R2 用第二個（最後一個）。
 - 在兩台 router 上加靜態路由，讓四個 LAN 互通。
 
+English task: *Plan a VLSM scheme for 10.20.30.0/24, configure the interface IP addresses on R1 and R2, add static routes, and verify end-to-end reachability with ping.*
+
 ## 拓樸
 
 ```
@@ -49,11 +51,11 @@ GigabitEthernet0/2     unassigned      YES unset  administratively down down
 
 ## 驗收條件
 
-1. 玩家先口頭／書面給出 5 個子網的 prefix 與網路位址（主持人驗算後才讓玩家進 CLI；錯了就用提示引導）。
-2. `show ip interface brief`：R1 與 R2 的三個介面都是 `up/up`，且 IP 符合規劃。
-3. `show ip route`：R1 有到 Office 與 Guest 的靜態路由（S），R2 有到 HQ-LAN 與 Lab 的靜態路由。
-4. 從 PC-HQ `ping` PC-Guest 成功（第一次 ping 可能因 ARP 掉 1 到 2 個包）。
-5. 玩家要能說明：為什麼 `ip route` 裡的 mask 要寫目的網路的 mask。
+1. VLSM plan first: the player states the prefix and network address of all 5 subnets（主持人驗算後才讓玩家進 CLI；錯了就用提示引導）。
+2. `show ip interface brief`: all three interfaces on R1 and R2 show `up/up` and the IP addresses match the plan.
+3. `show ip route`: R1 has static routes (`S`) to Office and Guest; R2 has static routes (`S`) to HQ-LAN and Lab.
+4. `ping` from PC-HQ to PC-Guest succeeds（第一次 ping 可能因 ARP 掉 1 到 2 個包）。
+5. Explain why the mask in `ip route` is the destination network's mask.
 
 ## 提示
 
