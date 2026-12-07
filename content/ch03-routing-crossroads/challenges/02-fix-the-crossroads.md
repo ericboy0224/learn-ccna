@@ -10,13 +10,15 @@ topics: [troubleshooting, static-route, next-hop, show-ip-route, show-ip-interfa
 
 **Rooty：** 「昨天下班前，有人『整理』過這三台 router。今天早上，PC1 ping 不到 PC2。我只說一件事：每台 router 各有一個錯，一共三個。你自己找。」
 
-要做的事：
+English task: *PC1 cannot ping PC2. Troubleshoot R1, R2 and R3, find and fix the three misconfigurations without rebuilding the configuration, and verify end-to-end connectivity.*
 
-1. 先重現問題：從 PC1 ping PC2，確認失敗。
-2. 依序檢查 R1、R2、R3（`show ip interface brief`、`show ip route`、`show running-config | include ip route`）。
-3. 找出三個故障並修好，**不能重做整套設定**，只能改錯的地方。
-4. 修好後 PC1 與 PC2 要能互 ping。
-5. 用一句話說明每個錯誤造成什麼症狀。
+要做的事（To do）：
+
+1. **Reproduce** the problem：從 PC1 ping PC2，確認失敗。
+2. **Verify** R1、R2、R3 in order（`show ip interface brief`、`show ip route`、`show running-config | include ip route`）。
+3. **Identify and fix** the three faults（**不能重做整套設定**，只能改錯的地方）。
+4. **Confirm** PC1 and PC2 can ping each other.
+5. **Explain** in one sentence the symptom caused by each fault（用一句話說明每個錯誤造成什麼症狀）。
 
 ## 拓樸
 
@@ -40,10 +42,10 @@ topics: [troubleshooting, static-route, next-hop, show-ip-route, show-ip-interfa
 
 ## 驗收條件
 
-1. `PC1> ping 192.168.3.10` 全部成功，`PC2> ping 192.168.1.10` 也成功。
-2. 三台 router 的 `show ip route` 與預期設計一致（上表）。
-3. 沒有殘留的錯誤路由：`show running-config | include ip route` 在每台 router 上只剩正確的路由。
-4. 玩家說明每個故障的症狀與原因。
+1. `PC1> ping 192.168.3.10` succeeds, and `PC2> ping 192.168.1.10` also succeeds.
+2. `show ip route` on all three routers matches the intended design（上表）。
+3. No leftover incorrect routes: `show running-config | include ip route` on each router shows only the correct routes.
+4. The player explains the symptom and root cause of each fault（說明每個故障的症狀與原因）。
 
 ## 提示
 

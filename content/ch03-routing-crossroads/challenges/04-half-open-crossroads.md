@@ -10,12 +10,14 @@ topics: [troubleshooting, static-route, subnet-mask, routing-loop, interface-shu
 
 **Rooty：** 「同一棟大樓，PC3 的信寄得到，PC2 的信寄不到。三台 router 又各壞一處。這次沒有線索紙條，只有你的 `show` 指令。」
 
-要做的事：
+English task: *PC1 can reach PC3 but not PC2. Use show commands to find one fault on each router, remove the bad static routes with `no ip route`, and verify that PC1 can ping both PC2 and PC3.*
 
-1. 從 PC1 分別 ping PC3 與 PC2，記下**兩者的結果不同**。
-2. 用 `show ip interface brief`、`show ip route`、`show running-config | include ip route` 找出每台 router 的錯。
-3. 修好三個錯。**修錯誤的 static route 時，必須先用 `no ip route ...` 刪掉，不能只加新的。**
-4. 修好後 PC1 要能同時 ping 通 PC2 與 PC3。
+要做的事（To do）：
+
+1. **Ping** PC3 and PC2 from PC1 and note that the **results differ**.
+2. **Use** `show ip interface brief`、`show ip route`、`show running-config | include ip route` to find the fault on each router.
+3. **Fix** all three faults. **To remove an incorrect static route, you must delete it with `no ip route ...`; adding a new route alone is not enough.**
+4. **Verify** PC1 can ping both PC2 and PC3.
 
 ## 拓樸
 
@@ -38,10 +40,10 @@ topics: [troubleshooting, static-route, subnet-mask, routing-loop, interface-shu
 
 ## 驗收條件
 
-1. `PC1> ping 192.168.3.10` 與 `PC1> ping 192.168.3.200` 都成功。
-2. 三台 router 的 `show ip interface brief` 都是 `up / up`（有接線的介面）。
-3. 每台 router 的 `show running-config | include ip route` 只剩正確的 static route，沒有殘留錯誤指令。
-4. 玩家能回答：為什麼 PC3 與 PC2 的症狀不一樣？
+1. Both `PC1> ping 192.168.3.10` and `PC1> ping 192.168.3.200` succeed.
+2. `show ip interface brief` on all three routers shows `up / up` for every connected interface.
+3. `show running-config | include ip route` on each router shows only the correct static routes, with no leftover incorrect commands.
+4. Explain: why are the symptoms for PC3 and PC2 different?（為什麼 PC3 與 PC2 的症狀不一樣？）
 
 ## 提示
 

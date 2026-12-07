@@ -171,18 +171,26 @@ Router 五步：**拆、查、減、問、換**（拆 L2、查 route、減 TTL�
 
 ## Check-in
 
-**Q1.** PC1 送封包給 PC4。封包在 R2 與 R4 之間的連線上（R2 g0/1 → R4 g0/0）時，L2 目的 MAC 與 L3 目的 IP 分別是？（用本課標籤）
+Use the topology labels from this lesson (PC1 192.168.1.10 ... R2 g0/1 DDDD → R4 g0/0 EEEE ... PC4 192.168.4.10).
 
-**Q2.** 封包經過 R1 後，L3 的 source IP 變成 R1 的 IP 了嗎？
+**Q1.** PC1 sends a packet to PC4. The packet travels on the link from R2 g0/1 to R4 g0/0. What are the Layer 2 destination MAC address and the Layer 3 destination IP address in this frame?
 
-**Q3.** PC4 第一次要回覆 PC1，需要先 ARP 嗎？為什麼？
+A. L2: EEEE (R4 g0/0), L3: 192.168.4.10 (PC4)　B. L2: EEEE (R4 g0/0), L3: 192.168.24.4 (R4 g0/0)　C. L2: 4444 (PC4), L3: 192.168.4.10 (PC4)　D. L2: FFFF.FFFF.FFFF, L3: 192.168.4.10 (PC4)
+
+**Q2.** After a packet passes through R1, which statement about its source IP address is true?
+
+A. It is changed to the IP address of the R1 egress interface　B. It remains 192.168.1.10; only the Layer 2 header is rewritten and the TTL is decremented　C. It is changed to the IP address of the next hop　D. It is removed and replaced by the destination IP address
+
+**Q3.** PC4 must send an echo reply to PC1 for the first time. Does PC4 need to ARP before sending it?
+
+A. Yes; PC4 broadcasts an ARP request for PC1's IP address　B. Normally no; PC4 already learned its default gateway's MAC address from R4's earlier ARP request (unless the entry has aged out)　C. No; the switch SW4 resolves the MAC address on behalf of PC4　D. Yes; PC4 must ARP for 192.168.12.1
 
 <!-- AI-ONLY -->
-Q1 答案：L2 目的 MAC = EEEE（R4 g0/0），L3 目的 IP = 192.168.4.10（PC4）。若玩家答 IP 是 R4 的，就是把 L3 與 L2 混了。
+**Q1** 答案：A。中文大意：封包在 R2 g0/1 到 R4 g0/0 這一段，L2 目的 MAC 與 L3 目的 IP 各是什麼？L2 目的是這一跳的下一跳 R4 g0/0（EEEE），L3 目的全程不變，仍是 PC4（192.168.4.10）。B 把 L3 與 L2 混了；C 是只有最後一跳才成立；D 是 broadcast，只用於 ARP request。
 
-Q2 答案：沒有，source IP 仍是 192.168.1.10。Router 只重寫 L2 header（並把 TTL 減 1）。（NAT 才會改 IP，後續章節才學。）
+**Q2** 答案：B。中文大意：封包經過 R1 後，source IP 變了嗎？沒有，仍是 192.168.1.10。Router 只重寫 L2 header 並把 TTL 減 1。（NAT 才會改 IP，後續章節才學。）
 
-Q3 答案：通常不需要（若 ARP 項目未過期）。PC4 收到 R4 的 ARP request 時就已經學到 R4 g0/2 的 MAC（FFFE），回覆時 default gateway 的 MAC 已在 ARP table。若項目過期則需重問 192.168.4.4。
+**Q3** 答案：B。中文大意：PC4 第一次要回覆 PC1，需要先 ARP 嗎？通常不需要：PC4 收到 R4 的 ARP request 時，已學到 R4 g0/2 的 MAC（FFFE），回覆要送給 default gateway，其 MAC 已在 ARP table；若項目過期（IOS 預設 ARP timeout 14400 秒，主機依作業系統而異）才需重問 192.168.4.4。A 錯在 PC1 在遠端網段，PC 不會 ARP 遠端 IP，ARP 問的是下一跳（gateway）。
 <!-- /AI-ONLY -->
 
 ## 來源

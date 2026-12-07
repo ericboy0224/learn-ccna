@@ -147,20 +147,25 @@ AD 排行：**0 連、1 靜、90 E、110 O、120 R**（連線 Connected、靜態
 
 ## Check-in
 
-**Q1.** R1 的路由表有：`S* 0.0.0.0/0 via 203.0.113.2`、`S 10.0.0.0/8 via 192.168.12.2`。封包目的地 `10.9.9.9` 會走哪條？
+**Q1.** R1 has these routes: `S* 0.0.0.0/0 via 203.0.113.2` and `S 10.0.0.0/8 via 192.168.12.2`. R1 receives a packet destined to `10.9.9.9`. Which next hop does R1 use?
 
-**Q2.** 同一個網路 `192.168.4.0/24`，R1 同時學到 static（`[1/0]`）和 OSPF（`[110/2]`），哪條進路由表？
+A. 203.0.113.2　B. 192.168.12.2　C. Both (load balancing)　D. None; the packet is dropped
 
-**Q3.** `192.168.4.0/25`（OSPF，AD 110）與 `192.168.4.0/24`（static，AD 1）都在表中，目的地 192.168.4.10 走哪條？
+**Q2.** R1 learns the same network `192.168.4.0/24` from a static route (`[1/0]`) and from OSPF (`[110/2]`). Which route is installed in the routing table?
+
+A. The OSPF route, because its metric is lower　B. The static route, because its administrative distance is lower　C. Both routes　D. Neither route
+
+**Q3.** The routing table has `192.168.4.0/25` learned from OSPF (AD 110) and `192.168.4.0/24` configured as a static route (AD 1). Which route does R1 use to forward a packet destined to `192.168.4.10`?
+
+A. The static /24 route, because AD 1 is lower than 110　B. The OSPF /25 route, because it is the longest prefix match　C. Both routes (load balancing)　D. The default route
 
 <!-- AI-ONLY -->
-Q1 答案：`10.0.0.0/8`。兩條都符合，/8 比 /0 更具體，交給 192.168.12.2。預設路由只在沒有更具體路由時才用。
+**Q1** 答案：B。中文大意：路由表有預設路由與 10.0.0.0/8，目的地 10.9.9.9 走哪條？兩條都符合，但 /8 比 /0 更具體（longest prefix match），所以交給 192.168.12.2。預設路由只在沒有更具體路由時才用。
 
-Q2 答案：static，因為前綴相同（都是 /24），比 AD：1 < 110。OSPF 的路由會待命，static 消失才進表。
+**Q2** 答案：B。中文大意：同一個 192.168.4.0/24 同時從 static 與 OSPF 學到，哪條進表？前綴相同（都是 /24），比 administrative distance（AD）：1 < 110，static 進表。OSPF 的路由待命，static 消失才會進表。A 錯在 metric 只在同一來源（同 AD）時才比，不同來源的 metric 不可比。
 
-Q3 答案：OSPF /25。192.168.4.10 落在 192.168.4.0–127 內，符合 /25，/25 比 /24 更具體，AD 不能推翻前綴優先。（192.168.4.200 才會走 static /24。）若玩家選 static，請他回想三步驟順序：先 Prefix。
+**Q3** 答案：B。中文大意：/25 OSPF 與 /24 static 並存，目的地 192.168.4.10 走哪條？192.168.4.10 落在 192.168.4.0–127 內，符合 /25，/25 比 /24 更具體，AD 不能推翻前綴優先。（192.168.4.200 才會走 static /24。）若玩家選 A，請他回想三步驟順序：先 prefix length，再 AD，最後 metric。
 <!-- /AI-ONLY -->
-
 
 ## 來源
 
