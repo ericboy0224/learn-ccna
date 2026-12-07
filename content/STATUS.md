@@ -1,6 +1,6 @@
 ---
-version: 2026.12.03-11
-updated: 2026-12-03
+version: 2026.12.07-1
+updated: 2026-12-07
 repo: ericboy0224/learn-ccna
 raw_base: https://raw.githubusercontent.com/ericboy0224/learn-ccna/main
 ---
