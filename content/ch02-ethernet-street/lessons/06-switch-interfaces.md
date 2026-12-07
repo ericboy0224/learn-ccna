@@ -144,16 +144,24 @@ FastEthernet0/1 is up, line protocol is up (connected)
 
 ## Check-in
 
-**Q1.** SW1 Fa0/1 是 auto/auto，對端 SW2 Fa0/1 關閉協商，手動 100 Mbps、full duplex。SW1 會用什麼 speed 與 duplex？結果如何？
+**Q1.** Fa0/1 on SW1 is set to auto speed and auto duplex. The connected port on SW2 is hard-coded to 100 Mbps and full duplex with autonegotiation disabled. Which speed and duplex does SW1 use, and what is the result?
 
-**Q2.** `show interfaces status` 看到某個埠 `disabled`，原因是什麼？
+**Q2.** In the output of `show interfaces status`, a port is shown with the status `disabled`. What is the cause?
+A. The cable is unplugged.
+B. The port was administratively shut down.
+C. The port detected a duplex mismatch.
+D. The port is operating at 10 Mbps.
 
-**Q3.** 想查某介面的 CRC 與 runts，該下哪個指令？
+**Q3.** Which command displays the CRC and runt counters of an interface?
+A. `show ip interface brief`　B. `show interfaces status`　C. `show interfaces fa0/1`　D. `show running-config`
 
 <!-- AI-ONLY -->
-**A1.** 偵測到 100 Mbps → half duplex（因為 10/100 偵測不到 duplex 時預設 half）。與對端 full 不一致 → duplex mismatch → collisions、效能差。
-**A2.** 該介面被管理員 `shutdown`（在 `show ip interface brief` 會顯示 administratively down）。不是沒接線（那是 notconnect）。
-**A3.** `show interfaces <介面>`（例如 `show interfaces fa0/1`）。
+**Q1** 答案：偵測到 100 Mbps，但偵測不到對端 duplex，10/100 預設 half → 100 Mbps／half。與對端 full 不一致 → duplex mismatch → collisions、效能差（連線仍 up/up）。
+中文大意：SW1 為 auto/auto，對端手動 100/full 且關閉協商，SW1 會用什麼 speed／duplex？結果？
+**Q2** 答案：B。`disabled` 代表介面被管理員 `shutdown`；沒接線是 `notconnect`。（C、D 為干擾項。）
+中文大意：`show interfaces status` 看到 disabled，原因為何？
+**Q3** 答案：C。CRC、runts、collisions 等 counters 在 `show interfaces <介面>`；`show interfaces status` 與 `show ip interface brief` 只有摘要。
+中文大意：要查 CRC 與 runts，用哪個指令？
 <!-- /AI-ONLY -->
 
 ## 來源

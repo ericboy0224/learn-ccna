@@ -9,13 +9,15 @@ topics: [mac-learning, flooding, arp, icmp, mac-address-table]
 
 **Rooty：** 「乙太街的兩座郵局（SW1、SW2）今天才開張，小抄（MAC address table）是空的，每台電腦的 ARP table 也是空的。PC1 要 ping PC3。在你動手之前，先告訴我：網路上會跑出哪些訊息？誰會收到？ping 完之後兩座郵局的小抄長什麼樣？」
 
+English task: *PC1 pings PC3 while all ARP caches and MAC address tables are empty. Predict and verify every message, whether it is unicast or broadcast, and which devices receive it; then build both MAC address tables and clear the dynamic entries.*
+
 你要做的事：
 
-1. **先預測**：PC1 `ping 192.168.1.3` 時，依序會出現哪些訊息？每個訊息是 unicast 還是 broadcast？哪些設備會收到？
-2. 在模擬器（Packet Tracer simulation mode）驗證，並說出 ARP request 的 Type 欄位值與目的 MAC。
-3. 再讓 PC2 ping PC4，讓兩台交換器學完全部四台電腦。
+1. **Predict first**：PC1 `ping 192.168.1.3` 時，依序會出現哪些訊息？每個訊息是 unicast 還是 broadcast？哪些設備會收到？
+2. **Verify** 在模擬器（Packet Tracer simulation mode）中驗證，並說出 ARP request 的 Type 欄位值與 destination MAC。
+3. 再讓 PC2 ping PC4，讓兩台交換器 learn 全部四台電腦。
 4. 用 `show mac address-table` 說出每台 PC 的 MAC，並解釋為什麼 SW1 看不出 PC3 與 PC4 誰是誰。
-5. 清空兩台交換器的 dynamic MAC 項目。
+5. **Clear** 兩台交換器的 dynamic MAC 項目。
 
 ## 拓樸
 
@@ -35,11 +37,11 @@ topics: [mac-learning, flooding, arp, icmp, mac-address-table]
 
 ## 驗收條件
 
-1. 能依序說出 4 個訊息：ARP request（broadcast）→ ARP reply（unicast）→ ICMP echo request（unicast）→ ICMP echo reply（unicast），並指出 PC2、PC4 收到 ARP request 但忽略。
-2. 說出 ARP request 的目的 MAC 是 `FFFF.FFFF.FFFF`、Type 是 `0x0806`。
-3. 兩台交換器各有 4 筆 dynamic 項目；能說出 SW1 看到的 PC3、PC4 都在 `Gi0/1`，要到 SW2 才能分辨。
-4. 以 `clear mac address-table dynamic` 清空後，`show mac address-table` 沒有 dynamic 項目。
-5. 能回答：Packet Tracer 的 PC 預設送幾個 ping？Cisco 路由器呢？
+1. **List** the 4 messages in order: ARP request (broadcast) → ARP reply (unicast) → ICMP echo request (unicast) → ICMP echo reply (unicast); **identify** that PC2 and PC4 receive the ARP request but ignore it.
+2. **State** that the ARP request has destination MAC `FFFF.FFFF.FFFF` and Type `0x0806`.
+3. 兩台交換器各有 4 筆 dynamic 項目；**explain** why SW1 sees both PC3 and PC4 on `Gi0/1`, and only SW2 can tell them apart.
+4. After `clear mac address-table dynamic`, `show mac address-table` shows no dynamic entries.
+5. **Answer**: how many ICMP echo requests does the Packet Tracer PC send by default? And a Cisco router?
 
 ## 提示
 
